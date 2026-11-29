@@ -205,4 +205,72 @@ theorem path_spec (g : cp.Tree Int E) (n f t : Nat) (hn : g.n_ = n) (hf : f < n)
     rw [hs] at hp; cases hp
   all_goals (first | trivial | simp)
 
+section
+variable [Field "cost" E Int]
+
+theorem heads_eq (adj : Array (Array E)) (v : Nat) : heads adj v = (gr adj v).map Prod.fst := by
+  simp [heads, gr, edgeOf]
+
+/-- `path(from, to)` on a tree: the simple walk from `to` to `from` (there is exactly one, `walk_unique`). -/
+theorem path_tree (g : cp.Tree Int E) (n : Nat) (G : Good g n) {r : Nat} {p d : Nat → Nat} {c : Nat → Int}
+    (T : TreeG n (gr g.adj) r p d c) (f t : Nat) (hf : f < n) (ht : t < n) (t0 : Nat) :
+    ⦃fun k => ⌜k = t0⌝⦄ cp.Tree.path g f t
+    ⦃⇓ res k => ⌜(∃ l : List Nat, res.toList = l.map (fun x : Nat => (x : Int)) ∧ SWalk (Adj n r p) t f l) ∧
+      k ≤ t0 + 8 + 7 * n + 2 * edgeCount g.adj n⌝⦄ := by
+  have hG : ∀ x, x < n → ∀ w ∈ heads g.adj x, 0 ≤ w ∧ w < n := by
+    intro x hx w hw; rw [heads_eq] at hw
+    obtain ⟨e, he, rfl⟩ := List.mem_map.1 hw
+    exact G.graph x hx e he
+  have harc : ∀ x y : Nat, x < n → ((y : Int) ∈ heads g.adj x ↔ Adj n r p x y) := by
+    intro x y hx
+    rw [heads_eq]
+    constructor
+    · intro h; obtain ⟨e, he, he1⟩ := List.mem_map.1 h
+      obtain ⟨_, hadj, _⟩ := T.arcs x hx e he
+      rw [he1] at hadj; simpa using hadj
+    · intro h; obtain ⟨k, hk⟩ := T.full x y h
+      exact List.mem_map.2 ⟨_, hk, rfl⟩
+  have hreach : Reach (fun x y => x < n ∧ (y : Int) ∈ heads g.adj x) f t := by
+    have R := T.rt
+    have h1 : Reach (Adj n r p) f t :=
+      reach_trans (reach_root R hf) (reach_symm (fun _ _ h => adj_symm R h) (reach_root R ht))
+    clear harc
+    induction h1 with
+    | refl => exact .refl _
+    | @step x y z hxy _ ih =>
+      exact .step ⟨hxy.1, (by
+        have := T.full x y hxy
+        obtain ⟨k, hk⟩ := this
+        rw [heads_eq]; exact List.mem_map.2 ⟨_, hk, rfl⟩)⟩ (ih hxy.2.1 ‹_›)
+  obtain ⟨res, k, hrun, ⟨hh, hl, hin, hnd, hch⟩, pl, hplnd, hpllt, hk⟩ :=
+    run_of_triple (path_spec g n f t G.n_eq hf ht hG hreach G.small t0)
+  apply triple_of_run res k hrun
+  refine ⟨⟨res.toList.map Int.toNat, ?_, ?_⟩, ?_⟩
+  · rw [List.map_map]
+    conv_lhs => rw [← List.map_id res.toList]
+    apply List.map_congr_left; intro y hy; simp; have := (hin y hy).1; omega
+  · refine ⟨?_, ?_, ?_, ?_⟩
+    · cases hr : res.toList with
+      | nil => rw [hr] at hh; simp at hh
+      | cons a l => rw [hr] at hh; simp at hh ⊢; omega
+    · rw [List.getLast?_map, hl]; simp
+    · have H : ∀ a b : Int, a ∈ res.toList → b ∈ res.toList →
+          (0 ≤ b ∧ b < n ∧ a ∈ heads g.adj b.toNat) → Adj n r p a.toNat b.toNat := by
+        intro a b ha hb ⟨h0, hbn, hab⟩
+        have ha0 := (hin a ha).1
+        rw [show a = ((a.toNat : Nat) : Int) by omega] at hab
+        exact adj_symm T.rt ((harc _ _ (by omega)).1 hab)
+      exact List.isChain_map_of_isChain _ (fun _ _ h => h) (hch.imp_of_mem_imp H) |> fun h => by
+        simpa using (List.isChain_map Int.toNat).2 (hch.imp_of_mem_imp H)
+    · refine List.Nodup.map_on (fun a ha b hb hab => ?_) hnd
+      have := (hin a ha).1; have := (hin b hb).1; omega
+  · have h1 : scanQ g.adj pl ≤ 3 * n + 2 * edgeCount g.adj n := by
+      have := scanWork_le g.adj hplnd hpllt
+      have e : scanQ g.adj pl = scanWork g.adj pl := by
+        simp [scanQ, scanWork, heads_eq]
+      omega
+    omega
+
+end
+
 end Proofs.Cpp.Tree
