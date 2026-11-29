@@ -257,4 +257,107 @@ theorem init_unit_spec (root : Int) (fr tt : Array Int) (cs : ConstructState.Sta
     rw [ha]; omega
   all_goals (first | trivial | simp_all +zetaDelta [size])
 
+/-- Whether `i` has a parent edge in the parent array (`i ≠ parent[i]` and `parent[i]` is a vertex). -/
+def hasPar (par : Array Int) (n i : Nat) : Prop := (i : Int) ≠ par[i]! ∧ 0 ≤ par[i]! ∧ par[i]! < n
+
+instance (par : Array Int) (n i : Nat) : Decidable (hasPar par n i) := by unfold hasPar; infer_instance
+
+/-- The rows after the first `k` entries of a parent array. -/
+def rowsP (par : Array Int) (n : Nat) : Nat → Nat → List (Int × Int)
+  | 0, _ => []
+  | k + 1, v => rowsP par n k v ++
+      (if hasPar par n k then (if (par[k]!).toNat = v then [((k : Int), 1)] else []) ++
+        (if k = v then [(par[k]!, 1)] else []) else [])
+
+theorem rowsP_ok (par : Array Int) (n : Nat) : ∀ k, k ≤ n → ∀ v, ∀ e ∈ rowsP par n k v, 0 ≤ e.1 ∧ e.1 < n := by
+  intro k
+  induction k with
+  | zero => intro _ v e he; simp [rowsP] at he
+  | succ k ih =>
+    intro hk v e he
+    simp only [rowsP, List.mem_append] at he
+    rcases he with he | he
+    · exact ih (by omega) v e he
+    · split at he
+      · rename_i hp
+        simp only [List.mem_append] at he
+        rcases he with he | he
+        · split at he
+          · simp at he; subst he; simp; omega
+          · simp at he
+        · split at he
+          · simp at he; subst he; exact ⟨hp.2.1, hp.2.2⟩
+          · simp at he
+      · simp at he
+
+/-- `Tree(root, parent)`: the rows are `rowsP` and the row of the root is built. -/
+theorem init_parent_spec (root : Int) (par : Array Int) (cs : ConstructState.State TE) (n : Nat)
+    (hn : par.size = n) (hn0 : 0 < n) (hr0 : 0 ≤ root) (hrn : root < n) (hsmall : 2 * n + 1 < 2 ^ 64) (t0 : Nat) :
+    ⦃fun k => ⌜k = t0⌝⦄ cp.Tree.init_int_vec_cstate (Cost := Int) (E := TE) root par cs
+    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = root ∧ r.1.ancestor_ = #[] ∧
+      (∀ v, v < n → gr r.1.adj v = rowsP par n n v) ∧ get r.1.farthest_node_ root ≠ -1 ∧
+      r.2.1 = par ∧ k ≤ t0 + 4 + 18 * n + 2 * edgeCount r.1.adj n⌝⦄ := by
+  have hB : ∀ (g' : cp.Tree Int TE) (f : Int) {Q : PostCond (cp.Tree Int TE) PS}, _ :=
+    fun g' f {Q} => build_depth_wp (Q := Q) g' f n
+  mvcgen [cp.Tree.init_int_vec_cstate, Construct.make, cp.Edge.init_int_int, hB]
+  case inv1 =>
+    exact ⇓⟨xs, b⟩ c => ⌜b.1.size = n ∧ (∀ v, v < n → gr b.1 v = rowsP par n xs.prefix.length v) ∧
+      c ≤ t0 + 1 + 6 * n + 5 * xs.prefix.length⌝
+  case vc1.step.isTrue =>
+    rename_i pref cur suff hsplit b _ _ c hinv hcond _ _ _ _ _ _ _ _ _ _
+    obtain ⟨hsz, hrows, hc⟩ := hinv
+    simp only at hsz hrows hc
+    have hcur := range_cursor hsplit
+    have hlt := range_prefix_length hsplit
+    simp only [zero_add] at hcur
+    have hk : pref.length < n := by simp +zetaDelta [size] at hlt; omega
+    have ep : get par cur = par[pref.length]! := by rw [get_eq, hcur]; simp
+    have hp : hasPar par n pref.length := by
+      simp only [Bool.and_eq_true, decide_eq_true_eq, ep, hcur] at hcond
+      refine ⟨hcond.1.1, hcond.1.2, by simpa +zetaDelta [size, hn] using hcond.2⟩
+    simp +zetaDelta only
+    refine ⟨?_, ?_, by simp; omega⟩
+    · simp only [size_set]; exact hsz
+    · intro v hv
+      simp only [List.length_append, List.length_singleton]
+      rw [gr_push _ _ _ (by simp only [size_set]; rw [hsz, hcur]; simp; omega),
+        gr_push _ _ _ (by rw [hsz, ep]; have := hp.2.2; omega), hrows v hv, edgeOf_mk, edgeOf_mk]
+      simp only [rowsP, if_pos hp, ep, hcur, List.append_assoc, Int.toNat_natCast, get_natCast]
+  case vc2.step.isFalse =>
+    rename_i pref cur suff hsplit b _ _ c hinv hcond
+    obtain ⟨hsz, hrows, hc⟩ := hinv
+    simp only at hsz hrows hc
+    have hcur := range_cursor hsplit
+    simp only [zero_add] at hcur
+    have ep : get par cur = par[pref.length]! := by rw [get_eq, hcur]; simp
+    have hp : ¬ hasPar par n pref.length := by
+      intro hp; apply hcond
+      simp only [Bool.and_eq_true, decide_eq_true_eq, ep, hcur]
+      exact ⟨⟨hp.1, hp.2.1⟩, by simpa +zetaDelta [size, hn] using hp.2.2⟩
+    refine ⟨hsz, fun v hv => ?_, by simp; omega⟩
+    simp only [List.length_append, List.length_singleton, rowsP, if_neg hp, List.append_nil]
+    exact hrows v hv
+  case vc3.isTrue.pre =>
+    simp +zetaDelta only
+    refine ⟨by simp [replicate, size, hn], fun v hv => by simp only [gr, rowsP, replicate, rep_bang]; split <;> rfl,
+      by simp [size, hn]; omega⟩
+  case vc4.isTrue.post.success =>
+    rename_i b _ _ c hinv
+    obtain ⟨hsz, hrows, hc⟩ := hinv
+    have hlen : (range 0 (size par)).length = n := by rw [range_length]; simp [size, hn]
+    simp only at hsz hrows hc
+    rw [show (range 0 (size par)).length = n from hlen] at hrows hc
+    have hG : GraphOk n (gr b.1) := by
+      intro x hx e he
+      rw [hrows x hx] at he
+      exact rowsP_ok par n n le_rfl x e he
+    refine ⟨fresh_good (by simp +zetaDelta [size, hn]) hsz hG hsmall, hr0, hrn, ?_⟩
+    intro r k G' hb hs ha hk hk'
+    refine wp_at k ?_
+    mvcgen
+    obtain ⟨e1, e2, e3, e4, _⟩ := hs
+    refine ⟨G', e2, e4, fun v hv => by rw [ha]; exact hrows v hv, hb, trivial, ?_⟩
+    rw [ha]; omega
+  all_goals (first | trivial | simp_all +zetaDelta [size])
+
 end Proofs.Cpp.Tree
