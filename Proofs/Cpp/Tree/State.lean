@@ -146,4 +146,20 @@ theorem build_depth_good (g : cp.Tree Int E) (n f : Nat) (G : Good g n) (hf : f 
     apply triple_of_run _ c hrun
     refine ⟨G, hb, ⟨rfl, rfl, rfl, rfl, fun s _ => ⟨rfl, rfl, rfl, rfl, rfl⟩⟩, rfl, fun _ => rfl, by omega⟩
 
+/-- `build_depth` as a step for `mvcgen`: the precondition carries the good state and the vertex bound. -/
+theorem build_depth_wp (g : cp.Tree Int E) (f : Int) (n : Nat) {Q : PostCond (cp.Tree Int E) PS} :
+    ⦃fun t => ⌜Good g n ∧ 0 ≤ f ∧ f < n ∧ ∀ r c, (Good r n ∧ get r.farthest_node_ f ≠ -1 ∧ SameOff g r f.toNat ∧
+        r.adj = g.adj ∧ (get g.farthest_node_ f ≠ -1 → r = g) ∧ c ≤ t + 3 + 7 * n + 2 * edgeCount g.adj n) →
+        (Q.1 r c).down⌝⦄ cp.Tree.build_depth g f ⦃Q⦄ := by
+  apply Triple.iff.mpr
+  intro t hv
+  obtain ⟨G, h0, hf, hk⟩ := hv
+  have hfi : ((f.toNat : Nat) : Int) = f := by omega
+  have W := wp_of_triple (Q := Q) (fun t0 => by
+    have := build_depth_good g n f.toNat G (by omega) t0
+    rw [hfi] at this; exact this)
+  apply (Triple.iff.mp W) t
+  intro r c h
+  exact hk r c h
+
 end Proofs.Cpp.Tree
