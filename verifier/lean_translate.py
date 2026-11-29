@@ -13,6 +13,7 @@ import argparse
 import hashlib
 from dataclasses import dataclass, field
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -159,7 +160,9 @@ def parse_type(text: str, tparams: set[str], classes, value_params=None, aliases
         if m.group(1) in ("stack", "queue"):
             if len(args) != 1:
                 raise Unsupported(f"type {text!r}")
-            if m.group(1) == "queue" and elem.kind not in ("int", "u32", "u64", "bool", "tparam"):
+            scalar = ("int", "u32", "u64", "bool", "tparam")
+            if m.group(1) == "queue" and elem.kind not in scalar and not (
+                    elem.kind == "tuple" and all(a.kind in scalar for a in elem.args)):
                 raise Unsupported("queue requires scalar elements")
             return Ty(m.group(1), args=(elem,))
         order = "less"
@@ -1361,6 +1364,13 @@ class Fn:
             if cast in ("FloatingToIntegral", "IntegralToFloating", "FloatingCast"):
                 raise Unsupported(f"floating point cast {cast}")
             target = self.tr.ty(n["type"]["qualType"], self)
+            if kind == "CXXFunctionalCastExpr" and target.kind == "vec":
+                # `std::vector<T>(n)`: the functional cast is the construction itself (in a template the
+                # operand is the size expression, otherwise the CXXConstructExpr).
+                sub_node = strip(sub)
+                if sub_node.get("kind") != "CXXConstructExpr":
+                    sub_node = {"kind": "CXXConstructExpr", "type": n["type"], "inner": [sub]}
+                return self.construct(target, sub_node, pre), target
             t, ty = self.expr(sub, pre)
             return self.convert(t, ty, target, sub)
         if kind == "DeclRefExpr":
@@ -2008,11 +2018,19 @@ class Fn:
     # ------------------------------------------------------------------ construction
     def tuple_value(self, ty: Ty, args, pre) -> str:
         values = []
+        calling = 0
         for arg, item_ty in zip(args, ty.args, strict=True):
             before_arg = len(pre)
             moved = self.moved_local(arg, arg)
             value, _ = self.expr(moved or arg, pre, item_ty)
-            if any(not re.match(r"let \w+ ← Cpp\.optionalValue ", step) for step in pre[before_arg:]):
+            steps = pre[before_arg:]
+            # Calls of function objects (`Cpp.Invoke1`/`Cpp.Invoke2`) only compute a value in the model; they are
+            # accepted in one argument, so the unspecified order of the argument evaluations does not matter.
+            invokes = [step for step in steps if re.match(r"let \w+ ← Cpp\.Invoke[12]\.call ", step)]
+            if invokes:
+                calling += 1
+            if calling > 1 or any(not re.match(r"let \w+ ← Cpp\.(optionalValue|Invoke[12]\.call) ", step)
+                                  for step in steps):
                 raise Unsupported("effects in tuple constructor arguments")
             if item_ty.kind == "vec" and self.is_lvalue_vector(arg):
                 tmp = self.fresh()
@@ -2410,6 +2428,16 @@ class Fn:
     def invoke_call(self, name, fty, args, pre, expected):
         """`f(x)` for a value `f` of a template parameter type `F`: its call operator, an instance of
         `Cpp.Invoke1`. Without an expected type the result is used as a condition (`bool`)."""
+        if len(args) == 2:
+            # `f(x, y)`: an instance of `Cpp.Invoke2`. Without an expected type the result has the type of `x`.
+            at, aty = self.expr(args[0], pre)
+            bt, bty = self.expr(args[1], pre)
+            rty = self.dependent_result(expected, aty)
+            a, b, r = lean_type(aty), lean_type(bty), lean_type(rty)
+            self.reqs.add(f"Cpp.Invoke2 {fty.name} {a} {b} {r}")
+            tmp = self.fresh()
+            pre.append(f"let {tmp} ← Cpp.Invoke2.call (A := {a}) (B := {b}) (R := {r}) {self.var_name(name)} {at} {bt}")
+            return tmp, rty
         if len(args) != 1:
             raise Unsupported(f"function object call {name} with {len(args)} arguments")
         at, aty = self.expr(args[0], pre)
@@ -2644,6 +2672,8 @@ class Fn:
                     infer(f, a)
         if (sig.owner or sig.constraints) and sig.tparams:
             for (_, formal, _), arg in zip(sig.params, args):
+                if not tparams_of(formal) & set(sig.tparams):
+                    continue   # nothing to deduce (the argument may have a dependent type, e.g. `edge.to`)
                 infer(formal, self.tr.ty(strip(arg)["type"]["qualType"], self))
             if set(sig.tparams) - bindings.keys():
                 raise Unsupported(f"cannot infer member template arguments of {sig.cpp_name}")
@@ -3473,6 +3503,9 @@ class Fn:
                     a = self.expr(args[0], pre, elem.args[0])[0]
                     b = self.expr(args[1], pre, elem.args[1])[0]
                     value = f"({a}, {b})"
+                elif name == "emplace" and elem.kind == "tuple" and len(args) == len(elem.args) > 1:
+                    # emplace(a, b, ...) of a std::tuple element: the tuple of the converted arguments
+                    value = self.tuple_value(elem, args, pre)
                 elif len(args) == 1:
                     value, _ = self.expr(args[0], pre, elem)
                 else:
@@ -3581,7 +3614,7 @@ class Fn:
                     value = f"({a}, {b})"
                 elif elem.kind == "tuple" and len(args) == len(elem.args):
                     value = self.tuple_value(elem, args, pre)
-                elif elem.kind == "tparam" and len(args) >= 3 and self.lookup(CONSTRUCT_STATE) is not None:
+                elif elem.kind == "tparam" and len(args) >= 2 and self.lookup(CONSTRUCT_STATE) is not None:
                     before_args = len(pre)
                     values = [self.expr(arg, pre) for arg in args]
                     if len(pre) != before_args:
@@ -3853,11 +3886,25 @@ class Fn:
             out.add(root(inner(node)[1], dependent=True))
         if kind in ("CallExpr", "CXXMemberCallExpr"):
             callee = strip(inner(node)[0])
-            if callee.get("kind") in ("MemberExpr", "CXXDependentScopeMemberExpr", "UnresolvedMemberExpr") and inner(callee):
+            # The recursion of a member function template through implicit `this` (a private helper such as
+            # Tree::full_tree_dp_dfs); other implicit calls keep the conservative analysis below.
+            implicit_this = (callee.get("kind") == "UnresolvedMemberExpr" and not inner(callee)
+                             and self.cls is not None and self.sig.tparams
+                             and self.tr.member_token(callee) == self.sig.cpp_name
+                             and sum(m.cpp_name == self.sig.cpp_name for m in self.cls.methods) == 1)
+            fobj = (callee.get("kind") == "DeclRefExpr"
+                    and callee.get("referencedDecl", {}).get("kind") in ("ParmVarDecl", "VarDecl")
+                    and (self.lookup(callee["referencedDecl"]["name"]) or Ty("unknown")).kind == "tparam")
+            if fobj:
+                # f(x) of a function object of a template parameter type: the model (Cpp.Invoke1/Invoke2) computes
+                # a value and changes no variable (docs/translation.md)
+                pass
+            elif callee.get("kind") in ("MemberExpr", "CXXDependentScopeMemberExpr", "UnresolvedMemberExpr") and (
+                    inner(callee) or implicit_this):
                 name = callee.get("name") or callee.get("member")
                 if name is None and callee.get("kind") == "UnresolvedMemberExpr":
                     name = self.tr.member_token(callee)
-                on_this = strip(inner(callee)[0]).get("kind") == "CXXThisExpr"
+                on_this = implicit_this or strip(inner(callee)[0]).get("kind") == "CXXThisExpr"
                 read_only_member = on_this and self.cls is not None and any(
                     m.cpp_name == name for m in self.cls.methods) and all(
                     m.is_const or m.preserves_receiver for m in self.cls.methods if m.cpp_name == name)
@@ -3871,7 +3918,8 @@ class Fn:
                         if i in refs:
                             out.add(root(a))
                 elif name not in ("size", "empty", "back", "front"):
-                    out.add(root(inner(callee)[0]))
+                    if not implicit_this:
+                        out.add(root(inner(callee)[0]))
                     if on_this:
                         out.add("this.*")
             elif callee.get("referencedDecl", {}).get("name") == "__assert_fail" or callee.get("name") == "__assert_fail":
@@ -4638,7 +4686,7 @@ class Translator:
             if kind == "PackExpansionExpr" or (kind == "InitListExpr" and
                     (spelling in tps or (spelling == "void" and dependent_vector))):
                 return True
-            if kind in ("CallExpr", "CXXMemberCallExpr") and len(inner(n)) >= 4:
+            if kind in ("CallExpr", "CXXMemberCallExpr") and len(inner(n)) >= 3:
                 callee = strip(inner(n)[0])
                 name = callee.get("name") or callee.get("member")
                 if not name and callee.get("kind") == "UnresolvedMemberExpr":
@@ -5302,7 +5350,12 @@ class Translator:
                 fn.emit(f"let mut {lean_name(pname)} := {lean_name(pname)}")
         fn.scopes.append({})
         for s in inner(body):
-            fn.stmt(s)
+            try:
+                fn.stmt(s)
+            except Unsupported as error:
+                if os.environ.get("LEAN_TRANSLATE_DEBUG"):
+                    print(f"in {sig.cpp_name}: {self.span(s)[:300]}", file=sys.stderr)
+                raise error
         if sig.is_ctor:
             value = fn.self_value()
             fn.emit("return " + (fn.result(value) if sig.outputs() else value))

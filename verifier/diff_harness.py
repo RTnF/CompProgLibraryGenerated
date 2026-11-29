@@ -1025,10 +1025,16 @@ class Harness:
                 for i, (pname, pty, is_ref) in enumerate(sig.params):
                     if not is_ref:
                         continue
-                    if pty.kind != "cls":
-                        raise lt.Unsupported("constructor differential write-back requires a record argument")
                     j = outputs.index(pname)
                     sel = "r" + ".2" * j + (".1" if j < len(outputs) - 1 else "")
+                    if pty.kind == "cstate":
+                        # the constructor state after the constructions of the dependent class (e.g. Edge ids)
+                        lines.append(f"      let objs := {{ objs with cstate := some {sel} }}")
+                        continue
+                    if pty.kind == "vec":
+                        continue   # a non-const vector argument the constructor reads (the output is "new" only)
+                    if pty.kind != "cls":
+                        raise lt.Unsupported("constructor differential write-back requires a record argument")
                     lines.append(f"      let objs := {{ objs with o_{pty.name} := objs.o_{pty.name}.set! a{i}k.toNat {sel} }}")
                 lines.append(f"      run ts {{ objs with o_{info.name} := objs.o_{info.name}.push {value}{state} }} (out.push \"new\")")
                 continue

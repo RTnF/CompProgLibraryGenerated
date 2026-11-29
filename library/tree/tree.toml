@@ -1,0 +1,22 @@
+name = "tree"
+source = "tree/tree.hpp"
+dependencies = ["edge", "doubling"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Tree"
+proof = "Proofs/Cpp/Tree.lean"
+model = "Proofs/Cpp/Gen/Tree.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/tree.cpp"]
+sanitizers = true
+spec = "docs/tree.md"
+standard = "c++23"
+source_sha256 = "106eb6f922f85edfded0ad49e4a9b16d33592dd8ad17e318bf915a67d2c1a619"
+public_declarations = ["ClassTemplateDecl:Edge", "VarDecl:next_id", "FunctionTemplateDecl:operator<<<ostream>", "FunctionDecl:doubling", "ClassTemplateDecl:Tree"]
+unverified_functions = ["operator<<"]
+
+[diff]
+instances = [{ Cost = "long long", E = "cp::Edge<long long>" }]
+bindings = ["edge"]
+lean_imports = ["Proofs.Cpp.Tree.Edge"]
+calls = ["Tree.init_int_vec_vec_vec_cstate", "Tree.init_int_vec_vec_cstate", "Tree.init_int_vec_cstate", "Tree.init_vec_cstate", "Tree.op_index", "Tree.diameter", "Tree.height", "Tree.path", "Tree.build_ancestor", "Tree.ancestor", "Tree.lowest_common_ancestor", "Tree.distance", "Tree.depth", "Tree.cost_depth"]
+cases = "tests/diff/tree.py"

@@ -98,6 +98,7 @@ import Proofs.Cpp.GraphFlow
 import Proofs.Cpp.GcdU64
 import Proofs.Cpp.GraphList
 import Proofs.Cpp.GraphListEdge
+import Proofs.Cpp.Tree.Edge
 import Proofs.Cpp.ListFindCycleForest
 import Proofs.Cpp.ListFindCycleProjection
 import Proofs.Cpp.ListFindCycleReconstruct
@@ -148,6 +149,7 @@ import Proofs.Cpp.TreeLcaSameDepth
 import Proofs.Cpp.TreeOrder
 import Proofs.Cpp.TreePath
 import Proofs.Cpp.TreeRoot
+import Proofs.Cpp.Tree
 import Proofs.Cpp.TreeSet
 import Proofs.Cpp.TreeSet.AVL
 import Proofs.Cpp.TreeSet.Copy
