@@ -21,7 +21,8 @@ def RowOk (n : Nat) (G : Nat → List (Int × Int)) (s : Nat) (P Dp Cd : Array I
     P[s]! = s ∧ Dp[s]! = 0 ∧ Cd[s]! = 0 ∧ (∀ x ∈ pl, 0 ≤ Dp[x]!) ∧
     (∀ x ∈ pl, x ≠ s → 0 ≤ P[x]! ∧ P[x]!.toNat ∈ pl ∧
       ∃ k, ((x : Int), k) ∈ G P[x]!.toNat ∧ Dp[x]! = Dp[P[x]!.toNat]! + 1 ∧ Cd[x]! = Cd[P[x]!.toNat]! + k) ∧
-    0 ≤ F ∧ F.toNat ∈ pl ∧ H = Cd[F.toNat]! ∧ (∀ x ∈ pl, Cd[x]! ≤ H)
+    0 ≤ F ∧ F.toNat ∈ pl ∧ H = Cd[F.toNat]! ∧ (∀ x ∈ pl, Cd[x]! ≤ H) ∧
+    P.size = n ∧ Dp.size = n ∧ Cd.size = n
 
 /-- The number of edges in the rows. -/
 def edgeCount (adj : Array (Array E)) (n : Nat) : Nat := ((List.range n).map fun v => (adj[v]!).size).sum
@@ -130,7 +131,7 @@ theorem build_depth_good (g : cp.Tree Int E) (n f : Nat) (G : Good g n) (hf : f 
         have e2 : get st.2.1 s = Dp s st := rfl
         have e3 : get st.2.2.1 s = Cd s st := rfl
         rw [e1, e2, e3]
-        exact ⟨pl, hfpl, I.pllt, hcl, I.pf, I.df, I.cf, hdnn, htree, hfa0, hfapl, hmc, hmax⟩
+        exact ⟨pl, hfpl, I.pllt, hcl, I.pf, I.df, I.cf, hdnn, htree, hfa0, hfapl, hmc, hmax, I.szP, I.szD, I.szC⟩
       · rw [get_set_ne _ _ _ _ hsf] at hbs ⊢
         rw [get_set_ne _ _ _ _ hsf]
         rw [rowP, rowD, rowC, get_set_ne _ _ _ _ hsf, get_set_ne _ _ _ _ hsf, get_set_ne _ _ _ _ hsf]

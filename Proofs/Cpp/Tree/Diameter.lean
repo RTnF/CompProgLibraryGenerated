@@ -61,7 +61,7 @@ theorem diameter_spec (g : cp.Tree Int E) (n : Nat) (G : Good g n) (hn : 0 < n) 
       0 ≤ r.1.1 ∧ r.1.1 < n ∧ get r.2.farthest_node_ r.1.1 ≠ -1 ∧ r.1.2.1 = get r.2.farthest_node_ r.1.1 ∧
       r.1.2.2 = get r.2.height_ r.1.1 ∧ c ≤ t0 + 7 + 14 * n + 4 * edgeCount g.adj n⌝⦄ := by
   obtain ⟨r1, c1, h1, G1, hb1, hs1, ha1, hk1, hc1⟩ := run_of_triple (build_depth_good g n 0 G hn (t0 + 1))
-  obtain ⟨pl, hspl, hpl, _, _, _, _, _, _, hF0, hFpl, _, _⟩ := G1.built 0 hn hb1
+  obtain ⟨pl, hspl, hpl, _, _, _, _, _, _, hF0, hFpl, _, _, _⟩ := G1.built 0 hn hb1
   simp only [Nat.cast_zero] at h1 hb1 hk1 hF0 hFpl
   set f0 := get r1.farthest_node_ 0 with hf0
   have hf0n : f0.toNat < n := hpl _ hFpl
@@ -93,7 +93,7 @@ theorem row_tree {g : cp.Tree Int E} {n : Nat} (G : Good g n) {r : Nat} {p d : N
     0 ≤ get g.farthest_node_ s ∧ (get g.farthest_node_ s).toNat < n ∧
     get g.height_ s = D r p d c s (get g.farthest_node_ s).toNat ∧
     ∀ z, z < n → D r p d c s z ≤ D r p d c s (get g.farthest_node_ s).toNat := by
-  obtain ⟨pl, hspl, hpl, hcl, hps, hds, hcs, hdnn, htree, hF0, hFpl, hH, hmax⟩ := G.built s hs hb
+  obtain ⟨pl, hspl, hpl, hcl, hps, hds, hcs, hdnn, htree, hF0, hFpl, hH, hmax, _⟩ := G.built s hs hb
   have S := search_tree T hs hspl hpl hcl hds hcs hdnn htree
   refine ⟨fun x hx => (S x hx).2, hps, hF0, hpl _ hFpl, ?_, ?_⟩
   · rw [hH]; exact (S _ (hpl _ hFpl)).2.1
@@ -165,7 +165,7 @@ theorem height_spec (g : cp.Tree Int E) (n : Nat) (G : Good g n) (hn : 0 < n) (t
   refine ⟨G, hn, ?_⟩
   intro dres k hdp
   obtain ⟨G1, hg1, hb0, ha, ha0, han, hbb, hbv, _, hk1⟩ := hdp
-  obtain ⟨pl, _, hpl, _, _, _, _, _, _, hF0, hFpl, _, _⟩ := G1.built dres.1.1.toNat (by omega)
+  obtain ⟨pl, _, hpl, _, _, _, _, _, _, hF0, hFpl, _, _, _⟩ := G1.built dres.1.1.toNat (by omega)
     (by rw [show ((dres.1.1.toNat : Nat) : Int) = dres.1.1 by omega]; exact hbb)
   rw [show ((dres.1.1.toNat : Nat) : Int) = dres.1.1 by omega, ← hbv] at hF0 hFpl
   have hf1n : dres.1.2.1.toNat < n := hpl _ hFpl

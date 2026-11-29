@@ -5,7 +5,8 @@
 - 目標: `experiments/library/cpp/tree/tree.hpp` の `Tree<Cost, E>` を 1 クラスのまま `library/tree/tree.hpp` に公開する（ユーザーの goal「./experiments をすべて verify」の残り: tree.hpp、fps/convolution.hpp、geometry 3 本、library3 の一部）。
 - 済（ローカルcommit）: 公開ヘッダ（原本からの変更は cost_depth_ を Cost に、visited を vector<bool>、再帰ラムダを非公開メンバー `full_tree_dp_dfs`、build_ancestor の段数を最低1）。翻訳器の拡張（関数形式キャストの vector 構築、stack/queue の tuple emplace、Invoke2、メンバーテンプレートの再帰、依存型 E の2引数構築）と差分ハーネスの構築子状態の書き戻し。既存75モデルは再生成で不変（`.cache/wip/regen_check.py`）。差分テスト23,791出力一致、C++テスト・原本比較テスト（`tests/test_tree_original.py`）成功。
 - Lean 済: `Proofs/Math/TreeMetric.lean`（根付き表現 RT、祖先、LCA、単純歩道の重み `walk_weight`・一意性・存在）、`TreeReroot.lean`（任意の頂点への根の付け替え、`D_eq`）、`TreeDiameter.lean`（Gromov 積の超距離不等式、二重掃引 `diameter_bound`、`ecc_bound`）、`TreeDfs.lean`（build_depth の探索の不変条件）、`Proofs/Cpp/Tree/BuildDepth.lean`（生成モデルの build_depth を任意グラフで証明）、`TreeSearchSpec.lean`（木では全頂点訪問・cost_depth = 距離・depth = 辺数・親は単純歩道の次の頂点）。
-- 残り: 構築子4種（隣接リストの構築と TreeG の前提）、diameter/height の接続、path（DFS と経路復元）、build_ancestor/ancestor/lowest_common_ancestor/distance、full_tree_dp（再帰 DFS + キュー、可換モノイドでの全方位木DP）、計算量、`docs/tree.md`、TOML の public_declarations 確認、全件 gate、fixes.md（cost_depth_ の int 切り詰め、1頂点での build_ancestor の assert 失敗）、experiments_status 更新、push と CI。新しい Lean module は `verifier/support.toml` の lean_modules と `Proofs.lean` に登録が必要。
+- 追加で済（ローカルcommit）: `Proofs/Cpp/Tree/{State,Diameter,Init,Ancestor,Lca,RootRow}.lean`、`Proofs/Math/{TreeLca,TreeAgree}.lean`。状態の不変条件 `Good`、build_depth の合成、diameter/height（木の直径・離心数）、構築子4種（行 `rowsE`/`rowsP`）、ancestor・LCA・distance（`Ready` のもとで木の距離）、build_ancestor、getter。
+- 残り: path（DFS と経路復元）、full_tree_dp、親配列構築子の木の前提（PTree → TreeG rowsP）、構築子 + build_ancestor から `Ready` を得る合成、`docs/tree.md`、全件 gate、fixes.md（cost_depth_ の int 切り詰め、1頂点での build_ancestor の assert 失敗）、experiments_status 更新、push と CI。新しい Lean module は `verifier/support.toml` の lean_modules と `Proofs.lean` に登録が必要（未登録）。
 
 ## 2026-11-29 文字列アルゴリズム
 
