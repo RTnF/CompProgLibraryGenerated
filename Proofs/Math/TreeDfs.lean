@@ -86,6 +86,7 @@ structure BInv (n f : Nat) (G : Nat → List (Int × Int)) (p0 d0 c0 : Array (Ar
     ∃ k, ((x : Int), k) ∈ G (P f st)[x]!.toNat ∧ (Dp f st)[x]! = (Dp f st)[(P f st)[x]!.toNat]! + 1 ∧
       (Cd f st)[x]! = (Cd f st)[(P f st)[x]!.toNat]! + k
   closed : ∀ x ∈ pl, ∀ e ∈ cl x, (V st)[e.1.toNat]! = true
+  dnn : ∀ x, x < n → (V st)[x]! = true → 0 ≤ (Dp f st)[x]!
 
 variable {n f : Nat} {G : Nat → List (Int × Int)} {p0 d0 c0 : Array (Array Int)}
 
@@ -186,7 +187,7 @@ theorem relaxP_inv {cl : Nat → List (Int × Int)} {st : BSt} {pl : List Nat} {
         df := by rw [rD, if_neg (Ne.symm hwf)]; exact I.df
         cf := by rw [rC, if_neg (Ne.symm hwf)]; exact I.cf
         vis := ?_, plnd := I.plnd, pllt := I.pllt
-        stk := ?_, stnd := ?_, tree := ?_, closed := ?_ }
+        stk := ?_, stnd := ?_, tree := ?_, closed := ?_, dnn := ?_ }
     · intro x hx
       rw [rV, eS]
       by_cases hxw : x = w
@@ -240,6 +241,12 @@ theorem relaxP_inv {cl : Nat → List (Int × Int)} {st : BSt} {pl : List Nat} {
         · exact hVmono _ (I.closed _ hx e' he')
         · rw [he', rV, if_pos rfl]
       · simp only [hxn, ite_false] at he'; exact hVmono _ (I.closed x hx e' he')
+    · intro x hx hvx
+      rw [rD]
+      by_cases hxw : x = w
+      · rw [if_pos hxw, hd]
+        have := I.dnn node hnn ((I.vis node hnn).2 (Or.inl hnode)); omega
+      · rw [if_neg hxw]; rw [rV, if_neg hxw] at hvx; exact I.dnn x hx hvx
 
 /-- The visited entries do not change. -/
 theorem relaxP_keep {cl : Nat → List (Int × Int)} {st : BSt} {pl : List Nat} {node : Nat} {d dc : Int}
@@ -367,7 +374,8 @@ theorem pop_inv (hG : GraphOk n G) {st : BSt} {pl : List Nat} {mc fa : Int} {q :
         · simp only [hxn, if_false] at he
           rcases List.mem_append.1 hx with h | h
           · exact I.closed x h e he
-          · simp at h; exact absurd h hxn }
+          · simp at h; exact absurd h hxn
+      dnn := I.dnn }
   have hnode' : node ∈ pl ++ [node] := by simp
   obtain ⟨J, hK, hL⟩ := fold_inv (node := node) (d := q.2.1) (dc := q.2.2) hG (G node) _ st0 _
     (fun _ h => h) I0 hnode' hqd hqc
@@ -466,7 +474,7 @@ theorem init_inv {nI : Int} (hnI : nI = n) (hf : f < n) (hp : f < p0.size) (hd :
             df := bd f, cf := bc f
             vis := ?_, plnd := List.nodup_nil, pllt := by simp
             stk := ?_, stnd := by simp [S, initSt]
-            tree := ?_, closed := by simp }, ?_, ?_⟩
+            tree := ?_, closed := by simp, dnn := fun x _ _ => by rw [bd] }, ?_, ?_⟩
   · simp only [P]; rw [rowp]; simp only [initSt]; rw [get_row_set hp, set_set_same]
   · simp only [Dp]; rw [rowd]; simp only [initSt]; rw [get_row_set hd, set_set_same]
   · simp only [Cd]; rw [rowc]; simp only [initSt]; rw [get_row_set hc, set_set_same]
@@ -489,7 +497,7 @@ theorem final_facts (hG : GraphOk n G) {st : BSt} {pl : List Nat} {mc fa : Int} 
       ∃ k, ((x : Int), k) ∈ G (P f st)[x]!.toNat ∧ (Dp f st)[x]! = (Dp f st)[(P f st)[x]!.toNat]! + 1 ∧
         (Cd f st)[x]! = (Cd f st)[(P f st)[x]!.toNat]! + k) ∧
     0 ≤ fa ∧ fa.toNat ∈ pl ∧ mc = (Cd f st)[fa.toNat]! ∧ (∀ x ∈ pl, (Cd f st)[x]! ≤ mc) ∧
-    (∀ x, x < n → ((V st)[x]! = true ↔ x ∈ pl)) := by
+    (∀ x, x < n → ((V st)[x]! = true ↔ x ∈ pl)) ∧ (∀ x ∈ pl, 0 ≤ (Dp f st)[x]!) := by
   have hvis : ∀ x, x < n → ((V st)[x]! = true ↔ x ∈ pl) := by
     intro x hx; rw [I.vis x hx, hS]; simp
   have hfpl : f ∈ pl := (hvis f hf).1 I.vf
@@ -503,7 +511,7 @@ theorem final_facts (hG : GraphOk n G) {st : BSt} {pl : List Nat} {mc fa : Int} 
   · obtain ⟨hM1, hM2⟩ := hM
     rcases hM2 with ⟨h, _⟩ | ⟨h1, h2, h3⟩
     · rw [h] at hfpl; simp at hfpl
-    · exact ⟨h1, h2, h3, hM1, hvis⟩
+    · exact ⟨h1, h2, h3, hM1, hvis, fun x hx => I.dnn x (I.pllt x hx) ((hvis x (I.pllt x hx)).2 hx)⟩
 
 theorem count_set_false (a : Array Bool) (i : Int) (h1 : i.toNat < a.size) (hv : a[i.toNat]! = false) :
     (set a i true).count false + 1 = a.count false := by
