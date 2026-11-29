@@ -15,6 +15,20 @@ section
 variable {n r : Nat} {p d : Nat → Nat} (T : RT n r p d)
 include T
 
+/-- A depth is less than the number of vertices: the chain to the root has distinct vertices. -/
+theorem depth_lt {a : Nat} (ha : a < n) : d a < n := by
+  have hnd : ((List.range (d a + 1)).map fun k => (up r p)^[k] a).Nodup := by
+    refine List.Nodup.map_on (fun x hx y hy hxy => ?_) List.nodup_range
+    have e := congrArg d hxy
+    rw [d_iter T _ ha, d_iter T _ ha] at e
+    simp at hx hy; omega
+  have hsub : ((List.range (d a + 1)).map fun k => (up r p)^[k] a) ⊆ List.range n := by
+    intro x hx
+    obtain ⟨k, _, rfl⟩ := List.mem_map.1 hx
+    exact List.mem_range.2 (iter_lt T k ha)
+  have := List.Nodup.length_le_of_subset hnd hsub
+  simp at this; omega
+
 theorem iter_anc (k : Nat) (u : Nat) : Anc r p ((up r p)^[k] u) u := ⟨k, rfl⟩
 
 /-- An ancestor of `u` no deeper than an ancestor `a` of `u` is an ancestor of `a`. -/
