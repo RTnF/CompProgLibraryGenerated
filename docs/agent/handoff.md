@@ -1,13 +1,28 @@
 # 作業引き継ぎ
 
+## 2026-11-29 文字列アルゴリズム
+
+- `library/string/{lcp_array,z_algorithm}.hpp` に文字列・整数列版を追加。LCP の入力は空でない列とその suffix array、Z は空入力を扱い非空なら `z[0] = n`。文字列の suffix array は符号なしバイト順を前提とする。両部品で最長共通接頭辞の結果と停止、線形手数、配列のサイズを生成モデルに接続した。共通の接頭辞と辞書順の補題は `Proofs/Cpp/Lib/{CommonPrefix,SuffixOrder}.lean`。
+- 公開2部品のテンプレート先行 include・ASan/UBSan、4整数型の生成モデル照合、公開74ヘッダーの配布 ZIP の単独・一括コンパイルが成功。宣言台帳の既存 HEAD 宣言に変更なし。ビルド差分、全件検査と配布のログは `benchmarks/local/string-algorithms/`。 直列の全件ゲートは74部品・210検査で成功。Lean 再生6モジュールと独立カーネル32,307宣言を確認した。
+- `library/string/suffix_array.hpp` に SA-IS の3オーバーロードを追加。文字列は符号なしバイト順、有界整数列は直接バケット、一般整数列は順序を保つ座標圧縮。空入力を含む3値の全88,573列、整数4型の境界値、両 char 符号モード、40万要素の反復列を公開テストで検査した。
+- `Proofs/Cpp/SuffixArray/` では初回の左右誘導が LMS 部分列順を作ること、名前列の接尾辞順を元の LMS 接尾辞順に戻せること、最終の左右誘導が接尾辞順の順列を作ることを生成モデルに接続した。縮約列の半減と各段の作業領域の和も証明した。公開入口3つは `Proofs/Cpp/SuffixArray.lean`。同名の非テンプレートオーバーロードを引数型で区別できるよう公開宣言抽出を拡張した。公開75ヘッダーの単独・一括コンパイルが成功。計測と全件検査のログは `benchmarks/local/string-algorithms/`。
+- suffix array の定理台帳更新で既存宣言の削除・変更は0件。独立した監査で Lean 再生40モジュール、nanoda 35,266宣言が成功。CI 分割の見積もりとローカルの実測は `benchmarks/local/string-algorithms/`。
+- 全件ゲートで公開75部品・212検査が成功。配布 ZIP の75ヘッダーは作業ツリーのソースとバイト単位で一致した。
+
+## 2026-11-29 Disjoint Sparse Table
+
+- `library/segment_tree/disjoint_sparse_table.hpp` に静的モノイド区間積と `LeftmostArgMin<T>` を追加した。半開区間で空区間の積は単位元。最小値が同じなら小さい添字を選び、空区間の添字は `-1`。非可換の行列積でも結合順序を C++ で検査した。
+- 生成モデルの構築、区間積、左端 argmin と格納要素数を `Proofs/Cpp/DisjointSparseTable.lean` で証明した。積・最小・argmin の3具体化で各8,795件の出力が一致。ASan/UBSan、テンプレート先行 include、配布ZIPの72ヘッダーの単独・一括コンパイルが成功した。計測と結果は `benchmarks/local/disjoint-sparse-table/`。定理台帳の既存宣言に差分なし。並列実行で既存の ModInt 補助検査が空きメモリ不足で停止し、直列の全件ゲートで公開72部品の206検査が成功した。Lean 再生5モジュール、独立カーネル31,985宣言も成功。
+
 ## 2026-11-28 の原本検証
 
 - TreeSet の AVL 版を含む `1cad35eceef2fd76d7657400fdc78f5bca685288` の [CI 46142797681](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/46142797681) は18ジョブすべて成功。開始から完了まで8分25秒で、配布ZIP内の70ヘッダーは対象コミットの全ヘッダーとバイト単位で一致した。
-- `experiments/library3/cpp/Graph/UnionFind.hpp` を `library/union_find/disjoint_set.hpp` の `cp::DisjointSet` へ移植。生成モデルから全メソッドの結果と停止、成分の要素数、経路上の全頂点の圧縮、各問い合わせと併合の最悪時対数手数を証明。差分1,227出力、原本と公開版の ASan/UBSan、テンプレート先行 include、配布ZIP内71ヘッダーの単独・一括コンパイルが成功。定理台帳の既存宣言の変更は0件。公開入口6件の Lean 再生と独立カーネル3,377宣言も成功。最初の全件ゲートは並列の補助検査が空きメモリ不足で停止した。直列の全件ゲートで71部品・204検査、Lean 再生7モジュール、独立カーネル31,430宣言が成功した。再走査では72ファイルの宣言と原本台帳137件を確認した。測定・検証ログは `benchmarks/local/disjoint-set/`。
+- `experiments/library3/cpp/Graph/UnionFind.hpp` を `library/union_find/disjoint_set.hpp` の `cp::DisjointSet` へ移植。生成モデルから全メソッドの結果と停止、成分の要素数、経路上の全頂点の圧縮、各問い合わせと併合の最悪時対数手数を証明。差分1,227出力、原本と公開版の ASan/UBSan、テンプレート先行 include、配布ZIP内71ヘッダーの単独・一括コンパイルが成功。定理台帳の既存宣言の変更は0件。公開入口6件の Lean 再生と独立カーネル3,377宣言も成功。最初の全件ゲートは並列の補助検査が空きメモリ不足で停止した。直列の全件ゲートで71部品・204検査、Lean 再生7モジュール、独立カーネル31,430宣言が成功した。再走査では72ファイルの宣言と原本台帳137件を確認した。測定・検証ログは `benchmarks/local/disjoint-set/`。 コミット `0fcb2d1` の [CI 46149868485](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/46149868485) は11分21秒で全18ジョブ成功。配布ZIPの71ヘッダーは同コミットとバイト単位で一致。
 - `.cache/wip/legacy_affine/` に `experiments/library3/cpp/AlgebraicStructure/Mapping.hpp` の試作を作成。異なるテンプレート引数同士の乗算を既存の `MulResult` に、積の中間型からの加算と戻り型への変換を `AddResult` と `Conv` に翻訳し、`Spec.lean` に構築・合成・逆写像・異種型の適用の証明を置いた。原本と試作の C++ で値渡し、混合整数、浮動小数、ユーザー定義型の中間積と和を検査し、生成モデルとの照合は `T=int,U=long long` と逆の組み合わせで各364出力が一致した。変換器本体への反映、浮動小数の誤差評価、正式登録が残る。
 - `array/element_count.hpp` は `.cache/wip/element_count_check/self_elements.cpp` で、添字演算がコンテナ自身の型を返す場合に原本が動き、公開版は `value_type` がなくコンパイルできないことを再現した。試作 `compat.hpp` はこのケースと標準コンテナの ASan/UBSan を通る。変換器はコンセプト宣言を拒否する。2つの明示的実体化定義を除いても生成 Lean がパスのコメント以外で一致することと、ループの出力配列の領域上界を `Space.lean` で確認した。
 - `experiments/library/cpp/union_find/` の2原本はバイト単位で同一で、クラス本体は名前空間と `std::` の修飾を除くと公開 `UnionFind` と同じ。両原本を公開版と同じテストで ASan/UBSan 検査した。`.cache/wip/union_find_contracts/Spec.lean` では `DisjointSet` との生成モデルの等価性を使い、既定構築を含む7入口について、成分の要素数、根の個数、経路全体の圧縮、結合結果、対数手数の定理を `UnionFind` 側に移した。定理の登録と台帳更新は次回の検証単位に残す。
 - `.cache/wip/geometry_order/` の C++ 回帰で、原本 `Vec2<long double>::compare_x` の循環と、同じ象限内での `compare_arg` の比較不能関係の非推移性を再現した。`Counterexample.lean` は正の許容誤差を持つ有理数モデルで同じ反例を証明する。幾何部品を移植するときは、ソートに使う順序と幾何判定の許容誤差の両方を検証する。
+- 同ディレクトリの並べ替え修正案では、`Polar.lean` が有理数の象限・傾きによる比較の推移性と、比較不能関係の推移性を証明する。`exact_product.hpp` の浮動小数の積比較は、`float`・`double`・`long double` について各80,625件を16進浮動小数表記から復元した整数演算と照合した。C++ の比較順序の修正案も ASan/UBSan 回帰を通過した。変換器への接続と原本の移植は残る。
 - `.cache/wip/legacy_monoid/` では旧 `library3` の `MonoidMul` の4入口を現在の公開モデルに対応させ、任意の係数型で値と手数の一致を証明した。原本と公開版の照合は整数、浮動小数、ユーザー定義の積で ASan/UBSan を通過した。`.cache/wip/legacy_group/` では旧 `GroupSum` と `GroupAffine` の10入口を生成し、値と手数を証明した。旧 `GroupSum::inv` の `0 - x` を生成モデルに残している。正式登録と原本台帳への接続は残る。
 
 ## C++23 への移行

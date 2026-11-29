@@ -69,7 +69,7 @@
 | Graph/Dijkstra.hpp | `library/graph/dijkstra.hpp` | 一部（CSR、O(n²+m)、親あり） |
 | Graph/TopologicalSort.hpp | `library/graph/topological_sort.hpp` | 一部（辞書順最小版なし） |
 | Graph/GraphM.hpp, WarshallFloyd.hpp | `library/graph/graph_matrix.hpp` | 統合済み（旧版の `GraphM`。名前が `addEdge`/`warshallFloyd`/`getDist`/`getShortestPath`/`hasNegativeCycle` で、`UNREACHABLE` がクラス内初期化。機能は `MatrixGraph` と同じで、親の初期化の不具合も同じ） |
-| Graph/UnionFind.hpp | `library/union_find/disjoint_set.hpp` | 移植済み。暗黙構築、`unite`、`same`、`root`、`size`、`getNum` を維持。生成モデルで成分の代表と要素数、経路圧縮、停止と最悪時対数手数を証明。原本と公開版を同じ独立モデルで検査。 |
+| Graph/UnionFind.hpp | `library/union_find/disjoint_set.hpp` | 公開済み（CI 確認済み）。暗黙構築、`unite`、`same`、`root`、`size`、`getNum` を維持。生成モデルで成分の代表と要素数、経路圧縮、停止と最悪時対数手数を証明。原本と公開版を同じ独立モデルで検査。 |
 | Graph/GraphL.hpp, Lowlink.hpp, Prim.hpp | なし | 未（追記 47 の機能待ち） |
 | ModInt/ModInt.hpp | `library/modint/modint.hpp` | 新方式のlibrary側ではIOと型template構築も復元。library3原本との差分確認は別途必要 |
 | NumberTheory/Factorize.hpp, IsPrime.hpp | なし | 未（`__uint128_t`、ミラー–ラビン） |

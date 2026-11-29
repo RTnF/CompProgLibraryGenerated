@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+from collections import Counter
 from pathlib import Path
 import re
 import shutil
@@ -100,6 +101,10 @@ def public_declarations(source: Path, standard=DEFAULT_STANDARD):
             entries.append((ast, ""))
         while position < len(output) and output[position].isspace():
             position += 1
+    overloads = Counter(
+        (namespace, ast["name"])
+        for ast, namespace in entries if ast.get("kind") == "FunctionDecl" and ast.get("name")
+    )
     declarations = []
     for ast, namespace in entries:
         kind, name = ast.get("kind"), ast.get("name")
@@ -126,6 +131,10 @@ def public_declarations(source: Path, standard=DEFAULT_STANDARD):
                 spelling = re.sub(r"\bconst\b|&|\*|<.*>", "", parameters[0]["type"]["qualType"]).strip()
                 spelling = re.sub(r"^.*::", "", spelling)
                 name = f"{name}<{spelling}>"
+        if kind == "FunctionDecl" and overloads[namespace, name] > 1:
+            parameters = [child["type"]["qualType"] for child in ast.get("inner", [])
+                          if child.get("kind") == "ParmVarDecl"]
+            name = f"{name}({', '.join(parameters)})"
         declaration = f"{kind}:{namespace}{name}"
         if kind in ("ClassTemplateDecl", "FunctionTemplateDecl") and declaration in declarations:
             # a redeclaration of a template (forward declaration before the definition)

@@ -106,6 +106,7 @@ constexprの両分岐をBool分岐として残し、未選択分岐のtraitフ�
 翻訳器そのものの正しさは証明しない。代わりに `verifier/diff_harness.py` が、翻訳した関数のシグネチャから同じコマンド言語のインタプリタを C++（公開ヘッダを呼ぶ、ASan/UBSan 付き）と Lean（翻訳結果を `lean --run` で実行）の両方に生成し、部品の生成スクリプト（`tests/diff/<部品>.py`）が出すコマンドで出力が一致することを確かめる。TOML の `diff.instances` に並べたテンプレート引数の具体化（例 `T = "long long"`）ごとに行う。
 
 `verifier/model_bridge.py`（`check_public.py` の bridge 検査）は、ヘッダのハッシュと公開宣言、翻訳のやり直しと登録済みモデルの全文一致、証明がモデルを import すること、差分テストを確かめる。
+同じ名前の非テンプレート自由関数が複数ある場合は、公開宣言の名前に Clang が取得した引数型の一覧を付けて区別する。
 
 ## クラス内のfriend関数定義
 

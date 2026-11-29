@@ -1,0 +1,24 @@
+name = "disjoint_sparse_table"
+source = "segment_tree/disjoint_sparse_table.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.DisjointSparseTable"
+proof = "Proofs/Cpp/DisjointSparseTable.lean"
+model = "Proofs/Cpp/Gen/DisjointSparseTable.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/disjoint_sparse_table.cpp"]
+sanitizers = true
+spec = "docs/disjoint_sparse_table.md"
+standard = "c++23"
+source_sha256 = "b2381791dd7c045331de5c201923432cc2de7d10f0ae2dc22f25f1510bc78022"
+public_declarations = ["ClassTemplateDecl:DisjointSparseTable", "ClassTemplateDecl:LeftmostArgMin"]
+
+[diff]
+instances = [
+  { M = "cp::MonoidMul<long long>", T = "int" },
+  { M = "cp::MonoidMin<long long>", T = "int" },
+  { M = "cp::LeftmostArgMin<int>", T = "int", case_args = "argmin" },
+]
+cases = "tests/diff/disjoint_sparse_table.py"
+bindings = ["monoid", "disjoint_sparse_table"]
+calls = ["DisjointSparseTable.init", "DisjointSparseTable.product", "LeftmostArgMin.init_0", "LeftmostArgMin.init_T_int"]

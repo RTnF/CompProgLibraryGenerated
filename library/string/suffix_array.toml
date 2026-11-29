@@ -1,0 +1,24 @@
+name = "suffix_array"
+source = "string/suffix_array.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.SuffixArray"
+proof = "Proofs/Cpp/SuffixArray.lean"
+model = "Proofs/Cpp/Gen/SuffixArray.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/suffix_array.cpp"]
+sanitizers = true
+spec = "docs/suffix_array.md"
+standard = "c++23"
+source_sha256 = "0e4903ff707d203896db80abf9a8d154ae6a44b9f4e0070cba1d9ad713acfc1a"
+public_declarations = ["FunctionDecl:suffix_array(const std::string &)", "FunctionDecl:suffix_array(const std::vector<int> &, int)", "FunctionDecl:suffix_array_detail::bucket_boundaries", "FunctionDecl:suffix_array_detail::collect_lms", "FunctionDecl:suffix_array_detail::drop_sentinel", "FunctionDecl:suffix_array_detail::equal_lms", "FunctionDecl:suffix_array_detail::induce", "FunctionDecl:suffix_array_detail::induce_l", "FunctionDecl:suffix_array_detail::induce_s", "FunctionDecl:suffix_array_detail::lms_end", "FunctionDecl:suffix_array_detail::lms_positions", "FunctionDecl:suffix_array_detail::name_lms", "FunctionDecl:suffix_array_detail::reorder_lms", "FunctionDecl:suffix_array_detail::s_types", "FunctionDecl:suffix_array_detail::same_lms", "FunctionDecl:suffix_array_detail::seed_buckets", "FunctionDecl:suffix_array_detail::sort_suffixes", "FunctionDecl:suffix_array_detail::without_sentinel", "FunctionTemplateDecl:suffix_array<vector>"]
+
+[diff]
+calls = ["suffix_array_vec", "suffix_array_string", "suffix_array_vec_int"]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "unsigned int", case_args = "u32" },
+  { T = "long long", case_args = "i64" },
+  { T = "unsigned long long", case_args = "u64" },
+]
+cases = "tests/diff/suffix_array.py"

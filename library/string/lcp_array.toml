@@ -1,0 +1,23 @@
+name = "lcp_array"
+source = "string/lcp_array.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.LcpArray"
+proof = "Proofs/Cpp/LcpArray.lean"
+model = "Proofs/Cpp/Gen/LcpArray.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/lcp_array.cpp"]
+sanitizers = true
+spec = "docs/lcp_array.md"
+standard = "c++23"
+source_sha256 = "0bd0cfd9dba3709596d8ef98f239dedcd87fbd885c7938909ce8eba0df9a4e81"
+public_declarations = ["FunctionDecl:lcp_array", "FunctionTemplateDecl:lcp_array<vector>"]
+
+[diff]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "unsigned int", case_args = "u32" },
+  { T = "long long", case_args = "i64" },
+  { T = "unsigned long long", case_args = "u64" },
+]
+cases = "tests/diff/lcp_array.py"

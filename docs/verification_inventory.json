@@ -26122,7 +26122,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26144,7 +26144,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26166,7 +26166,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26188,7 +26188,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26210,7 +26210,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26232,7 +26232,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26254,7 +26254,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26276,7 +26276,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26298,7 +26298,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26320,7 +26320,7 @@
             "common_translator": true,
             "lean_proved": true,
             "include_verified": true,
-            "published": false
+            "published": true
           },
           "evidence": [
             "tests/test_original_disjoint_set.py",
@@ -26356,7 +26356,7 @@
         "common_translator": true,
         "lean_proved": true,
         "include_verified": true,
-        "published": false
+        "published": true
       },
       "including_drivers": [
         "experiments/library3/cpp/Verify/UnionFind.test.cpp"
@@ -26374,7 +26374,8 @@
         "2026-10-25: 元getNumのfield/header/capabilityとtyped heap/scope条件からprepare/compact/body/finish/restoreを構成し、実fuel2終了・全scalar memory/全owner payload lookup保持・work≤元+10・caller-only scalar/heap/total peak上界を正本登録。n=vector長や成功した中間操作を前提にしない。通常/空/moved-from、readonly size、counter権限不足を検査。旧classの他API/constructor・任意caller ASTは未完了。新全件gateの確定までは宣言のlean_provedを昇格させない。",
         "2026-10-25 all211確定: 実full gate終了0、公開41部品/220checks、raw35908監査、独立kernel33522宣言エラーなし。getNum宣言だけlean_proved=trueへ更新。対象は記載したfield/header/capability・typed heap/scope条件下の元生成getterの意味/停止/値保持/仕事量/3peak。クラス全体のreviewはpartial、他method/constructor/任意caller AST/公開版復元は未完了。",
         "2026-11-11: 旧方式の証明とテスト（寿命・レシーバのモデル）を削除した（docs/redesign_2026-11.md）。lean_proved を false に戻した。",
-        "2026-11-28: 原本の暗黙構築、全メソッド、別カウンタと再帰経路圧縮を cp::DisjointSet として移植。生成モデルで成分サイズ・成分数・代表元・経路圧縮・停止・対数上界を証明。配布前。"
+        "2026-11-28: 原本の暗黙構築、全メソッド、別カウンタと再帰経路圧縮を cp::DisjointSet として移植。生成モデルで成分サイズ・成分数・代表元・経路圧縮・停止・対数上界を証明。配布前。",
+        "0fcb2d1 の GitHub Actions 46149868485 は全18ジョブ成功。配布ZIPの71ヘッダーは同コミットと一致。"
       ]
     },
     {

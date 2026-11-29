@@ -1,0 +1,23 @@
+name = "z_algorithm"
+source = "string/z_algorithm.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.ZAlgorithm"
+proof = "Proofs/Cpp/ZAlgorithm.lean"
+model = "Proofs/Cpp/Gen/ZAlgorithm.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/z_algorithm.cpp"]
+sanitizers = true
+spec = "docs/z_algorithm.md"
+standard = "c++23"
+source_sha256 = "047c02c2469228cdabd6206c1f8107e08c63d763c36ae22e27602fc5d021e358"
+public_declarations = ["FunctionDecl:z_algorithm", "FunctionTemplateDecl:z_algorithm<vector>"]
+
+[diff]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "unsigned int", case_args = "u32" },
+  { T = "long long", case_args = "i64" },
+  { T = "unsigned long long", case_args = "u64" },
+]
+cases = "tests/diff/z_algorithm.py"
