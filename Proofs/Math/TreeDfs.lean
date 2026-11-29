@@ -53,6 +53,10 @@ def Cd (f : Nat) (st : BSt) : Array Int := get st.2.2.1 (f : Int)
 def V (st : BSt) : Array Bool := st.2.2.2.1
 def S (st : BSt) : List (Int × Int × Int) := st.2.2.2.2
 
+/-- The termination measure of the outer loop: twice the unvisited vertices plus the stack. -/
+def mu (st : BSt) : Nat := 2 * (V st).count false + (S st).length
+
+
 /-- The invariant of the search from `f`: the popped vertices `pl`, the edges `cl x` of each popped vertex already
 scanned (all of them except for the vertex being scanned). -/
 structure BInv (n f : Nat) (G : Nat → List (Int × Int)) (p0 d0 c0 : Array (Array Int)) (cl : Nat → List (Int × Int))
@@ -411,16 +415,18 @@ theorem rep_bang {α : Type} [Inhabited α] (n x : Nat) (v : α) :
   · simp [h]
 
 /-- The state before the outer loop. -/
-def initSt (n f : Nat) (p0 d0 c0 : Array (Array Int)) : BSt :=
-  let p1 := set p0 (f : Int) (replicate (n : Int) 0)
-  let d1 := set d0 (f : Int) (replicate (n : Int) 0)
-  let c1 := set c0 (f : Int) (replicate (n : Int) (default : Int))
+def initSt (nI : Int) (f : Nat) (p0 d0 c0 : Array (Array Int)) : BSt :=
+  let p1 := set p0 (f : Int) (replicate nI 0)
+  let d1 := set d0 (f : Int) (replicate nI 0)
+  let c1 := set c0 (f : Int) (replicate nI (default : Int))
   (set p1 (f : Int) (set (get p1 (f : Int)) (f : Int) (f : Int)), set d1 (f : Int) (set (get d1 (f : Int)) (f : Int) 0),
-    set c1 (f : Int) (set (get c1 (f : Int)) (f : Int) 0), set (replicate (n : Int) false) (f : Int) true,
+    set c1 (f : Int) (set (get c1 (f : Int)) (f : Int) 0), set (replicate nI false) (f : Int) true,
     [((f : Int), 0, 0)])
 
-theorem init_inv (hf : f < n) (hp : f < p0.size) (hd : f < d0.size) (hc : f < c0.size) :
-    BInv n f G p0 d0 c0 G (initSt n f p0 d0 c0) [] ∧ MaxOk f (initSt n f p0 d0 c0) [] (-1) (-1) := by
+theorem init_inv {nI : Int} (hnI : nI = n) (hf : f < n) (hp : f < p0.size) (hd : f < d0.size) (hc : f < c0.size) :
+    BInv n f G p0 d0 c0 G (initSt nI f p0 d0 c0) [] ∧ MaxOk f (initSt nI f p0 d0 c0) [] (-1) (-1) ∧
+      mu (initSt nI f p0 d0 c0) ≤ 2 * n + 1 := by
+  subst hnI
   have hrep : ∀ {β : Type} [Inhabited β] (x : β), (replicate (n : Int) x).size = n := by
     intro β _ x; simp [replicate]
   have rowp : get (initSt n f p0 d0 c0).1 (f : Int) = set (replicate (n : Int) 0) (f : Int) (f : Int) := by
@@ -460,7 +466,7 @@ theorem init_inv (hf : f < n) (hp : f < p0.size) (hd : f < d0.size) (hc : f < c0
             df := bd f, cf := bc f
             vis := ?_, plnd := List.nodup_nil, pllt := by simp
             stk := ?_, stnd := by simp [S, initSt]
-            tree := ?_, closed := by simp }, ?_⟩
+            tree := ?_, closed := by simp }, ?_, ?_⟩
   · simp only [P]; rw [rowp]; simp only [initSt]; rw [get_row_set hp, set_set_same]
   · simp only [Dp]; rw [rowd]; simp only [initSt]; rw [get_row_set hd, set_set_same]
   · simp only [Cd]; rw [rowc]; simp only [initSt]; rw [get_row_set hc, set_set_same]
@@ -468,6 +474,10 @@ theorem init_inv (hf : f < n) (hp : f < p0.size) (hd : f < d0.size) (hc : f < c0
   · intro q hq; simp [S, initSt] at hq; subst hq; simp [bd, bc]; omega
   · intro x _ hv hxf; rw [bv] at hv; simp at hv; exact absurd hv hxf
   · refine ⟨by simp, Or.inl ⟨rfl, rfl, rfl, rfl⟩⟩
+  · have hc := Array.count_le_size (a := false) (xs := V (initSt (n : Int) f p0 d0 c0))
+    have hs : (V (initSt (n : Int) f p0 d0 c0)).size = n := by simp only [V, initSt]; rw [size_set, hrep]
+    simp only [mu, S, initSt, List.length_singleton] at hc hs ⊢
+    omega
 
 /-- At the end of the search (empty stack): the popped vertices `pl` are the visited ones; they contain `f` and are
 closed under the edges; every popped vertex other than `f` has a popped parent with an edge to it; `fa` is a popped
@@ -494,5 +504,48 @@ theorem final_facts (hG : GraphOk n G) {st : BSt} {pl : List Nat} {mc fa : Int} 
     rcases hM2 with ⟨h, _⟩ | ⟨h1, h2, h3⟩
     · rw [h] at hfpl; simp at hfpl
     · exact ⟨h1, h2, h3, hM1, hvis⟩
+
+theorem count_set_false (a : Array Bool) (i : Int) (h1 : i.toNat < a.size) (hv : a[i.toNat]! = false) :
+    (set a i true).count false + 1 = a.count false := by
+  have hv' : a[i.toNat] = false := by rw [getElem!_pos a i.toNat h1] at hv; exact hv
+  have hset : set a i true = a.set i.toNat true h1 := by
+    simp only [Proofs.Cpp.set, Array.set!_eq_setIfInBounds, Array.setIfInBounds]; rw [dif_pos h1]
+  have hpos : 0 < a.count false := by rw [Array.count_pos_iff]; exact Array.mem_of_getElem hv'
+  rw [hset, Array.count_set h1, hv']; simp; omega
+
+theorem relaxP_mu {f node d dc : Int} {st : BSt} {e : Int × Int} (h1 : e.1.toNat < (V st).size) :
+    mu (relaxP f node d dc st e) ≤ mu st ∧ (V (relaxP f node d dc st e)).size = (V st).size := by
+  unfold relaxP
+  split
+  · rename_i hv
+    have hvw : (V st)[e.1.toNat]! = false := by simpa [V, Proofs.Cpp.get] using hv
+    have hc := count_set_false (V st) e.1 h1 hvw
+    simp only [mu, V, S, List.length_cons, size_set] at hc ⊢
+    refine ⟨by omega, trivial⟩
+  · exact ⟨le_refl _, rfl⟩
+
+theorem fold_mu {f node d dc : Int} {n : Nat} :
+    ∀ (es : List (Int × Int)) (st : BSt), (V st).size = n → (∀ e ∈ es, 0 ≤ e.1 ∧ e.1 < n) →
+      mu (es.foldl (relaxP f node d dc) st) ≤ mu st := by
+  intro es
+  induction es with
+  | nil => intro st _ _; exact le_refl _
+  | cons e es ih =>
+    intro st hs he
+    obtain ⟨he0, he1⟩ := he e List.mem_cons_self
+    obtain ⟨m1, m2⟩ := relaxP_mu (f := f) (node := node) (d := d) (dc := dc) (st := st) (e := e) (by omega)
+    rw [List.foldl_cons]
+    exact le_trans (ih _ (by rw [m2, hs]) (fun e' h => he e' (List.mem_cons_of_mem _ h))) m1
+
+/-- The stack holds distinct vertices. -/
+theorem stack_len {cl : Nat → List (Int × Int)} {st : BSt} {pl : List Nat}
+    (I : BInv n f G p0 d0 c0 cl st pl) : (S st).length ≤ n := by
+  have hsub : (S st).map (·.1) ⊆ (List.range n).map (fun k : Nat => (k : Int)) := by
+    intro x hx
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hx
+    obtain ⟨h0, h1, _⟩ := I.stk q hq
+    exact List.mem_map.2 ⟨q.1.toNat, List.mem_range.2 (by omega), by omega⟩
+  have := List.Nodup.length_le_of_subset I.stnd hsub
+  simpa using this
 
 end Proofs.TreeDfs
