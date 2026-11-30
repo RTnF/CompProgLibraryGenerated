@@ -1381,6 +1381,9 @@ class Fn:
             constant = self.tr.constants.get(n["referencedDecl"].get("id"))
             if constant is not None:
                 return f"cp.{scoped_lean_name(constant[0])}", constant[1]
+            template_id = n.get("foundReferencedDecl", {}).get("id")
+            if template_id in self.tr.var_templates:
+                return self.var_template_call(template_id, key, pre)
             if key in self.tr.static_constant_methods:
                 methods = [] if self.cls is None else [s for s in self.cls.methods if s.node.get("id") == key]
                 if len(methods) != 1:
@@ -2560,6 +2563,15 @@ class Fn:
         if any(call_text in (qualified, f"cp::{qualified}", f"::cp::{qualified}")
                for qualified in self.tr.qualified_functions.values()):
             raise Unsupported(f"unresolved child namespace function {call_text}")
+        if name == "bit_ceil" and call_text in ("std::bit_ceil", "::std::bit_ceil"):
+            if len(args) != 1 or declaration.get("kind") != "FunctionDecl":
+                raise Unsupported("unresolved standard bit operation std::bit_ceil")
+            value, ty = self.expr(args[0], pre)
+            if ty.kind not in ("u32", "u64"):
+                raise Unsupported("std::bit_ceil requires an unsigned 32- or 64-bit argument")
+            pre.append("Cpp.tick")
+            word = "UInt32" if ty.kind == "u32" else "UInt64"
+            return f"({word}.ofNat (Cpp.bitCeil {value}.toNat))", ty
         if name in ("bit_width", "countr_zero") and call_text in (f"std::{name}", f"::std::{name}"):
             if len(args) != 1 or declaration.get("kind") != "FunctionDecl":
                 raise Unsupported(f"unresolved standard bit operation std::{name}")
@@ -2814,6 +2826,20 @@ class Fn:
         if sig.ret.kind == "void":
             return "()", VOID
         return values["ret"], (subst(sig.ret, list(bindings), list(bindings.values())) if bindings else self.instantiate_param(sig.ret, sig))
+
+    def var_template_call(self, template_id, specialization_id, pre):
+        """`NAME<x, ...>` of a variable template with constant arguments: the call `NAME x ...`."""
+        name = self.tr.var_templates[template_id]
+        spec = self.tr.var_template_specializations.get(specialization_id)
+        sigs = self.tr.functions.get(name, [])
+        if spec is None or len(sigs) != 1:
+            raise Unsupported(f"variable template {name} with dependent arguments")
+        values = [a.get("value") for a in inner(spec) if a.get("kind") == "TemplateArgument"]
+        if len(values) != len(sigs[0].params) or any(not isinstance(v, int) for v in values):
+            raise Unsupported(f"variable template {name} needs integer constant arguments")
+        args = [{"kind": "IntegerLiteral", "type": {"qualType": "long long"}, "valueCategory": "prvalue",
+                 "value": str(v)} for v in values]
+        return self.call_sig(sigs[0], None, args, pre)
 
     def instantiate_param(self, ty, sig):
         return ty
@@ -4163,6 +4189,8 @@ class Translator:
         self.global_initializers: dict[str, dict] = {}
         self.local_statics: set[str] = set()
         self.static_members: dict[str, str] = {}
+        self.var_templates: dict[str, str] = {}
+        self.var_template_specializations: dict[str, dict] = {}
         self.static_member_literals: dict[str, str] = {}
         self.static_member_definitions: dict[str, str] = {}
         self.global_state_name = "cp.GlobalState"
@@ -4539,6 +4567,28 @@ class Translator:
                 if body.get("kind") == "CompoundStmt":
                     visit(body, name)
 
+    def var_template_function(self, node):
+        params = [c for c in inner(node) if c.get("kind") not in ("VarDecl", "VarTemplateSpecializationDecl")]
+        var = [c for c in inner(node) if c.get("kind") == "VarDecl"]
+        if (len(var) != 1 or not var[0].get("constexpr") or len(inner(var[0])) != 1
+                or not params or any(p.get("kind") != "NonTypeTemplateParmDecl" or p.get("defaultArg") for p in params)):
+            raise Unsupported("variable template must be constexpr with non-type parameters and one initializer")
+        result = re.sub(r"^const\s+", "", type_of_decl(var[0]))
+        param_types = ", ".join(type_of_decl(p) for p in params)
+        fn = {"id": node["id"], "kind": "FunctionDecl", "name": node["name"],
+              "type": {"qualType": f"{result} ({param_types})"},
+              "inner": [{"id": p["id"], "kind": "ParmVarDecl", "name": p["name"], "type": p["type"]} for p in params]
+              + [{"id": var[0]["id"] + "_body", "kind": "CompoundStmt",
+                  "inner": [{"id": var[0]["id"] + "_return", "kind": "ReturnStmt", "inner": inner(var[0])}]}]}
+        for key in ("loc", "range"):
+            if key in var[0]:
+                fn[key] = var[0][key]
+        self.var_templates[node["id"]] = node["name"]
+        for spec in inner(node):
+            if spec.get("kind") == "VarTemplateSpecializationDecl":
+                self.var_template_specializations[spec["id"]] = spec
+        return fn
+
     def collect(self):
         for decls, data in self.external:
             for node in decls:
@@ -4590,6 +4640,10 @@ class Translator:
                     self.collect_constant(node)
                 else:
                     self.collect_global(node)
+            elif kind == "VarTemplateDecl":
+                # `template <int m> constexpr int NAME = e;`: the function `NAME (m : Int)` returning `e`; the
+                # references `NAME<x>` are its calls (docs/translation.md).
+                self.collect_function(self.var_template_function(node), [])
             elif kind == "ClassTemplateSpecializationDecl":
                 spelling = " ".join(self.span(node).split())
                 if not re.fullmatch(r"(?:extern )?template (?:struct|class) (?:cp::)?\w+<.*>", spelling):
@@ -4611,6 +4665,8 @@ class Translator:
                     raise Unsupported("qualified alias must forward the record family parameters")
             elif kind in ("TypeAliasTemplateDecl", "FullComment"):
                 pass
+            elif kind == "VarTemplateSpecializationDecl" and node.get("TemplateInstantiationPattern"):
+                self.var_template_specializations[node["id"]] = node
             else:
                 raise Unsupported(f"top-level {kind}")
         for name, sigs in self.functions.items():
