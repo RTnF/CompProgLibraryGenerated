@@ -1,12 +1,13 @@
 # 作業引き継ぎ
 
-## 2026-11-30 tree.hpp（Tree クラス）の移植（証明完了・gate 前・未push）
+## 2026-11-30 tree.hpp（Tree クラス）の移植（公開済み）
 
 - 目標: `experiments/library/cpp/tree/tree.hpp` の `Tree<Cost, E>` を 1 クラスのまま `library/tree/tree.hpp` に公開する（ユーザーの goal「./experiments をすべて verify」の残り: tree.hpp、fps/convolution.hpp、geometry 3 本、library3 の一部）。
 - 公開ヘッダ（原本からの変更は cost_depth_ を Cost に、visited を vector<bool>、再帰ラムダを非公開メンバー `full_tree_dp_dfs`、build_ancestor の段数を最低1）、翻訳器の拡張、差分テスト・C++テスト・原本比較テストは済。
 - Lean はすべて sorry なし: `Proofs/Math/{TreeMetric,TreeReroot,TreeDiameter,TreeDfs,TreeSearchSpec,TreeLca,TreeAgree,TreePathDfs,TreeRerootDp}.lean`、`Proofs/Cpp/Tree/{BuildDepth,State,Diameter,Init,Ancestor,Lca,RootRow,ParentTree,Path,Ready,FullDp}.lean`。公開定理は `Proofs/Cpp/Tree.lean` の `Proofs.Cpp.Tree.Spec.*`（alias、メンバー関数ごと）。`full_tree_dp` は生成モデルの値 `Full` と、根に依存しない意味づけ（一意な辺の値 `V` の族、`consistent_unique`・`full_meaning`）まで。
 - 20 モジュールを `verifier/support.toml` と `Proofs.lean` に登録済み。`docs/tree.md`、fixes.md の2件（cost_depth_ の int 切り詰め、1頂点の build_ancestor）、experiments_status 更新済み。
-- 残り: statements.json の再生成、全件 gate、CI 時間の確認、push 承認、CI。
+- 全件 gate（76部品）成功。証明監査は `#` の字句を禁止するので `#[]` を `List.toArray []` に置き換えた。`1b43af6` を push し、[CI 46408350814](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/46408350814) は15分45秒で成功。配布ZIPの76ヘッダーに同じ `tree.hpp` が入っていることを確認した。
+- 次: `fps/convolution.hpp`（NTT）、geometry 3本、library3 の一部。
 
 ## 2026-11-29 文字列アルゴリズム
 
