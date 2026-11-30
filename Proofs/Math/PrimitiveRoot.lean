@@ -136,4 +136,20 @@ theorem proot_754974721 (hm : (754974721 : Nat).Prime) : IsPRoot 754974721 11 :=
 theorem proot_two : IsPRoot 2 1 := by
   unfold IsPRoot; rw [Nat.cast_one, orderOf_one]
 
+/-- A computed check `g^((m-1)/q) ≡ 1` for a prime `q ∣ m - 1` rules `g` out. -/
+theorem not_proot_of_check (m g q : Nat) (hm : m.Prime) (hg : (g : ZMod m) ≠ 0) (hq : q.Prime) (hqd : q ∣ m - 1)
+    (hm64 : m < 2 ^ 64) (hc : pm g ((m - 1) / q) m = 1) : ¬ IsPRoot m g := by
+  rw [proot_iff m g hm hg]
+  intro h
+  apply h q hq hqd
+  rw [pm_eq g _ m (by have := Nat.div_le_self (m - 1) q; omega)] at hc
+  have : ((g ^ ((m - 1) / q) : Nat) : ZMod m) = ((1 : Nat) : ZMod m) := by
+    rw [ZMod.natCast_eq_natCast_iff', hc, Nat.mod_eq_of_lt hm.one_lt]
+  push_cast at this; exact this
+
+theorem not_proot_two (m : Nat) (hm : m.Prime) (hm64 : m < 2 ^ 64) (h3 : 3 ≤ m) (hc : pm 2 ((m - 1) / 2) m = 1) :
+    ¬ IsPRoot m 2 :=
+  not_proot_of_check m 2 2 hm (zmod_ne_zero m 2 (by norm_num) (by omega)) Nat.prime_two
+    (by rcases hm.eq_two_or_odd with h | h <;> omega) hm64 hc
+
 end Proofs.PrimitiveRoot

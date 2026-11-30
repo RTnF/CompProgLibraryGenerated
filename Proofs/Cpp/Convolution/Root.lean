@@ -271,38 +271,61 @@ theorem wp_at' {α : Type} {x : M α} {Q : PostCond α PS} (k : Nat) (h : ⦃fun
 
 theorem primitive_root_constexpr_spec (m : Nat) (hm : m.Prime) (hm31 : m < 2 ^ 31) (t0 : Nat) :
     ⦃fun c => ⌜c = t0⌝⦄ cp.primitive_root_constexpr (m : Int)
-    ⦃⇓ r c => ⌜1 ≤ r ∧ r < m ∧ IsPRoot m r.toNat ∧ c ≤ t0 + 100 + 1500 * m⌝⦄ := by
+    ⦃⇓ r c => ⌜1 ≤ r ∧ r < m ∧ IsPRoot m r.toNat ∧ (∀ h : Nat, 2 ≤ h → (h : Int) < r → ¬ IsPRoot m h) ∧
+      c ≤ t0 + 100 + 1500 * m⌝⦄ := by
   mvcgen [cp.primitive_root_constexpr]
   case vc1.isTrue =>
     rename_i h
     simp +zetaDelta only [decide_eq_true_eq] at h
     have hv : m = 2 := by exact_mod_cast h
     subst hv
-    exact ⟨by norm_num, by norm_num, by simpa using proot_two, by omega⟩
+    exact ⟨by norm_num, by norm_num, by simpa using proot_two, fun h h2 hh => by omega, by omega⟩
   case vc2.isFalse.isTrue =>
     rename_i h
     simp +zetaDelta only [decide_eq_true_eq] at h
     have hv : m = 167772161 := by exact_mod_cast h
     subst hv
-    exact ⟨by norm_num, by norm_num, by simpa using proot_167772161 hm, by omega⟩
+    refine ⟨by norm_num, by norm_num, by simpa using proot_167772161 hm, ?_, by omega⟩
+    intro h h2 hh
+    have : h = 2 := by omega
+    subst this
+    exact not_proot_two _ hm (by norm_num) (by norm_num) (by decide)
   case vc3.isFalse.isFalse.isTrue =>
     rename_i h
     simp +zetaDelta only [decide_eq_true_eq] at h
     have hv : m = 469762049 := by exact_mod_cast h
     subst hv
-    exact ⟨by norm_num, by norm_num, by simpa using proot_469762049 hm, by omega⟩
+    refine ⟨by norm_num, by norm_num, by simpa using proot_469762049 hm, ?_, by omega⟩
+    intro h h2 hh
+    have : h = 2 := by omega
+    subst this
+    exact not_proot_two _ hm (by norm_num) (by norm_num) (by decide)
   case vc4.isFalse.isFalse.isFalse.isTrue =>
     rename_i h
     simp +zetaDelta only [decide_eq_true_eq] at h
     have hv : m = 754974721 := by exact_mod_cast h
     subst hv
-    exact ⟨by norm_num, by norm_num, by simpa using proot_754974721 hm, by omega⟩
+    refine ⟨by norm_num, by norm_num, by simpa using proot_754974721 hm, ?_, by omega⟩
+    intro h h2 hh
+    have hlt : h < 11 := by omega
+    have hch : pm h ((754974721 - 1) / 2) 754974721 = 1 ∨ pm h ((754974721 - 1) / 3) 754974721 = 1 ∨
+        pm h ((754974721 - 1) / 5) 754974721 = 1 := by
+      interval_cases h <;> decide
+    have hz := zmod_ne_zero 754974721 h (by omega) (by omega)
+    rcases hch with hc | hc | hc
+    · exact not_proot_of_check _ _ 2 hm hz Nat.prime_two (by norm_num) (by norm_num) hc
+    · exact not_proot_of_check _ _ 3 hm hz Nat.prime_three (by norm_num) (by norm_num) hc
+    · exact not_proot_of_check _ _ 5 hm hz Nat.prime_five (by norm_num) (by norm_num) hc
   case vc5.isFalse.isFalse.isFalse.isFalse.isTrue =>
     rename_i h
     simp +zetaDelta only [decide_eq_true_eq] at h
     have hv : m = 998244353 := by exact_mod_cast h
     subst hv
-    exact ⟨by norm_num, by norm_num, by simpa using proot_998244353 hm, by omega⟩
+    refine ⟨by norm_num, by norm_num, by simpa using proot_998244353 hm, ?_, by omega⟩
+    intro h h2 hh
+    have : h = 2 := by omega
+    subst this
+    exact not_proot_two _ hm (by norm_num) (by norm_num) (by decide)
   case vc6.inv =>
     exact ⟨fun x k => ⌜0 < x ∧ x.toNat ∣ m - 1 ∧ (∀ q, q.Prime → q ∣ m - 1 → q = 2 ∨ q ∣ x.toNat) ∧
               k + x.toNat ≤ t0 + 2 + m⌝,
@@ -457,14 +480,16 @@ theorem primitive_root_constexpr_spec (m : Nat) (hm : m.Prime) (hm31 : m < 2 ^ 3
     exact ⟨fun b k => ⌜Facts m divs cnt ∧ b.1 = none ∧ 2 ≤ b.2 ∧ b.2 < m ∧
               (∀ h : Nat, 2 ≤ h → (h : Int) < b.2 → ¬ IsPRoot m h) ∧
               k + 721 * (m - b.2.toNat) ≤ t0 + 10 + 724 * m⌝,
-           fun b k => ⌜∃ r, b.1 = some r ∧ 1 ≤ r ∧ r < m ∧ IsPRoot m r.toNat ∧ k ≤ t0 + 10 + 724 * m⌝,
+           fun b k => ⌜∃ r, b.1 = some r ∧ 1 ≤ r ∧ r < m ∧ IsPRoot m r.toNat ∧
+              (∀ h : Nat, 2 ≤ h → (h : Int) < r → ¬ IsPRoot m h) ∧ k ≤ t0 + 10 + 724 * m⌝,
            fun b => m - b.2.toNat⟩
   case vc28.inv =>
     rename_i _ _ _ _ divs _ cnt _ _ _ _ _ _
     exact ⟨fun b k => ⌜Facts m divs cnt ∧ b.1 = none ∧ 2 ≤ b.2 ∧ b.2 < m ∧
               (∀ h : Nat, 2 ≤ h → (h : Int) < b.2 → ¬ IsPRoot m h) ∧
               k + 721 * (m - b.2.toNat) ≤ t0 + 10 + 724 * m⌝,
-           fun b k => ⌜∃ r, b.1 = some r ∧ 1 ≤ r ∧ r < m ∧ IsPRoot m r.toNat ∧ k ≤ t0 + 10 + 724 * m⌝,
+           fun b k => ⌜∃ r, b.1 = some r ∧ 1 ≤ r ∧ r < m ∧ IsPRoot m r.toNat ∧
+              (∀ h : Nat, 2 ≤ h → (h : Int) < r → ¬ IsPRoot m h) ∧ k ≤ t0 + 10 + 724 * m⌝,
            fun b => m - b.2.toNat⟩
   case inv1 =>
     rename_i divs cnt _ _ b _ s0 _
@@ -482,11 +507,11 @@ theorem primitive_root_constexpr_spec (m : Nat) (hm : m.Prime) (hm31 : m < 2 ^ 3
   case vc26.isFalse.isFalse.isFalse.isFalse.isFalse.post.success.post.success.isTrue.post.success.h_1 |
       vc35.isFalse.isFalse.isFalse.isFalse.isFalse.post.success.post.success.isFalse.post.success.h_1 =>
     rename_i r _ a hx k hdone
-    obtain ⟨r', h1, h2, h3, h4, h5⟩ := hdone
+    obtain ⟨r', h1, h2, h3, h4, h6, h5⟩ := hdone
     simp +zetaDelta only at hx
     have : a = r' := by rw [hx] at h1; exact Option.some.inj h1
     subst this
-    exact ⟨h2, h3, h4, by omega⟩
+    exact ⟨h2, h3, h4, h6, by omega⟩
   case vc27.isFalse.isFalse.isFalse.isFalse.isFalse.post.success.post.success.isTrue.post.success.h_2 |
       vc36.isFalse.isFalse.isFalse.isFalse.isFalse.post.success.post.success.isFalse.post.success.h_2 =>
     rename_i r _ hx
@@ -523,7 +548,7 @@ theorem primitive_root_constexpr_spec (m : Nat) (hm : m.Prime) (hm31 : m < 2 ^ 3
     obtain ⟨h1, _, hk⟩ := hpost
     have hc20 := hF.2.2.1
     rw [range_length] at h1 hk
-    refine ⟨b.2, rfl, by omega, hgm, proot_of_int_checks hm hF hg2 hgm (fun j hj => h1 hok j (by omega)), ?_⟩
+    refine ⟨b.2, rfl, by omega, hgm, proot_of_int_checks hm hF hg2 hgm (fun j hj => h1 hok j (by omega)), hlow, ?_⟩
     have : 1 ≤ m - b.2.toNat := by omega
     omega
   case vc23.step.post.success.isFalse | vc32.step.post.success.isFalse =>
