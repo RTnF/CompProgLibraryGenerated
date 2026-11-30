@@ -200,6 +200,112 @@ theorem stage4 (M : Nat) [Fact M.Prime] (g : Int) (hg : (g : ZMod M) ≠ 0) (R L
     have := hst.2.2.2
     rwa [show -(om M g (L + 2) ^ rev L t * om M g 2) = om M g (L + 2) ^ rev L t * -1 * om M g 2 by ring] at this
 
+theorem u64_mul (a b : UInt64) (h : a.toNat * b.toNat < 2 ^ 64) : (a * b).toNat = a.toNat * b.toNat := by
+  rw [UInt64.toNat_mul, Nat.mod_eq_of_lt h]
+
+theorem u64_add (a b : UInt64) (h : a.toNat + b.toNat < 2 ^ 64) : (a + b).toNat = a.toNat + b.toNat := by
+  rw [UInt64.toNat_add, Nat.mod_eq_of_lt h]
+
+theorem u64_sub (a b : UInt64) (h : b.toNat ≤ a.toNat) : (a - b).toNat = a.toNat - b.toNat :=
+  UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.mpr h)
+
+/-- The lazy reductions of the radix-4 butterfly: words below `m < 2^31`, sums of up to four products below
+`2^64`; each stored value is the residue of the corresponding field expression. -/
+theorem lazy4 (x0 x1 x2 x3 r r2 r3 im : cp.ModInt m) (h0 : V x0) (h1 : V x1) (h2 : V x2) (h3 : V x3)
+    (hr : V r) (hr2 : V r2) (hr3 : V r3) (him : V im) (hM : m.toNat < 2 ^ 31) :
+    let mod2 : UInt64 := 1 * m.toUInt64 * m.toUInt64
+    let a0 : UInt64 := 1 * x0.x.toUInt64
+    let a1 : UInt64 := 1 * x1.x.toUInt64 * r.x.toUInt64
+    let a2 : UInt64 := 1 * x2.x.toUInt64 * r2.x.toUInt64
+    let a3 : UInt64 := 1 * x3.x.toUInt64 * r3.x.toUInt64
+    let t : cp.ModInt m := (((a1 + mod2 - a3).toNat : Nat) : cp.ModInt m)
+    let b : UInt64 := 1 * t.x.toUInt64 * im.x.toUInt64
+    let na2 : UInt64 := mod2 - a2
+    (V (((a0 + a2 + a1 + a3).toNat : Nat) : cp.ModInt m) ∧
+      z (((a0 + a2 + a1 + a3).toNat : Nat) : cp.ModInt m) = z x0 + z r2 * z x2 + z r * z x1 + z r3 * z x3) ∧
+    (V (((a0 + a2 + (2 * mod2 - (a1 + a3))).toNat : Nat) : cp.ModInt m) ∧
+      z (((a0 + a2 + (2 * mod2 - (a1 + a3))).toNat : Nat) : cp.ModInt m) =
+        z x0 + z r2 * z x2 - (z r * z x1 + z r3 * z x3)) ∧
+    (V (((a0 + na2 + b).toNat : Nat) : cp.ModInt m) ∧
+      z (((a0 + na2 + b).toNat : Nat) : cp.ModInt m) = z x0 - z r2 * z x2 + (z r * z x1 - z r3 * z x3) * z im) ∧
+    (V (((a0 + na2 + (mod2 - b)).toNat : Nat) : cp.ModInt m) ∧
+      z (((a0 + na2 + (mod2 - b)).toNat : Nat) : cp.ModInt m) =
+        z x0 - z r2 * z x2 - (z r * z x1 - z r3 * z x3) * z im) := by
+  intro mod2 a0 a1 a2 a3 t b na2
+  unfold V at *
+  have hw : ∀ w : UInt32, w.toUInt64.toNat = w.toNat := fun w => UInt32.toNat_toUInt64 w
+  have hMM : m.toNat * m.toNat < 2 ^ 62 := by
+    calc m.toNat * m.toNat < 2 ^ 31 * 2 ^ 31 := Nat.mul_lt_mul'' hM hM
+      _ = 2 ^ 62 := by norm_num
+  have hprod : ∀ u v : Nat, u < m.toNat → v < m.toNat → u * v < m.toNat * m.toNat := fun u v hu hv => Nat.mul_lt_mul'' hu hv
+  have emod2 : mod2.toNat = m.toNat * m.toNat := by
+    show (1 * m.toUInt64 * m.toUInt64).toNat = _
+    rw [u64_mul _ _ (by rw [u64_mul _ _ (by simp [hw]; omega)]; simp [hw]; omega), u64_mul _ _ (by simp [hw]; omega)]
+    simp [hw]
+  have ea0 : a0.toNat = x0.x.toNat := by show (1 * x0.x.toUInt64).toNat = _; rw [u64_mul _ _ (by simp [hw]; omega)]; simp [hw]
+  have emul : ∀ u v : cp.ModInt m, u.x.toNat < m.toNat → v.x.toNat < m.toNat →
+      (1 * u.x.toUInt64 * v.x.toUInt64).toNat = u.x.toNat * v.x.toNat := by
+    intro u v hu hv
+    rw [u64_mul _ _ (by rw [u64_mul _ _ (by simp [hw]; omega)]; simp [hw]; have := hprod _ _ hu hv; omega),
+      u64_mul _ _ (by simp [hw]; omega)]
+    simp [hw]
+  have ea1 : a1.toNat = x1.x.toNat * r.x.toNat := emul x1 r h1 hr
+  have ea2 : a2.toNat = x2.x.toNat * r2.x.toNat := emul x2 r2 h2 hr2
+  have ea3 : a3.toNat = x3.x.toNat * r3.x.toNat := emul x3 r3 h3 hr3
+  have b1 := hprod _ _ h1 hr
+  have b2 := hprod _ _ h2 hr2
+  have b3 := hprod _ _ h3 hr3
+  -- t
+  have et : (a1 + mod2 - a3).toNat = x1.x.toNat * r.x.toNat + m.toNat * m.toNat - x3.x.toNat * r3.x.toNat := by
+    rw [u64_sub _ _ (by rw [u64_add _ _ (by omega)]; omega), u64_add _ _ (by omega), ea1, emod2, ea3]
+  obtain ⟨hVt, hzt⟩ := natCast_spec (m := m) ((a1 + mod2 - a3).toNat) (UInt64.toNat_lt _)
+  have eb : b.toNat = t.x.toNat * im.x.toNat := emul t im hVt him
+  have bb := hprod _ _ hVt him
+  have ena2 : na2.toNat = m.toNat * m.toNat - x2.x.toNat * r2.x.toNat := by
+    show (mod2 - a2).toNat = _; rw [u64_sub _ _ (by omega), emod2, ea2]
+  have hna2 : na2.toNat ≤ m.toNat * m.toNat := by rw [ena2]; omega
+  have hbM : b.toNat < m.toNat * m.toNat := by rw [eb]; exact bb
+  have ha0 : a0.toNat < m.toNat := by rw [ea0]; exact h0
+  have hzx : ∀ u : cp.ModInt m, z u = (u.x.toNat : ZMod m.toNat) := fun u => rfl
+  have hMz : ((m.toNat : Nat) : ZMod m.toNat) = 0 := ZMod.natCast_self m.toNat
+  have zt : z t = z r * z x1 - z r3 * z x3 := by
+    rw [hzt, et, Nat.cast_sub (by omega)]; push_cast; rw [hMz, hzx, hzx, hzx, hzx]; ring
+  have zb : ((b.toNat : Nat) : ZMod m.toNat) = (z r * z x1 - z r3 * z x3) * z im := by
+    rw [eb]; push_cast; rw [← hzx, ← hzx, zt]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have e : (a0 + a2 + a1 + a3).toNat = x0.x.toNat + x2.x.toNat * r2.x.toNat + x1.x.toNat * r.x.toNat +
+        x3.x.toNat * r3.x.toNat := by
+      rw [u64_add _ _ (by rw [u64_add _ _ (by rw [u64_add _ _ (by omega)]; omega), u64_add _ _ (by omega)]; omega),
+        u64_add _ _ (by rw [u64_add _ _ (by omega)]; omega), u64_add _ _ (by omega), ea0, ea1, ea2, ea3]
+    obtain ⟨hV, hz⟩ := natCast_spec (m := m) _ (UInt64.toNat_lt (a0 + a2 + a1 + a3))
+    refine ⟨hV, ?_⟩; rw [hz, e]; push_cast; simp only [hzx]; ring
+  · have e2m : ((2 : UInt64) * mod2).toNat = 2 * (m.toNat * m.toNat) := by
+      rw [u64_mul _ _ (by simp; omega), emod2]; simp
+    have e : (a0 + a2 + (2 * mod2 - (a1 + a3))).toNat = x0.x.toNat + x2.x.toNat * r2.x.toNat +
+        (2 * (m.toNat * m.toNat) - (x1.x.toNat * r.x.toNat + x3.x.toNat * r3.x.toNat)) := by
+      rw [u64_add _ _ (by rw [u64_add _ _ (by omega), u64_sub _ _ (by rw [u64_add _ _ (by omega)]; omega),
+          u64_add _ _ (by omega)]; omega),
+        u64_add _ _ (by omega), u64_sub _ _ (by rw [u64_add _ _ (by omega)]; omega), u64_add _ _ (by omega),
+        ea0, ea1, ea2, ea3, e2m]
+    obtain ⟨hV, hz⟩ := natCast_spec (m := m) _ (UInt64.toNat_lt (a0 + a2 + (2 * mod2 - (a1 + a3))))
+    refine ⟨hV, ?_⟩; rw [hz, e, Nat.cast_add, Nat.cast_sub (by omega)]; push_cast; rw [hMz]
+    simp only [hzx]; ring
+  · have e : (a0 + na2 + b).toNat = x0.x.toNat + (m.toNat * m.toNat - x2.x.toNat * r2.x.toNat) + b.toNat := by
+      rw [u64_add _ _ (by rw [u64_add _ _ (by omega)]; omega), u64_add _ _ (by omega)]
+      rw [ea0, ena2]
+    obtain ⟨hV, hz⟩ := natCast_spec (m := m) _ (UInt64.toNat_lt (a0 + na2 + b))
+    refine ⟨hV, ?_⟩; rw [hz, e, Nat.cast_add, zb, Nat.cast_add, Nat.cast_sub (by omega)]; push_cast; rw [hMz]
+    simp only [hzx]; ring
+  · have e : (a0 + na2 + (mod2 - b)).toNat = x0.x.toNat + (m.toNat * m.toNat - x2.x.toNat * r2.x.toNat) +
+        (m.toNat * m.toNat - b.toNat) := by
+      have hs : (mod2 - b).toNat = m.toNat * m.toNat - b.toNat := by rw [u64_sub _ _ (by omega), emod2]
+      rw [u64_add _ _ (by rw [u64_add _ _ (by omega), hs]; omega), u64_add _ _ (by omega), hs, ea0, ena2]
+    obtain ⟨hV, hz⟩ := natCast_spec (m := m) _ (UInt64.toNat_lt (a0 + na2 + (mod2 - b)))
+    refine ⟨hV, ?_⟩
+    rw [hz, e, Nat.cast_add, Nat.cast_sub (show b.toNat ≤ m.toNat * m.toNat by omega), zb, Nat.cast_add,
+      Nat.cast_sub (by omega)]
+    push_cast; rw [hMz]; simp only [hzx]; ring
+
 theorem butterfly_spec (a : Array (cp.ModInt m)) (h : Nat) (hp : m.toNat.Prime) (hm31 : m.toNat < 2 ^ 31)
     (hn : a.size = 2 ^ h) (hh : h ≤ countrZero 32 (m - 1).toNat) (hV : ∀ i, i < a.size → V a[i]!) (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.butterfly a
