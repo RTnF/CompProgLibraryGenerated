@@ -530,6 +530,334 @@ theorem dfs_spec (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat)
         generalize (2 + kop) * (get g.adj (node : Int)).size = X at *
         omega
     all_goals (first | trivial | simp)
+
+theorem scanl_getElem {α β : Type} (f : β → α → β) : ∀ (l : List α) (a : β) (i : Nat) (h : i < (l.scanl f a).length),
+    (l.scanl f a)[i] = (l.take i).foldl f a
+  | [], a, 0, _ => rfl
+  | [], a, i + 1, h => by simp at h
+  | x :: l, a, 0, _ => by simp
+  | x :: l, a, i + 1, h => by
+    simp only [List.scanl_cons, List.getElem_cons_succ, List.take_succ_cons, List.foldl_cons]
+    exact scanl_getElem f l (f a x) i (by simpa using h)
+
+theorem take_reverse_eq {α : Type} (l : List α) (j : Nat) (hj : j ≤ l.length) :
+    l.reverse.take j = (l.drop (l.length - j)).reverse := by
+  rw [List.take_reverse]
+
+theorem Phi_empty (adj : Array (Array E)) (kop ksu n : Nat) :
+    Phi adj kop ksu n (Array.replicate n (#[] : Array M)) = 0 := by
+  unfold Phi
+  apply List.sum_eq_zero
+  intro x hx
+  obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hx
+  simp at hy; simp [hy]
+
+theorem Phi_le (adj : Array (Array E)) (kop ksu n : Nat) (L : Array (Array M)) :
+    Phi adj kop ksu n L ≤ ((List.range n).map (Wc adj kop ksu)).sum := by
+  unfold Phi
+  have key : ∀ (l : List Nat), (l.map fun x => if (L[x]!).size = 0 then 0 else Wc adj kop ksu x).sum ≤
+      (l.map (Wc adj kop ksu)).sum := by
+    intro l; induction l with
+    | nil => simp
+    | cons a l ih => simp only [List.map_cons, List.sum_cons]; split <;> omega
+  exact key _
+
+/-- The search from the root (`full_tree_dp_dfs(root_, -1)` on fresh tables). -/
+theorem dfs_root (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat) (op : F) (sg : G)
+    (hop : ∀ a b, Invoke2.call (A := M) (B := M) (R := M) op a b = fun s => some (m.op a b, s + kop))
+    (hsu : ∀ a, Invoke1.call (A := M) (R := M) sg a = fun s => some (su a, s + ksu))
+    {n rt : Nat} {q dep : Nat → Nat} (T : RT n rt q dep) (HO : HeadsOk n rt q (heads g.adj))
+    (hadj : g.adj.size = n) (hsmall : n < 2 ^ 62) (r0 : Int) (hr0 : r0 = rt) (t0 : Nat) :
+    ⦃fun c => ⌜c = t0⌝⦄ cp.Tree.full_tree_dp_dfs g r0 (-1) m.e op sg (Array.replicate n default)
+        (Array.replicate n #[]) (Array.replicate n #[]) (Array.replicate n #[])
+    ⦃⇓ r c => ⌜r.1 = op ∧ r.2.1 = sg ∧ DfsPost g.adj m su kop ksu n rt q dep rt
+        (Array.replicate n default, Array.replicate n #[], Array.replicate n #[], Array.replicate n #[]) t0 r.2.2 c⌝⦄ := by
+  have hfr : ∀ x, x < n → Anc rt q rt x →
+      (Array.replicate n (#[] : Array M))[x]! = #[] ∧ (Array.replicate n (#[] : Array M))[x]! = #[] ∧
+        (Array.replicate n (#[] : Array M))[x]! = #[] := by
+    intro x hx _; simp [hx]
+  have hparR : (-1 : Int) = parI rt q rt := by simp [parI]
+  subst hr0
+  unfold cp.Tree.full_tree_dp_dfs
+  exact dfs_spec g m su kop ksu op sg hop hsu T HO hadj n rt T.root_lt (by omega) Cpp.fuel
+    (by unfold Cpp.fuel; omega) (-1) hparR
+    (Array.replicate n default, Array.replicate n #[], Array.replicate n #[], Array.replicate n #[])
+    ⟨by simp, by simp, by simp, by simp⟩ hfr t0
+
+theorem push_value (g : cp.Tree Int E) (m : CMon M) (su : M → M) {n rt : Nat} {q dep : Nat → Nat}
+    (T : RT n rt q dep) (HO : HeadsOk n rt q (heads g.adj)) {x : Nat} (hx : x < n) (Lx Rx : Array M)
+    (hL : Lx.toList = lefts g.adj m su n rt q dep x) (hR : Rx.toList = rights g.adj m su n rt q dep x)
+    (i : Nat) (hi : i < (kids rt q (heads g.adj) x).length) :
+    su (m.op (m.op (U' m su n rt q dep (heads g.adj) x) (get Lx (i : Int)))
+      (get Rx (size Rx - (i : Int) - 2))) = U' m su n rt q dep (heads g.adj) ((kids rt q (heads g.adj) x)[i]).toNat := by
+  rw [← child_value m su T HO hx i hi]
+  set k := (kids rt q (heads g.adj) x).length with hk
+  have hkv : (kv g.adj m su n rt q dep x).length = k := by simp [kv, k]
+  have hRs : Rx.size = k + 1 := by
+    rw [← Array.length_toList, hR]; simp [rights, hkv]
+  have hLs : Lx.size = k + 1 := by
+    rw [← Array.length_toList, hL]; simp [lefts, hkv]
+  have e1 : get Lx (i : Int) = fold m ((kv g.adj m su n rt q dep x).take i) := by
+    rw [get_natCast, getElem!_pos _ _ (by omega), ← Array.getElem_toList (by simp; omega)]
+    simp only [hL, lefts]
+    rw [scanl_getElem]; rfl
+  have hidx : (size Rx - (i : Int) - 2) = ((k - 1 - i : Nat) : Int) := by simp [size, hRs]; omega
+  have e2 : get Rx (size Rx - (i : Int) - 2) = fold m (((kv g.adj m su n rt q dep x).drop (i + 1)).reverse) := by
+    rw [hidx, get_natCast, getElem!_pos _ _ (by omega), ← Array.getElem_toList (by simp; omega)]
+    simp only [hR, rights]
+    rw [scanl_getElem, take_reverse_eq _ _ (by rw [hkv]; omega), hkv]
+    show List.foldl m.op m.e _ = fold m _
+    congr 3; omega
+  rw [e1, e2]; rfl
+
+/-- The work of a pop in the breadth-first pass. -/
+def Wq (adj : Array (Array E)) (kop ksu x : Nat) : Nat := 3 + kop + ksu + (2 + 2 * kop + ksu) * (heads adj x).length
+
+theorem full_tree_dp_spec (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat) (op : F) (sg : G)
+    (hop : ∀ a b, Invoke2.call (A := M) (B := M) (R := M) op a b = fun s => some (m.op a b, s + kop))
+    (hsu : ∀ a, Invoke1.call (A := M) (R := M) sg a = fun s => some (su a, s + ksu))
+    {n rt : Nat} {q dep : Nat → Nat} (T : RT n rt q dep) (HO : HeadsOk n rt q (heads g.adj))
+    (hadj : g.adj.size = n) (hn : g.n_ = n) (hroot : g.root_ = rt) (hsmall : n < 2 ^ 62) (t0 : Nat) :
+    ⦃fun c => ⌜c = t0⌝⦄ cp.Tree.full_tree_dp g m.e op sg
+    ⦃⇓ r c => ⌜r.2 = g ∧ r.1.size = n ∧
+      (∀ x : Nat, x < n → r.1[x]! = Full m su n rt q dep (heads g.adj) x) ∧
+      c ≤ t0 + 4 + 6 * n +
+        ((List.range n).map fun x => Wc g.adj kop ksu x + Wq g.adj kop ksu x).sum⌝⦄ := by
+  have hO : ∀ (o : F) (a b : M) {Q : PostCond M PS}, o = op → _ :=
+    fun o a b {Q} ho => op_wp (Q := Q) m kop op hop o ho a b
+  have hS : ∀ (o : G) (a : M) {Q : PostCond M PS}, o = sg → _ :=
+    fun o a {Q} ho => su_wp (Q := Q) su ksu sg hsu o ho a
+  mvcgen [cp.Tree.full_tree_dp]
+  case inv1 => exact ⇓⟨xs, _⟩ c => ⌜c = t0 + 1 + 5 * n + xs.prefix.length⌝
+  case vc1.step =>
+    rename_i pref cur suff hsplit b c hc
+    revert hc; simp; omega
+  case vc2.pre =>
+    simp +zetaDelta only [hn]; simp; omega
+  case vc3.post.success =>
+    rename_i r c hc
+    simp +zetaDelta only at hc ⊢
+    rw [show (cp.Tree.mk g.n_ g.root_ g.adj g.parent_ g.depth_ g.cost_depth_ g.ancestor_ g.farthest_node_
+      g.height_ : cp.Tree Int E) = g from rfl, hn]
+    refine (Triple.iff.mp (wp_of_triple (fun t => dfs_root g m su kop ksu op sg hop hsu T HO hadj hsmall _ hroot t))) _ ?_
+    intro rD c' ⟨hr1, hr2, hpost⟩
+    refine wp_at c' ?_
+    mvcgen [hO, hS, Proofs.Cpp.queuePush, Proofs.Cpp.queueFront, Proofs.Cpp.queuePop]
+    case vc1.inv =>
+      exact ⟨fun b k => ⌜∃ pl, BfsInv m su n rt q dep (heads g.adj) pl b.2 b.1 ∧
+                k ≤ c' + 1 + (pl.map (Wq g.adj kop ksu)).sum⌝,
+             fun b k => ⌜b.1.size = n ∧ (∀ x : Nat, x < n → b.1[x]! = Full m su n rt q dep (heads g.adj) x) ∧
+                k ≤ c' + 2 + ((List.range n).map (Wq g.adj kop ksu)).sum⌝,
+             fun b => qmeasure n rt q b.2⟩
+    case inv1 =>
+      rename_i b s0 hcont hlen fe ftail hf pe ptail hp hr
+      exact ⇓⟨xs, st⟩ k => ⌜st.1 = ptail ++ (kidsIn fe.2.1 xs.prefix).map
+          (fun c => (c, fe.1, U' m su n rt q dep (heads g.adj) c.toNat)) ∧
+        st.2 = ((kidsIn fe.2.1 xs.prefix).length : Int) ∧
+        k ≤ s0 + 3 + kop + ksu + (2 + 2 * kop + ksu) * xs.prefix.length⌝
+    case inv2 =>
+      rename_i b s0 hcont hlen fe ftail hf pe ptail hp hr
+      exact ⇓⟨xs, st⟩ k => ⌜st.1 = ptail ++ (kidsIn fe.2.1 xs.prefix).map
+          (fun c => (c, fe.1, U' m su n rt q dep (heads g.adj) c.toNat)) ∧
+        st.2 = ((kidsIn fe.2.1 xs.prefix).length : Int) ∧
+        k ≤ s0 + 3 + (2 + 2 * kop + ksu) * xs.prefix.length⌝
+    case vc2.step.isTrue =>
+      rename_i b k hcont hbrk
+      obtain ⟨pl, I, hk⟩ := hcont
+      have hlen : b.2.length ≤ n := by
+        have := nodup_len (n := n) (L := b.2.map (·.1)) I.qnd (fun y hy => by
+          obtain ⟨e, he, rfl⟩ := List.mem_map.1 hy; exact ⟨(I.qe e he).1, (I.qe e he).2.1⟩)
+        simpa using this
+      have hnil : b.2 = [] := by
+        have h0 : UInt64.ofNat b.2.length = 0 := by simpa using hbrk
+        have := congrArg UInt64.toNat h0
+        simp only [UInt64.toNat_ofNat', UInt64.toNat_zero] at this
+        rw [Nat.mod_eq_of_lt (by omega)] at this
+        exact List.eq_nil_of_length_eq_zero this
+      rw [hnil] at I
+      refine ⟨I.size, bfs_done m su T HO I, ?_⟩
+      have := sum_le_range (Wq g.adj kop ksu) n pl I.plnd I.pllt
+      omega
+    case vc3.step.isFalse.h_1 =>
+      rename_i _ _ hne hnil
+      exfalso; rw [hnil] at hne; simp at hne
+    case vc4.step.isFalse.h_2.h_1 =>
+      rename_i _ _ hne _ _ _ hnil
+      exfalso; rw [hnil] at hne; simp at hne
+    case vc23.pre =>
+      have hDr := (hpost.2.1 rt T.root_lt (anc_refl T rt)).1
+      simp +zetaDelta only [hroot]
+      refine ⟨⟨[], bfs_init m su T HO ?_ ?_, by simp; omega⟩, ?_⟩
+      · simp [hn, replicate]
+      · rw [bang_set_eq _ _ _ (by simp [hn, replicate]; exact T.root_lt), get_natCast, hDr, Full_root m su T HO]; rfl
+      · unfold qmeasure; simp
+        have := sz_le (n := n) (rt := rt) (q := q) T HO (x := rt); unfold Cpp.fuel; omega
+    case vc24.post.success =>
+      rename_i b k hdone
+      obtain ⟨h1, h2, h3⟩ := hdone
+      refine ⟨by first | trivial | (cases g; rfl), h1, h2, ?_⟩
+      have hc' := hpost.2.2.2
+      rw [Phi_empty] at hc'
+      have := Phi_le g.adj kop ksu n rD.2.2.2.2.1
+      have hl : (range 0 g.n_).length = n := by rw [range_length, hn]; simp
+      rw [hl] at hc
+      rw [List.sum_map_add]
+      omega
+    case vc10.step.isTrue =>
+      rename_i b s0 hcont hlen fe ftail hf pe ptail hp hroot' pref cur suff hsplit st k hinv hcond
+      obtain ⟨pl, I, hk0⟩ := hcont
+      obtain ⟨y1, y2, y3⟩ := hinv
+      simp only at y1 y2 y3
+      have hfe : fe ∈ b.2 := by rw [hf]; exact List.mem_cons_self
+      obtain ⟨e0, en, epar, ev⟩ := I.qe fe hfe
+      set x := fe.1.toNat with hxdef
+      have hx : x < n := by omega
+      have hfx : fe.1 = (x : Int) := by omega
+      obtain ⟨_, _, hLx, hRx⟩ := hpost.2.1 x hx (anc_root T hx)
+      obtain ⟨c, hc⟩ : ∃ c, Field.get (member := "to") (Value := Int) cur = c := ⟨_, rfl⟩
+      have hcond' : c ≠ fe.2.1 := by rw [← hc]; simpa using hcond
+      have hrowk : kidsIn fe.2.1 (pref ++ cur :: suff) = kids rt q (heads g.adj) x := by
+        rw [← hsplit, epar, hfx, kidsIn_row]
+      have hsplitk : kidsIn fe.2.1 (pref ++ cur :: suff) = kidsIn fe.2.1 pref ++ c :: kidsIn fe.2.1 suff := by
+        simp only [kidsIn, List.map_append, List.map_cons, List.filter_append, List.filter_cons, hc]
+        rw [if_pos (by simpa using hcond')]
+      have hi : (kidsIn fe.2.1 pref).length < (kids rt q (heads g.adj) x).length := by
+        rw [← hrowk, hsplitk]; simp
+      have hci : (kids rt q (heads g.adj) x)[(kidsIn fe.2.1 pref).length] = c := by
+        simp only [← hrowk, hsplitk]; simp
+      have hval := push_value g m su T HO hx (get rD.2.2.2.2.1 fe.1) (get rD.2.2.2.2.2 fe.1)
+        (by rw [hfx, get_natCast]; exact hLx) (by rw [hfx, get_natCast]; exact hRx) _ hi
+      rw [hci] at hval
+      have hk' : kidsIn fe.2.1 (pref ++ [cur]) = kidsIn fe.2.1 pref ++ [c] := by
+        rw [kidsIn_append, hc, if_pos hcond']
+      simp +zetaDelta only
+      rw [y2, ev, hval, hc]
+      refine ⟨?_, ?_, ?_⟩
+      · rw [y1, hk', List.map_append, List.append_assoc]; rfl
+      · rw [hk']; simp
+      · simp only [List.length_append, List.length_singleton, Nat.mul_add, Nat.mul_one] at y3 ⊢; omega
+    case vc18.step.isTrue =>
+      rename_i b s0 hcont hlen fe ftail hf pe ptail hp hroot' pref cur suff hsplit st k hinv hcond
+      obtain ⟨pl, I, hk0⟩ := hcont
+      obtain ⟨y1, y2, y3⟩ := hinv
+      simp only at y1 y2 y3
+      have hfe : fe ∈ b.2 := by rw [hf]; exact List.mem_cons_self
+      obtain ⟨e0, en, epar, ev⟩ := I.qe fe hfe
+      set x := fe.1.toNat with hxdef
+      have hx : x < n := by omega
+      have hfx : fe.1 = (x : Int) := by omega
+      obtain ⟨_, _, hLx, hRx⟩ := hpost.2.1 x hx (anc_root T hx)
+      obtain ⟨c, hc⟩ : ∃ c, Field.get (member := "to") (Value := Int) cur = c := ⟨_, rfl⟩
+      have hcond' : c ≠ fe.2.1 := by rw [← hc]; simpa using hcond
+      have hrowk : kidsIn fe.2.1 (pref ++ cur :: suff) = kids rt q (heads g.adj) x := by
+        rw [← hsplit, epar, hfx, kidsIn_row]
+      have hsplitk : kidsIn fe.2.1 (pref ++ cur :: suff) = kidsIn fe.2.1 pref ++ c :: kidsIn fe.2.1 suff := by
+        simp only [kidsIn, List.map_append, List.map_cons, List.filter_append, List.filter_cons, hc]
+        rw [if_pos (by simpa using hcond')]
+      have hi : (kidsIn fe.2.1 pref).length < (kids rt q (heads g.adj) x).length := by
+        rw [← hrowk, hsplitk]; simp
+      have hci : (kids rt q (heads g.adj) x)[(kidsIn fe.2.1 pref).length] = c := by
+        simp only [← hrowk, hsplitk]; simp
+      have hval := push_value g m su T HO hx (get rD.2.2.2.2.1 fe.1) (get rD.2.2.2.2.2 fe.1)
+        (by rw [hfx, get_natCast]; exact hLx) (by rw [hfx, get_natCast]; exact hRx) _ hi
+      rw [hci] at hval
+      have hk' : kidsIn fe.2.1 (pref ++ [cur]) = kidsIn fe.2.1 pref ++ [c] := by
+        rw [kidsIn_append, hc, if_pos hcond']
+      simp +zetaDelta only
+      rw [y2, ev, hval, hc]
+      refine ⟨?_, ?_, ?_⟩
+      · rw [y1, hk', List.map_append, List.append_assoc]; rfl
+      · rw [hk']; simp
+      · simp only [List.length_append, List.length_singleton, Nat.mul_add, Nat.mul_one] at y3 ⊢; omega
+    case vc11.step.isFalse =>
+      rename_i b s0 hcont hlen fe ftail hf pe ptail hp hroot' pref cur suff hsplit st k hinv hcond
+      obtain ⟨y1, y2, y3⟩ := hinv
+      simp only at y1 y2 y3
+      have hk' : kidsIn fe.2.1 (pref ++ [cur]) = kidsIn fe.2.1 pref := by
+        rw [kidsIn_append]; simp at hcond; simp [hcond]
+      refine ⟨by rw [hk']; exact y1, by rw [hk']; exact y2, ?_⟩
+      simp only [List.length_append, List.length_singleton, Nat.mul_add, Nat.mul_one] at y3 ⊢; omega
+    case vc19.step.isFalse =>
+      rename_i b s0 hcont hlen fe ftail hf pe ptail hp hroot' pref cur suff hsplit st k hinv hcond
+      obtain ⟨y1, y2, y3⟩ := hinv
+      simp only at y1 y2 y3
+      have hk' : kidsIn fe.2.1 (pref ++ [cur]) = kidsIn fe.2.1 pref := by
+        rw [kidsIn_append]; simp at hcond; simp [hcond]
+      refine ⟨by rw [hk']; exact y1, by rw [hk']; exact y2, ?_⟩
+      simp only [List.length_append, List.length_singleton, Nat.mul_add, Nat.mul_one] at y3 ⊢; omega
+    case vc12.step.isFalse.h_2.h_2.isTrue.pre => exact ⟨by simp [kidsIn], by simp [kidsIn], by simp⟩
+    case vc20.step.isFalse.h_2.h_2.isFalse.pre => exact ⟨by simp [kidsIn], by simp [kidsIn], by simp⟩
+    case vc13.step.isFalse.h_2.h_2.isTrue.post.success =>
+      rename_i b s0 hcont hlen fe ftail hf pe ptail hp hroot' r k hinv
+      obtain ⟨pl, I, hk0⟩ := hcont
+      obtain ⟨y1, y2, y3⟩ := hinv
+      simp only at y1 y2 y3
+      have hfp := List.cons.inj (hf.symm.trans hp)
+      obtain ⟨hfe1, hft⟩ := hfp
+      have hfe : fe ∈ b.2 := by rw [hf]; exact List.mem_cons_self
+      obtain ⟨e0, en, epar, ev⟩ := I.qe fe hfe
+      set x := fe.1.toNat with hxdef
+      have hx : x < n := by omega
+      have hfx : fe.1 = (x : Int) := by omega
+      obtain ⟨_, _, hLx, hRx⟩ := hpost.2.1 x hx (anc_root T hx)
+      have hrowk : kidsIn fe.2.1 (get g.adj fe.1).toList = kids rt q (heads g.adj) x := by
+        rw [epar, hfx, kidsIn_row]
+      rw [hrowk] at y1
+      have hlenrow : (get g.adj fe.1).toList.length = (heads g.adj x).length := by
+        simp [heads, get_eq, hxdef]
+      rw [hlenrow] at y3
+      have hq' : r.1 = ftail ++ (kids rt q (heads g.adj) x).map
+          (fun c => (c, ((fe.1.toNat : Nat) : Int), U' m su n rt q dep (heads g.adj) c.toNat)) := by
+        rw [y1, hft, ← hfx]
+      rw [hf] at I
+      obtain ⟨Lp, hLp⟩ := scanl_last m.op (kv g.adj m su n rt q dep x) m.e
+      have hback : back (get rD.2.2.2.2.1 fe.1) = fold m (kv g.adj m su n rt q dep x) := by
+        apply back_of_toList _ Lp; rw [hfx, get_natCast, hLx]; exact hLp
+      have hsz1 : x < b.1.size := by rw [I.size]; exact hx
+      obtain ⟨J, hmu⟩ := bfs_pop m su T HO I (dpf' := set b.1 fe.1 (su (m.op fe.2.2 (back (get rD.2.2.2.2.1 fe.1)))))
+        (by simp [I.size]) (fun y hy => by rw [hfx]; exact bang_set_ne _ _ _ _ hy)
+        (by rw [hfx]; simp only [Int.toNat_natCast]; rw [bang_set_eq _ _ _ hsz1, ← hfx, hback, ev]; rfl)
+      rw [← hq'] at J hmu
+      refine ⟨⟨pl ++ [x], J, ?_⟩, by simp only [qmeasure] at hmu ⊢; rw [hf]; omega⟩
+      simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+      have hw : Wq g.adj kop ksu x = 3 + kop + ksu + (2 + 2 * kop + ksu) * (heads g.adj x).length := by
+        unfold Wq; rfl
+      rw [hw]; generalize (2 + 2 * kop + ksu) * (heads g.adj x).length = X at *; omega
+    case vc21.step.isFalse.h_2.h_2.isFalse.post.success =>
+      rename_i b s0 hcont hlen fe ftail hf pe ptail hp hroot' r k hinv
+      obtain ⟨pl, I, hk0⟩ := hcont
+      obtain ⟨y1, y2, y3⟩ := hinv
+      simp only at y1 y2 y3
+      have hfp := List.cons.inj (hf.symm.trans hp)
+      obtain ⟨hfe1, hft⟩ := hfp
+      have hfe : fe ∈ b.2 := by rw [hf]; exact List.mem_cons_self
+      obtain ⟨e0, en, epar, ev⟩ := I.qe fe hfe
+      set x := fe.1.toNat with hxdef
+      have hx : x < n := by omega
+      have hfx : fe.1 = (x : Int) := by omega
+      obtain ⟨_, _, hLx, hRx⟩ := hpost.2.1 x hx (anc_root T hx)
+      have hrowk : kidsIn fe.2.1 (get g.adj fe.1).toList = kids rt q (heads g.adj) x := by
+        rw [epar, hfx, kidsIn_row]
+      rw [hrowk] at y1
+      have hlenrow : (get g.adj fe.1).toList.length = (heads g.adj x).length := by
+        simp [heads, get_eq, hxdef]
+      rw [hlenrow] at y3
+      have hq' : r.1 = ftail ++ (kids rt q (heads g.adj) x).map
+          (fun c => (c, ((fe.1.toNat : Nat) : Int), U' m su n rt q dep (heads g.adj) c.toNat)) := by
+        rw [y1, hft, ← hfx]
+      rw [hf] at I
+      have hxr : x = rt := by
+        have := hroot'; simp only [decide_eq_true_eq, not_not] at this; rw [hroot] at this; omega
+      obtain ⟨J, hmu⟩ := bfs_pop m su T HO I (dpf' := b.1) I.size (fun y _ => rfl)
+        (by rw [← hxdef, hxr]; exact I.vroot)
+      rw [← hq'] at J hmu
+      refine ⟨⟨pl ++ [x], J, ?_⟩, by simp only [qmeasure] at hmu ⊢; rw [hf]; omega⟩
+      simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+      have hw : Wq g.adj kop ksu x = 3 + kop + ksu + (2 + 2 * kop + ksu) * (heads g.adj x).length := by
+        unfold Wq; rfl
+      rw [hw]; generalize (2 + 2 * kop + ksu) * (heads g.adj x).length = X at *; omega
+    all_goals (first | trivial | simp)
+  all_goals (first | trivial | simp)
 end
 
 end Proofs.Cpp.Tree
