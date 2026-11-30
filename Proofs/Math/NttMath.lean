@@ -235,4 +235,61 @@ theorem istep4 {a a' : ℕ → F} {base q : ℕ} {r im f : F} {P : F → F} (hr 
 
 end
 
+/-! ### Bit reversal -/
+
+/-- The bit reversal of `s` in `L` bits. -/
+def rev : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | L + 1, s => (s % 2) * 2 ^ L + rev L (s / 2)
+
+/-- The number of trailing one bits. -/
+def tz1 (s : ℕ) : ℕ := if h : s % 2 = 1 then tz1 (s / 2) + 1 else 0
+decreasing_by omega
+
+theorem rev_lt : ∀ L s, rev L s < 2 ^ L
+  | 0, _ => by simp [rev]
+  | L + 1, s => by
+    simp only [rev, pow_succ]
+    have := rev_lt L (s / 2)
+    rcases Nat.mod_two_eq_zero_or_one s with h | h <;> rw [h] <;> omega
+
+theorem rev_two_mul (L s : ℕ) : rev (L + 1) (2 * s) = rev L s := by
+  simp [rev, Nat.mul_mod_right, Nat.mul_div_cancel_left]
+
+theorem rev_two_mul_add_one (L s : ℕ) : rev (L + 1) (2 * s + 1) = 2 ^ L + rev L s := by
+  simp only [rev]
+  have h1 : (2 * s + 1) % 2 = 1 := by omega
+  have h2 : (2 * s + 1) / 2 = s := by omega
+  rw [h1, h2]; ring
+
+/-- Between consecutive blocks: the low `k = tz1 s` bits fall from one to zero and bit `k` rises. -/
+theorem rev_succ : ∀ L s, s + 1 < 2 ^ L →
+    rev L (s + 1) + ∑ j ∈ range (tz1 s), 2 ^ (L - 1 - j) = rev L s + 2 ^ (L - 1 - tz1 s) ∧ tz1 s < L
+  | 0, s, h => by simp at h
+  | L + 1, s, h => by
+    rcases Nat.mod_two_eq_zero_or_one s with hs | hs
+    · have ht : tz1 s = 0 := by unfold tz1; simp [hs]
+      rw [ht]
+      simp only [rev, range_zero, sum_empty, Nat.add_zero, Nat.sub_zero, Nat.add_sub_cancel]
+      have h1 : (s + 1) % 2 = 1 := by omega
+      have h2 : (s + 1) / 2 = s / 2 := by omega
+      rw [h1, h2, hs]; constructor
+      · ring
+      · omega
+    · have ht : tz1 s = tz1 (s / 2) + 1 := by rw [tz1]; simp [hs]
+      have hsplit : s = 2 * (s / 2) + 1 := by omega
+      have hlt : s / 2 + 1 < 2 ^ L := by rw [pow_succ] at h; omega
+      obtain ⟨ih, ihk⟩ := rev_succ L (s / 2) hlt
+      have e1 : rev (L + 1) (s + 1) = rev L (s / 2 + 1) := by
+        rw [show s + 1 = 2 * (s / 2 + 1) by omega, rev_two_mul]
+      have e2 : rev (L + 1) s = 2 ^ L + rev L (s / 2) := by
+        conv_lhs => rw [hsplit]
+        exact rev_two_mul_add_one L (s / 2)
+      rw [e1, e2, ht, sum_range_succ']
+      refine ⟨?_, by omega⟩
+      have e3 : ∑ j ∈ range (tz1 (s / 2)), 2 ^ (L + 1 - 1 - (j + 1)) = ∑ j ∈ range (tz1 (s / 2)), 2 ^ (L - 1 - j) := by
+        apply sum_congr rfl; intro j _; congr 1; omega
+      rw [e3, show L + 1 - 1 - 0 = L by omega, show L + 1 - 1 - (tz1 (s / 2) + 1) = L - 1 - tz1 (s / 2) by omega]
+      omega
+
 end Proofs.Ntt
