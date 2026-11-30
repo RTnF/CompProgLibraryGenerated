@@ -47,6 +47,11 @@ operator on the argument types `A`, `B`. -/
 class Invoke2 (F A B R : Type) where
   call : F → A → B → Cpp.M R
 
+/-- `x.name()` for a value `x` of a template parameter type `F` whose member `name` the component declares (TOML
+`dependent_members`): the translation of that member of the actual argument. -/
+class Method0 (name : String) (F R : Type) where
+  call : F → Cpp.M R
+
 /-- `f.name(x)` for a value `f` of a class template parameter type `F`: the translation of the member `name` of the
 actual argument on the argument type `A`. -/
 class Method1 (name : String) (F A R : Type) where

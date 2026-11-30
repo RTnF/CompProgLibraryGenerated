@@ -198,6 +198,21 @@ def parse_type(text: str, tparams: set[str], classes, value_params=None, aliases
                       else parse_value_arg(dim, INT, value_params))
             ty = Ty("vec", args=(ty,), length=length)
         return ty
+    m = re.fullmatch(r"std::array<(.*)>", s)
+    if m:
+        # `std::array<T, N>`: an `Array T` of length `N`; `N` is kept as C++ text (literals, `+`, `-`,
+        # `std::max`, the class's static constants and value parameters) and evaluated at default initialization.
+        args, depth, start = [], 0, 0
+        for i, ch in enumerate(m.group(1)):
+            depth += ch in "<(" and 1 or (-1 if ch in ">)" else 0)
+            if ch == "," and depth == 0:
+                args.append(m.group(1)[start:i].strip())
+                start = i + 1
+        args.append(m.group(1)[start:].strip())
+        if len(args) != 2:
+            raise Unsupported(f"type {text!r}")
+        return Ty("vec", args=(parse_type(args[0], tparams, classes, value_params, aliases),),
+                  length=Ty("vexpr", " ".join(args[1].split())))
     m = re.fullmatch(r"(?:std::)?vector<(.*)>", s)
     if m:
         args = split_args(m.group(1))
@@ -2078,7 +2093,23 @@ class Fn:
                 raise Unsupported("explicit constructor in record list conversion")
             return self.call_sig(sig, None, args, pre, ty)[0]
         if kind == "InitListExpr":
+            if ty.kind == "vec" and ty.length is not None:
+                # A fixed-size array `T a[N] = {x, ...}`: the remaining elements are value-initialized.
+                # with a filler, Clang lists the filler first and then the given elements in `array_filler`
+                given = n["array_filler"][1:] if "array_filler" in n else args
+                items = [self.expr(a, pre, ty.args[0])[0] for a in given]
+                if ty.length.kind == "vparam" or not str(ty.length.name).isdigit():
+                    if items:
+                        raise Unsupported("partial initializer of an array of a parameter length")
+                    return self.default_value(ty)
+                count = int(ty.length.name)
+                if len(items) > count:
+                    raise Unsupported("too many array initializers")
+                items += [self.default_value(ty.args[0])] * (count - len(items))
+                return "([" + ", ".join(items) + f"] : List {lean_type(ty.args[0])}).toArray"
             if ty.kind == "vec":
+                if "array_filler" in n:
+                    raise Unsupported("array initializer with a filler")
                 items = [self.expr(a, pre, ty.args[0])[0] for a in args]
                 return "([" + ", ".join(items) + f"] : List {lean_type(ty.args[0])}).toArray"
             if ty.kind == "pair" and len(args) == 2:
@@ -2194,7 +2225,72 @@ class Fn:
             return self.call_sig(self.pick(sigs, args, f"constructor of {ty.name}"), None, args, pre, ty)[0]
         raise Unsupported(f"construct {ty}")
 
-    def default_value(self, ty: Ty):
+    def only_static_constants(self, node):
+        """The expression reads only literals, local variables and static constants of the class (no other call)."""
+        n = strip(node)
+        kind = n.get("kind")
+        if kind == "DeclRefExpr":
+            return True
+        if kind in ("IntegerLiteral", "BinaryOperator", "ParenExpr", "ImplicitCastExpr", "UnaryOperator"):
+            return all(self.only_static_constants(c) for c in inner(n))
+        return False
+
+    def length_expr(self, text, pre):
+        """The length of a `std::array` member (C++ text): integer literals, `+`, `-`, parentheses, `std::max(a, b)`,
+        value parameters and static constants of the current class (their calls are added to `pre`)."""
+        tokens = re.findall(r"std::max|\d+|[A-Za-z_][A-Za-z_0-9]*|[-+(),]", text)
+        if "".join(tokens) != text.replace(" ", ""):
+            raise Unsupported(f"std::array length {text}")
+        position = [0]
+
+        def peek():
+            return tokens[position[0]] if position[0] < len(tokens) else None
+
+        def take(expected=None):
+            token = peek()
+            if token is None or (expected is not None and token != expected):
+                raise Unsupported(f"std::array length {text}")
+            position[0] += 1
+            return token
+
+        def atom():
+            token = take()
+            if token == "std::max":
+                take("(")
+                a = expr()
+                take(",")
+                b = expr()
+                take(")")
+                pre.append("Cpp.tick")
+                return f"(max {a} {b})"
+            if token == "(":
+                value = expr()
+                take(")")
+                return value
+            if token.isdigit():
+                return f"({token} : Int)"
+            if self.cls is not None and token in self.cls.value_params:
+                return f"({lean_name(token)} : Int)"
+            methods = [] if self.cls is None else [m for m in self.cls.methods
+                                                   if m.cpp_name == token and m.node.get("lean_static_constant")]
+            if len(methods) != 1:
+                raise Unsupported(f"std::array length {text}")
+            value, _ = self.call_sig(methods[0], None, [], pre)
+            return f"({value} : Int)"
+
+        def expr():
+            value = atom()
+            while peek() in ("+", "-"):
+                op = take()
+                value = f"({value} {op} {atom()})"
+            return value
+
+        result = expr()
+        if peek() is not None:
+            raise Unsupported(f"std::array length {text}")
+        return result
+
+    def default_value(self, ty: Ty, pre=None):
         if ty.kind == "int":
             return "(0 : Int)"
         if ty.kind in ("u32", "u64"):
@@ -2204,6 +2300,11 @@ class Fn:
         if ty.kind == "tparam":
             self.need("Inhabited", ty)
             return f"(default : {ty.name})"
+        if ty.kind == "vec" and ty.length is not None and ty.length.kind == "vexpr":
+            if pre is None:
+                raise Unsupported(f"std::array of length {ty.length.name} outside a member initialization")
+            n = self.length_expr(ty.length.name, pre)
+            return f"(Cpp.replicate {n} {self.default_value(ty.args[0])})"
         if ty.kind == "vec" and ty.length is not None:
             # A C array member: its elements are default-initialized (the model starts from the default value;
             # the C++ value of a scalar is indeterminate, so a component must write an element before reading it).
@@ -2372,6 +2473,9 @@ class Fn:
         m = re.fullmatch(r"(?:typename)?(\w+)::(\w+)", text)
         if m and self.cls is not None and m.group(1) in self.cls.tparams and not args:
             return self.static_call(m.group(1), m.group(2), pre, expected)
+        if (m and self.cls is None and m.group(1) in self.sig.tparams and not args
+                and m.group(2) in self.tr.dependent_members):
+            return self.static_call(m.group(1), m.group(2), pre, expected)
         if not m or m.group(1) not in self.sig.tparams or self.cls is not None:
             raise Unsupported(f"call through a dependent scope {text}")
         pol, member = m.group(1), m.group(2)
@@ -2394,6 +2498,14 @@ class Fn:
         pre.append(f"let {tmp} ← {' '.join([f'{pol}.{lean_name(member)}'] + texts)}")
         return tmp, rty
 
+    def declared_member_type(self, member, parameter):
+        """The result type of the member `member` of a template parameter, declared by the component
+        (TOML `dependent_members`, docs/translation.md); `self` is the parameter itself."""
+        spelling = self.tr.dependent_members.get(member)
+        if spelling is None:
+            return None
+        return Ty("tparam", parameter) if spelling == "self" else self.tr.ty(spelling, self)
+
     def dependent_result(self, expected, default):
         if expected is not None and expected.kind not in ("unknown", "void"):
             return expected
@@ -2404,7 +2516,8 @@ class Fn:
         `Cpp.StaticCall` (docs/translation.md)."""
         if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", member):
             raise Unsupported(f"static member {member}")
-        rty = self.dependent_result(expected, Ty("tparam", parameter))
+        declared = self.declared_member_type(member, parameter)
+        rty = declared if declared is not None else self.dependent_result(expected, Ty("tparam", parameter))
         self.reqs.add(f'Cpp.StaticCall "{member}" {parameter} {lean_type(rty)}')
         tmp = self.fresh()
         pre.append(f'let {tmp} ← Cpp.StaticCall.call (name := "{member}") (T := {parameter}) (R := {lean_type(rty)})')
@@ -2518,6 +2631,21 @@ class Fn:
             if name == "size" and not args:
                 return f"(UInt64.ofInt (Cpp.size {bt}))", U64
             raise Unsupported(f"string::{name}")
+        if bty.kind == "tparam" and name in self.tr.dependent_members and len(args) <= 1:
+            # `x.name()` / `x.name(y)` for a value of a template parameter type whose member `name` the component
+            # declares (TOML `dependent_members`): `Cpp.Method0` / `Cpp.Method1`. The receiver is not changed.
+            rty = self.declared_member_type(name, bty.name)
+            r, fty = lean_type(rty), lean_type(bty)
+            tmp = self.fresh()
+            if not args:
+                self.reqs.add(f'Cpp.Method0 "{name}" {fty} {r}')
+                pre.append(f'let {tmp} ← Cpp.Method0.call (name := "{name}") (R := {r}) {bt}')
+            else:
+                at, aty = self.expr(args[0], pre)
+                a = lean_type(aty)
+                self.reqs.add(f'Cpp.Method1 "{name}" {fty} {a} {r}')
+                pre.append(f'let {tmp} ← Cpp.Method1.call (name := "{name}") (A := {a}) (R := {r}) {bt} {at}')
+            return tmp, rty
         if bty.kind == "tparam" and self.cls is not None and bty.name in self.cls.tparams and len(args) == 1 \
                 and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name):
             # `f.name(x)` for a value of a class template parameter type: the member of the actual argument, an
@@ -2907,6 +3035,10 @@ class Fn:
             root, path, rty, bty = self.lvalue(base)
             pre = []
             it, _ = self.expr(index, pre, INT)
+            if pre and self.only_static_constants(index):
+                # the static constants of the class (`root[rank2] = ...`) have no effect: evaluate them first
+                self.flush(pre)
+                pre = []
             if pre:
                 raise Unsupported("a call inside an index of an assignment target")
             if bty.kind not in ("vec", "deque"):
@@ -4190,6 +4322,7 @@ class Translator:
         self.local_statics: set[str] = set()
         self.static_members: dict[str, str] = {}
         self.var_templates: dict[str, str] = {}
+        self.dependent_members: dict[str, str] = {}
         self.var_template_specializations: dict[str, dict] = {}
         self.static_member_literals: dict[str, str] = {}
         self.static_member_definitions: dict[str, str] = {}
@@ -4377,6 +4510,19 @@ class Translator:
                 continue
             rec = next((c for c in inner(node) if c.get("kind") == "CXXRecordDecl" and c.get("completeDefinition")), None)
             for c in inner(rec or {}):
+                if (c.get("kind") == "VarDecl" and c.get("storageClass") == "static" and c.get("constexpr")
+                        and len(inner(c)) == 1 and not re.search(r"[&*\[]|\bvolatile\b", type_of_decl(c))):
+                    # `static constexpr T NAME = e;` in a class template: the same static member function
+                    ty = re.sub(r"\bconst\b", "", type_of_decl(c)).strip()
+                    init = inner(c)
+                    ident, member = c["id"], c["name"]
+                    c.clear()
+                    c.update({"kind": "CXXMethodDecl", "name": member, "id": ident,
+                              "storageClass": "static", "type": {"qualType": f"{ty} ()"},
+                              "lean_static_constant": True,
+                              "inner": [{"kind": "CompoundStmt", "inner": [{"kind": "ReturnStmt", "inner": init}]}]})
+                    self.static_constant_methods.add(ident)
+                    continue
                 if (c.get("kind") == "VarDecl" and c.get("storageClass") == "static" and not inner(c)
                         and not c.get("constexpr") and re.search(r"\bconst\b", type_of_decl(c))
                         and not re.search(r"[&*\[]|\bvolatile\b", type_of_decl(c))):
@@ -5383,7 +5529,7 @@ class Translator:
                     pre = []
                     init = inits.get(fname, default_init)
                     if init is None:
-                        value = fn.default_value(fty)
+                        value = fn.default_value(fty, pre)
                     else:
                         s = strip(init)
                         if s.get("kind") in ("CXXConstructExpr", "ParenListExpr", "InitListExpr",
@@ -5602,12 +5748,14 @@ def drop_unverified(decls, names):
     return [walk(d) for d in decls if keep(d)]
 
 
-def translate_file(source: Path, imports: list[str], deps=(), standard=clang_ast.DEFAULT_STANDARD, unverified=()) -> str:
+def translate_file(source: Path, imports: list[str], deps=(), standard=clang_ast.DEFAULT_STANDARD, unverified=(),
+                   dependent_members=None) -> str:
     decls = drop_unverified(source_decls(source, standard), unverified)
     tr = Translator(decls, source.read_bytes(), [(source_decls(Path(d), standard), Path(d).read_bytes()) for d in deps])
+    tr.dependent_members = dict(dependent_members or {})
     body = tr.translate()
     dependent = {"Cpp.ReadField", "Cpp.AddResult", "Cpp.MulResult", "Cpp.AssignResult", "Cpp.ConditionalResult",
-                 "Cpp.StaticCall", "Cpp.AdlCall2", "Cpp.Invoke1", "Cpp.Method1", "Cpp.ShiftInt",
+                 "Cpp.StaticCall", "Cpp.AdlCall2", "Cpp.Invoke1", "Cpp.Method0", "Cpp.Method1", "Cpp.ShiftInt",
                  "Cpp.Field", "Cpp.WriteField", "Cpp.ConstructState", "Cpp.Construct"}
     if any(requirement.split()[0] in dependent
            for fn in tr.built_functions.values() for requirement in fn.reqs.items):
@@ -5639,8 +5787,11 @@ def main():
     parser.add_argument("--output")
     parser.add_argument("--standard", choices=clang_ast.STANDARDS, default=clang_ast.DEFAULT_STANDARD)
     parser.add_argument("--unverified", action="append", default=[], help="stream operator left out of the model")
+    parser.add_argument("--dependent-member", action="append", default=[],
+                        help="NAME=TYPE: the result type of the member NAME of a template parameter (TOML dependent_members)")
     args = parser.parse_args()
-    text = translate_file(Path(args.source), args.imports, args.deps, args.standard, args.unverified)
+    members = dict(item.split("=", 1) for item in args.dependent_member)
+    text = translate_file(Path(args.source), args.imports, args.deps, args.standard, args.unverified, members)
     if args.output:
         Path(args.output).write_text(text)
     else:

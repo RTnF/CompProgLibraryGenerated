@@ -35,7 +35,8 @@ def check_component(name, timeout=None):
     imports = [model_module(component(dep)["model"]) for dep in metadata["dependencies"]]
     deps = [repo_file(f"library/{component(dep)['source']}") for dep in metadata["dependencies"]]
     standard = metadata["standard"]
-    expected = lean_translate.translate_file(source, imports, deps, standard, metadata.get("unverified_functions", []))
+    expected = lean_translate.translate_file(source, imports, deps, standard, metadata.get("unverified_functions", []),
+                                             metadata.get("dependent_members", {}))
     if repo_file(metadata["model"]).read_text() != expected:
         raise ValueError(f"C++/translated Lean model mismatch for {name}; regenerate with verifier/lean_translate.py")
     proof = repo_file(metadata["proof"]).read_text()
