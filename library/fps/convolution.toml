@@ -1,0 +1,26 @@
+name = "convolution"
+source = "fps/convolution.hpp"
+dependencies = ["modint", "inv_gcd", "safe_mod"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Convolution"
+proof = "Proofs/Cpp/Convolution.lean"
+model = "Proofs/Cpp/Gen/Convolution.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/convolution.cpp"]
+sanitizers = true
+spec = "docs/convolution.md"
+standard = "c++23"
+source_sha256 = "0d41a6e724b94f20dceee0ced49e1ff4f3c1bd5efc569266c62ee11f971124df"
+public_declarations = ["ClassTemplateDecl:ModInt", "ClassTemplateDecl:fft_info", "FunctionDecl:C", "FunctionDecl:convolution_ll", "FunctionDecl:countr_zero_constexpr", "FunctionDecl:init", "FunctionDecl:inv_gcd", "FunctionDecl:pow_mod_constexpr", "FunctionDecl:primitive_root_constexpr", "FunctionDecl:safe_mod", "FunctionTemplateDecl:butterfly<vector>", "FunctionTemplateDecl:butterfly_inv<vector>", "FunctionTemplateDecl:convolution<vector>", "FunctionTemplateDecl:convolution_fft<vector>", "FunctionTemplateDecl:convolution_naive<vector>", "TypeAliasDecl:mint", "TypeAliasDecl:mint17", "VarDecl:MAX_FAC", "VarDecl:fac", "VarTemplateDecl:primitive_root"]
+
+[dependent_members]
+mod = "unsigned int"
+get = "unsigned int"
+pow = "self"
+inv = "self"
+
+[diff]
+instances = [{ mod = "998244353u", T = "long long" }]
+calls = ["pow_mod_constexpr", "primitive_root_constexpr", "countr_zero_constexpr", "convolution_vec_vec", "convolution_ll"]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps"]
+cases = "tests/diff/convolution.py"
