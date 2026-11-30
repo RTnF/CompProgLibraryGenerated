@@ -573,6 +573,145 @@ theorem butterfly_spec (a : Array (cp.ModInt m)) (h : Nat) (hp : m.toNat.Prime) 
     · rw [hlen]
       have : 2 ^ bo.2.toNat ≤ a.size := by rw [hn, ← hL1, pow_succ]; omega
       nlinarith
+  case inv3 =>
+    rename_i g _ _ _ _ _ bo _ _ k1 _ _ _ _ _
+    exact ⇓⟨xs, st⟩ k => ⌜st.1.size = a.size ∧ (∀ i, i < a.size → V st.1[i]!) ∧ V st.2 ∧
+      (xs.prefix.length < 2 ^ bo.2.toNat → z st.2 = om m.toNat g (bo.2.toNat + 2) ^ rev bo.2.toNat xs.prefix.length) ∧
+      (∀ j, j < a.size → z st.1[j]! = if j < xs.prefix.length * (4 * 2 ^ (h - bo.2.toNat - 2)) then
+        new4 (fun j => z bo.1[j]!) (2 ^ (h - bo.2.toNat - 2))
+          (fun s => om m.toNat g (bo.2.toNat + 2) ^ rev bo.2.toNat s) (om m.toNat g 2) j else z bo.1[j]!) ∧
+      k ≤ k1 + 1 + xs.prefix.length * (11 * 2 ^ (h - bo.2.toNat - 2) + 3)⌝
+  case inv4 =>
+    rename_i g _ _ _ _ _ bo _ _ _ _ _ _ _ _ pref _ _ _ _ _ _ k2 _ _ _ _
+    exact ⇓⟨xs, arr⟩ k => ⌜arr.size = a.size ∧ (∀ i, i < a.size → V arr[i]!) ∧
+      (∀ j, j < a.size → z arr[j]! = if j < pref.length * (4 * 2 ^ (h - bo.2.toNat - 2)) ∨
+          (pref.length * (4 * 2 ^ (h - bo.2.toNat - 2)) ≤ j ∧ j < (pref.length + 1) * (4 * 2 ^ (h - bo.2.toNat - 2)) ∧
+            (j - pref.length * (4 * 2 ^ (h - bo.2.toNat - 2))) % 2 ^ (h - bo.2.toNat - 2) < xs.prefix.length) then
+        new4 (fun j => z bo.1[j]!) (2 ^ (h - bo.2.toNat - 2))
+          (fun s => om m.toNat g (bo.2.toNat + 2) ^ rev bo.2.toNat s) (om m.toNat g 2) j else z bo.1[j]!) ∧
+      k ≤ k2 + 1 + 11 * xs.prefix.length⌝
+  case vc22.step.isFalse.isFalse.pre =>
+    rename_i g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _ _
+    obtain ⟨hs, hVb, _, _, _, _⟩ := hcont
+    refine ⟨hs, hVb, one_spec.1, fun _ => by simp [rev_zero, one_spec.2], fun j hj => by simp +zetaDelta, by simp⟩
+  case vc18.step.pre =>
+    rename_i g _ _ _ _ _ bo _ _ _ _ _ _ _ _ pref _ _ _ mid _ _ k2 hmid _ _ _
+    obtain ⟨hs, hVb, _, _, hval, _⟩ := hmid
+    refine ⟨hs, hVb, fun j hj => ?_, by simp⟩
+    rw [hval j hj]
+    by_cases hjc : j < pref.length * (4 * 2 ^ (h - bo.2.toNat - 2))
+    · rw [if_pos hjc, if_pos (Or.inl hjc)]
+    · rw [if_neg hjc, if_neg (by simp; omega)]
+  case vc21.step.post.except => trivial
+  case vc24.step.isFalse.isFalse.post.except => trivial
+  case vc19.step.post.success.isTrue =>
+    rename_i rm _ hrm g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _ _ pref cur suff hsplit mid _ _ k2 hmid _ _ _ r hne k
+      hpost _
+    simp +zetaDelta only [decide_eq_true_eq, Bool.not_eq_true, decide_eq_false_iff_not] at hlt h21 hpost hmid hsplit hcont ⊢
+    have hv := hval_eq a h hn (by omega)
+    simp only [hv] at hlt h21 hsplit
+    obtain ⟨hs, hVb, h0, hle, hH, hk1⟩ := hcont
+    obtain ⟨hsm, hVm, hVr, hrot, hvalm, hkm⟩ := hmid
+    obtain ⟨hsa, hVa, hvala, hka⟩ := hpost
+    have hL2 : bo.2.toNat + 2 ≤ h := by simp only [Bool.not_eq_false', decide_eq_true_eq] at hlt; omega
+    set P := 2 ^ (h - bo.2.toNat - 2) with hPdef
+    have hP0 : 0 < P := by positivity
+    have hpP : Cpp.shl 1 ((h : Int) - bo.2 - 2) = (P : Int) := by
+      unfold Cpp.shl; rw [one_mul, show ((h : Int) - bo.2 - 2).toNat = h - bo.2.toNat - 2 by omega]; push_cast; rfl
+    have hc1 := range_cursor hsplit
+    have hpl1 := range_prefix_length hsplit
+    have h2L : ((Cpp.shl 1 bo.2 - 0).toNat) = 2 ^ bo.2.toNat := by
+      unfold Cpp.shl; rw [one_mul, sub_zero, Int.toNat_pow_of_nonneg (by norm_num)]; rfl
+    rw [h2L] at hpl1
+    simp only [hv, hpP] at hvala hka
+    simp only [range_length, sub_zero, Int.toNat_natCast] at hvala hka
+    try simp only [Int.toNat_one, List.length_append, List.length_singleton]
+    have hvals : ∀ j, j < a.size → z r[j]! = if j < (pref.length + 1) * (4 * P) then
+        new4 (fun j => z bo.1[j]!) P (fun s => om m.toNat g (bo.2.toNat + 2) ^ rev bo.2.toNat s) (om m.toNat g 2) j
+        else z bo.1[j]! := by
+      intro j hj
+      rw [hvala j hj]
+      by_cases hjc : j < (pref.length + 1) * (4 * P)
+      · rw [if_pos hjc, if_pos (by
+          by_cases hj1 : j < pref.length * (4 * P)
+          · exact Or.inl hj1
+          · exact Or.inr ⟨by omega, hjc, Nat.mod_lt _ hP0⟩)]
+      · rw [if_neg hjc, if_neg (by
+          intro hc; rcases hc with hc | ⟨_, hc, _⟩
+          · have : pref.length * (4 * P) ≤ (pref.length + 1) * (4 * P) := Nat.mul_le_mul_right _ (by omega)
+            omega
+          · omega)]
+    obtain ⟨hg1, hg2, hpr, _⟩ := hg
+    have hcn : cur + 1 ≠ Cpp.shl 1 bo.2 := by simpa using hne
+    have hclt : pref.length + 1 < 2 ^ bo.2.toNat := by
+      unfold Cpp.shl at hcn
+      have : ((2 : Int) ^ bo.2.toNat) = ((2 ^ bo.2.toNat : Nat) : Int) := by push_cast; rfl
+      omega
+    obtain ⟨_, hk⟩ := rev_succ bo.2.toNat pref.length hclt
+    have hctz := ctz_not cur (by omega) (by
+      have : 2 ^ bo.2.toNat ≤ 2 ^ 30 := Nat.pow_le_pow_right (by norm_num) (by omega)
+      omega)
+    rw [hctz, hc1] at *
+    simp only [zero_add, Int.toNat_natCast] at *
+    have hkR : tz1 pref.length < countrZero 32 (m - 1).toNat - 2 := by omega
+    obtain ⟨hVq, hzq, _, _⟩ := hinfo.1.rate3 (tz1 pref.length) hkR
+    have hgz : ((g : Int) : ZMod m.toNat) ≠ 0 := by
+      have : ((g : Int) : ZMod m.toNat) = ((g.toNat : Nat) : ZMod m.toNat) := by
+        rw [← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]
+      rw [this]; rw [hrm.1, hmsig] at hg2; exact zmod_ne_zero _ _ (by omega) (by omega)
+    rw [get_natCast]
+    obtain ⟨hVmq, hzmq⟩ := mul_spec mid.2 info.rate3[tz1 pref.length]!
+    refine ⟨hsa, hVa, hVmq, fun hc => ?_, hvals, ?_⟩
+    · rw [hzmq, hrot (by omega), hzq]
+      have := twiddle_succ m.toNat g hgz (countrZero 32 (m - 1).toNat) bo.2.toNat pref.length 2 hRd
+        (by omega) hc
+      rw [this]
+    · have e : (pref.length + 1) * (11 * P + 3) = pref.length * (11 * P + 3) + (11 * P + 3) := by ring
+      omega
+  case vc20.step.post.success.isFalse =>
+    rename_i rm _ hrm g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _ _ pref cur suff hsplit mid _ _ k2 hmid _ _ _ r hne k
+      hpost
+    simp +zetaDelta only [decide_eq_true_eq, Bool.not_eq_true, decide_eq_false_iff_not] at hlt h21 hpost hmid hsplit hcont ⊢
+    have hv := hval_eq a h hn (by omega)
+    simp only [hv] at hlt h21 hsplit
+    obtain ⟨hs, hVb, h0, hle, hH, hk1⟩ := hcont
+    obtain ⟨hsm, hVm, hVr, hrot, hvalm, hkm⟩ := hmid
+    obtain ⟨hsa, hVa, hvala, hka⟩ := hpost
+    have hL2 : bo.2.toNat + 2 ≤ h := by simp only [Bool.not_eq_false', decide_eq_true_eq] at hlt; omega
+    set P := 2 ^ (h - bo.2.toNat - 2) with hPdef
+    have hP0 : 0 < P := by positivity
+    have hpP : Cpp.shl 1 ((h : Int) - bo.2 - 2) = (P : Int) := by
+      unfold Cpp.shl; rw [one_mul, show ((h : Int) - bo.2 - 2).toNat = h - bo.2.toNat - 2 by omega]; push_cast; rfl
+    have hc1 := range_cursor hsplit
+    have hpl1 := range_prefix_length hsplit
+    have h2L : ((Cpp.shl 1 bo.2 - 0).toNat) = 2 ^ bo.2.toNat := by
+      unfold Cpp.shl; rw [one_mul, sub_zero, Int.toNat_pow_of_nonneg (by norm_num)]; rfl
+    rw [h2L] at hpl1
+    simp only [hv, hpP] at hvala hka
+    simp only [range_length, sub_zero, Int.toNat_natCast] at hvala hka
+    try simp only [Int.toNat_one, List.length_append, List.length_singleton]
+    have hvals : ∀ j, j < a.size → z r[j]! = if j < (pref.length + 1) * (4 * P) then
+        new4 (fun j => z bo.1[j]!) P (fun s => om m.toNat g (bo.2.toNat + 2) ^ rev bo.2.toNat s) (om m.toNat g 2) j
+        else z bo.1[j]! := by
+      intro j hj
+      rw [hvala j hj]
+      by_cases hjc : j < (pref.length + 1) * (4 * P)
+      · rw [if_pos hjc, if_pos (by
+          by_cases hj1 : j < pref.length * (4 * P)
+          · exact Or.inl hj1
+          · exact Or.inr ⟨by omega, hjc, Nat.mod_lt _ hP0⟩)]
+      · rw [if_neg hjc, if_neg (by
+          intro hc; rcases hc with hc | ⟨_, hc, _⟩
+          · have : pref.length * (4 * P) ≤ (pref.length + 1) * (4 * P) := Nat.mul_le_mul_right _ (by omega)
+            omega
+          · omega)]
+    have hcn : cur + 1 = Cpp.shl 1 bo.2 := by simpa using hne
+    have hceq : pref.length + 1 = 2 ^ bo.2.toNat := by
+      unfold Cpp.shl at hcn
+      have : ((2 : Int) ^ bo.2.toNat) = ((2 ^ bo.2.toNat : Nat) : Int) := by push_cast; rfl
+      omega
+    have e : (pref.length + 1) * (11 * P + 3) = pref.length * (11 * P + 3) + (11 * P + 3) := by ring
+    refine ⟨hsa, hVa, hVr, fun hc => by omega, hvals, by omega⟩
   all_goals trace_state
   all_goals sorry
 
