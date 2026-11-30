@@ -222,6 +222,107 @@ theorem butterfly_inv_spec [hfp : Fact m.toNat.Prime] (a : Array (cp.ModInt m)) 
       by_cases hc : (j < 2 * P ∧ j % P < pref.length)
       · rw [if_pos hc, if_pos (hiff.1 hc)]
       · rw [if_neg hc, if_neg (fun h' => hc (hiff.2 h'))]
+  case vc11.step.post.success.isTrue =>
+    rename_i rm _ hrm g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _ pref cur suff hsplit mid _ _ k2 hmid _ r hne k hpost _
+    simp +zetaDelta only [decide_eq_true_eq] at hlt h21 hmid hsplit hcont hpost ⊢
+    have hv := hval_eq a h hn (by omega)
+    try simp only [hv] at hlt h21 hsplit ⊢
+    obtain ⟨hs, hVb, h0, hle, hH, hk1⟩ := hcont
+    obtain ⟨hsm, hVm, hVr, hrot, hvalm, hkm⟩ := hmid
+    obtain ⟨hsa, hVa, hvala, hka⟩ := hpost
+    have hl1 : bo.2 = 1 := by simpa using h21
+    have hc1 := range_cursor hsplit
+    have hpl1 := range_prefix_length hsplit
+    have hs0 : (Cpp.shl 1 (bo.2 - 1) - 0).toNat = 1 := by rw [hl1]; rfl
+    rw [hs0] at hpl1
+    have hc0 : pref.length = 0 := by omega
+    have hcur : cur = 0 := by omega
+    exfalso
+    simp +zetaDelta only [decide_eq_true_eq, hcur, hl1] at hne
+    exact hne (by unfold Cpp.shl; simp)
+  case vc12.step.post.success.isFalse =>
+    rename_i rm _ hrm g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _ pref cur suff hsplit mid _ _ k2 hmid _ r hne k hpost
+    simp +zetaDelta only [decide_eq_true_eq] at hlt h21 hmid hsplit hcont hpost ⊢
+    have hv := hval_eq a h hn (by omega)
+    try simp only [hv] at hlt h21 hsplit ⊢
+    obtain ⟨hs, hVb, h0, hle, hH, hk1⟩ := hcont
+    obtain ⟨hsm, hVm, hVr, hrot, hvalm, hkm⟩ := hmid
+    obtain ⟨hsa, hVa, hvala, hka⟩ := hpost
+    have hl1 : bo.2 = 1 := by simpa using h21
+    have hc1 := range_cursor hsplit
+    have hpl1 := range_prefix_length hsplit
+    have hs0 : (Cpp.shl 1 (bo.2 - 1) - 0).toNat = 1 := by rw [hl1]; rfl
+    rw [hs0] at hpl1
+    have hc0 : pref.length = 0 := by omega
+    have hcur : cur = 0 := by omega
+    have hb1 : bo.2.toNat = 1 := by omega
+    simp only [hb1, hc0] at hvala hka hkm ⊢
+    have hpr : (Cpp.shl 1 ((h : Int) - bo.2) - 0).toNat = 2 ^ (h - 1) := by
+      unfold Cpp.shl; rw [one_mul, sub_zero, show ((h : Int) - bo.2) = ((h - 1 : Nat) : Int) by omega,
+        Int.toNat_pow_of_nonneg (by norm_num)]; rfl
+    simp only [range_length, hpr] at hvala hka
+    simp only [List.length_append, List.length_singleton, Nat.zero_add, Nat.one_mul]
+    simp only [hv, hpr] at hvala hka
+    rw [hc0]
+    refine ⟨hsa, hVa, hVr, fun hc => by omega, fun j hj => ?_, by omega⟩
+    rw [hvala j hj]
+    simp only [Nat.zero_mul, Nat.not_lt_zero, false_or, Nat.zero_le, true_and, Nat.sub_zero, Nat.zero_add, Nat.one_mul]
+    by_cases hjc : j < 2 * 2 ^ (h - 1)
+    · rw [if_pos ⟨hjc, Nat.mod_lt _ (Nat.two_pow_pos _)⟩, if_pos hjc]
+    · rw [if_neg (fun h' => hjc h'.1), if_neg hjc]
+  case vc15.step.isFalse.isTrue.post.success =>
+    rename_i rm _ hrm g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _ r _ _ k hpost
+    simp +zetaDelta only [decide_eq_true_eq] at hlt h21 hpost hcont ⊢
+    have hv := hval_eq a h hn (by omega)
+    try simp only [hv] at hlt h21
+    obtain ⟨hs, hVb, h0, hle, hH, hk1⟩ := hcont
+    obtain ⟨hsa, hVa, hVr, _, hvala, hka⟩ := hpost
+    have hl1 : bo.2 = 1 := by simpa using h21
+    have hb1 : bo.2.toNat = 1 := by omega
+    have hs0 : (Cpp.shl 1 (bo.2 - 1) - 0).toNat = 1 := by rw [hl1]; rfl
+    simp only [range_length, hs0, hb1] at hvala hka hH ⊢
+    obtain ⟨hg1, hg2, hpr, _⟩ := hg
+    rw [hrm.1, hmsig] at hg2 hpr
+    simp only [Int.toNat_natCast] at hpr
+    have hgz : ((g : Int) : ZMod m.toNat) ≠ 0 := by
+      have : ((g : Int) : ZMod m.toNat) = ((g.toNat : Nat) : ZMod m.toNat) := by
+        rw [← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]
+      rw [this]; exact zmod_ne_zero _ _ (by omega) (by omega)
+    have hodd : m.toNat % 2 = 1 := by
+      rcases hfp.out.eq_two_or_odd with h' | h'
+      · exfalso; have : countrZero 32 (m - 1).toNat = 0 := by rw [hme, h']; rfl
+        omega
+      · exact h'
+    have hm1 := om_one m.toNat g hgz hpr (by omega) hodd
+    have hh1 : 1 ≤ h := by omega
+    have hst := istage2 m.toNat g hgz (countrZero 32 (m - 1).toNat) 0 (2 ^ (h - 1)) hRd (by omega) hm1
+      (by positivity) (fun j => z bo.1[j]!) (fun j => z r.1[j]!) P (2 ^ (h - 1))
+      (fun s hs' => hH s hs')
+      (fun j hj => by
+        have hjn : j < a.size := by rw [hn, show h = h - 1 + 1 by omega, pow_succ]; simp at hj; omega
+        rw [hvala j hjn, if_pos (by simpa using hj)])
+    refine ⟨⟨hsa, hVa, by omega, by omega, fun s hs' => ?_, ?_⟩, by omega⟩
+    · have hl0 : (bo.2 - 1).toNat = 0 := by omega
+      rw [hl0] at hs' ⊢
+      simp at hs'
+      subst hs'
+      have := hst 0 (by norm_num)
+      have e2 : 2 * 2 ^ (h - 1) = 2 ^ h := by rw [← pow_succ']; congr 1; omega
+      have e2z : (2 : ZMod m.toNat) * 2 ^ (h - 1) = 2 ^ h := by rw [← pow_succ']; congr 1; omega
+      simp only [Nat.zero_mul, e2] at this
+      simp only [Nat.sub_zero, Nat.zero_mul]
+      intro y hy
+      have := this y hy
+      rw [this, e2z]
+    · have hl0 : (bo.2 - 1).toNat = 0 := by omega
+      rw [hl0]
+      have hn2 : a.size = 2 * 2 ^ (h - 1) := by rw [hn, ← pow_succ']; congr 1; omega
+      have e : (4 * a.size + 4) * h = (4 * a.size + 4) * (h - 1) + (4 * a.size + 4) := by
+        obtain ⟨q, hq⟩ : ∃ q, h = q + 1 := ⟨h - 1, by omega⟩
+        rw [hq, Nat.add_sub_cancel]; ring
+      simp only [Nat.sub_zero]
+      rw [hb1] at hk1
+      omega
   all_goals trace_state
   all_goals sorry
 
