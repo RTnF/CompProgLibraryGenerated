@@ -83,7 +83,7 @@ theorem rowsE_ok (fr tt : Array Int) (w : Nat → Int) (n : Nat) (hfr : ∀ k, k
 /-- The state before the constructor builds the row of the root. -/
 theorem fresh_good {n : Nat} {nI root : Int} (hnI : nI = n) {adj : Array (Array TE)} (hadj : adj.size = n)
     (hG : GraphOk n (gr adj)) (hs : 2 * n + 1 < 2 ^ 64) :
-    Good (⟨nI, root, adj, replicate nI #[], replicate nI #[], replicate nI #[], #[], replicate nI (-1),
+    Good (⟨nI, root, adj, replicate nI (List.toArray []), replicate nI (List.toArray []), replicate nI (List.toArray []), (List.toArray []), replicate nI (-1),
       replicate nI (Int.cast (-1))⟩ : cp.Tree Int TE) n := by
   subst hnI
   refine { n_eq := rfl, adj_size := hadj, parent_size := by simp [replicate], depth_size := by simp [replicate]
@@ -100,7 +100,7 @@ theorem init_edges_spec (root : Int) (fr tt co : Array Int) (cs : ConstructState
     (hfr : ∀ k, k < fr.size → 0 ≤ fr[k]! ∧ fr[k]! < n) (htr : ∀ k, k < fr.size → 0 ≤ tt[k]! ∧ tt[k]! < n)
     (hsmall : 2 * n + 1 < 2 ^ 64) (t0 : Nat) :
     ⦃fun k => ⌜k = t0⌝⦄ cp.Tree.init_int_vec_vec_vec_cstate (Cost := Int) (E := TE) root fr tt co cs
-    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = root ∧ r.1.ancestor_ = #[] ∧
+    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = root ∧ r.1.ancestor_ = (List.toArray []) ∧
       (∀ v, v < n → gr r.1.adj v = rowsE fr tt (fun k => co[k]!) (n - 1) v) ∧ get r.1.farthest_node_ root ≠ -1 ∧
       r.2.1 = fr ∧ r.2.2.1 = tt ∧ r.2.2.2.1 = co ∧ k ≤ t0 + 4 + 18 * n + 2 * edgeCount r.1.adj n⌝⦄ := by
   have hB : ∀ (g' : cp.Tree Int TE) (f : Int) {Q : PostCond (cp.Tree Int TE) PS}, _ :=
@@ -182,7 +182,7 @@ theorem init_unit_spec (root : Int) (fr tt : Array Int) (cs : ConstructState.Sta
     (hfr : ∀ k, k < fr.size → 0 ≤ fr[k]! ∧ fr[k]! < n) (htr : ∀ k, k < fr.size → 0 ≤ tt[k]! ∧ tt[k]! < n)
     (hsmall : 2 * n + 1 < 2 ^ 64) (t0 : Nat) :
     ⦃fun k => ⌜k = t0⌝⦄ cp.Tree.init_int_vec_vec_cstate (Cost := Int) (E := TE) root fr tt cs
-    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = root ∧ r.1.ancestor_ = #[] ∧
+    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = root ∧ r.1.ancestor_ = (List.toArray []) ∧
       (∀ v, v < n → gr r.1.adj v = rowsE fr tt (fun _ => 1) (n - 1) v) ∧ get r.1.farthest_node_ root ≠ -1 ∧
       r.2.1 = fr ∧ r.2.2.1 = tt ∧ k ≤ t0 + 4 + 18 * n + 2 * edgeCount r.1.adj n⌝⦄ := by
   have hB : ∀ (g' : cp.Tree Int TE) (f : Int) {Q : PostCond (cp.Tree Int TE) PS}, _ :=
@@ -294,7 +294,7 @@ theorem rowsP_ok (par : Array Int) (n : Nat) : ∀ k, k ≤ n → ∀ v, ∀ e �
 theorem init_parent_spec (root : Int) (par : Array Int) (cs : ConstructState.State TE) (n : Nat)
     (hn : par.size = n) (hn0 : 0 < n) (hr0 : 0 ≤ root) (hrn : root < n) (hsmall : 2 * n + 1 < 2 ^ 64) (t0 : Nat) :
     ⦃fun k => ⌜k = t0⌝⦄ cp.Tree.init_int_vec_cstate (Cost := Int) (E := TE) root par cs
-    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = root ∧ r.1.ancestor_ = #[] ∧
+    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = root ∧ r.1.ancestor_ = (List.toArray []) ∧
       (∀ v, v < n → gr r.1.adj v = rowsP par n n v) ∧ get r.1.farthest_node_ root ≠ -1 ∧
       r.2.1 = par ∧ k ≤ t0 + 4 + 18 * n + 2 * edgeCount r.1.adj n⌝⦄ := by
   have hB : ∀ (g' : cp.Tree Int TE) (f : Int) {Q : PostCond (cp.Tree Int TE) PS}, _ :=
@@ -376,7 +376,7 @@ theorem findRoot_lt (par : Array Int) : ∀ k, findRoot par k < k
 theorem init_parent_root_spec (par : Array Int) (cs : ConstructState.State TE) (n : Nat)
     (hn : par.size = n) (hn0 : 0 < n) (hr0 : 0 ≤ findRoot par n) (hsmall : 2 * n + 1 < 2 ^ 64) (t0 : Nat) :
     ⦃fun k => ⌜k = t0⌝⦄ cp.Tree.init_vec_cstate (Cost := Int) (E := TE) par cs
-    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = findRoot par n ∧ r.1.ancestor_ = #[] ∧
+    ⦃⇓ r k => ⌜Good r.1 n ∧ r.1.root_ = findRoot par n ∧ r.1.ancestor_ = (List.toArray []) ∧
       (∀ v, v < n → gr r.1.adj v = rowsP par n n v) ∧ get r.1.farthest_node_ (findRoot par n) ≠ -1 ∧
       r.2.1 = par ∧ k ≤ t0 + 4 + 19 * n + 2 * edgeCount r.1.adj n⌝⦄ := by
   have hB : ∀ (g' : cp.Tree Int TE) (f : Int) {Q : PostCond (cp.Tree Int TE) PS}, _ :=

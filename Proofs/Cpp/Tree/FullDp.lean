@@ -162,7 +162,7 @@ theorem dfs_spec (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat)
     (hadj : g.adj.size = n) :
     ∀ (K node : Nat), node < n → n - dep node ≤ K → ∀ (fuel : Nat), K < fuel → ∀ (par : Int),
       par = parI rt q node → ∀ (st : DS M), SizesN n st →
-      (∀ x, x < n → Anc rt q node x → st.2.1[x]! = #[] ∧ st.2.2.1[x]! = #[] ∧ st.2.2.2[x]! = #[]) →
+      (∀ x, x < n → Anc rt q node x → st.2.1[x]! = (List.toArray []) ∧ st.2.2.1[x]! = (List.toArray []) ∧ st.2.2.2[x]! = (List.toArray [])) →
       ∀ (t0 : Nat), ⦃fun c => ⌜c = t0⌝⦄
         cp.Tree.full_tree_dp_dfs_rec fuel g node par m.e op sg st.1 st.2.1 st.2.2.1 st.2.2.2
         ⦃⇓ r c => ⌜r.1 = op ∧ r.2.1 = sg ∧
@@ -257,7 +257,7 @@ theorem dfs_spec (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat)
       have hwi : ((w.toNat : Nat) : Int) = w := by omega
       have hparw : (node : Int) = parI rt q w.toNat := by simp [parI, wr, wq]
       have hfr : ∀ x, x < n → Anc rt q w.toNat x →
-          b.2.2.2.1[x]! = #[] ∧ b.2.2.2.2.1[x]! = #[] ∧ b.2.2.2.2.2[x]! = #[] := by
+          b.2.2.2.1[x]! = (List.toArray []) ∧ b.2.2.2.2.1[x]! = (List.toArray []) ∧ b.2.2.2.2.2[x]! = (List.toArray []) := by
         intro x hx hax
         have hxn : x ≠ node := by intro e; subst e; exact kid_not_anc T HO hn hwk hax
         have hS := h9 x hx hxn (fun w' hw' ha' => kids_disjoint T HO hn (hpref_k w' hw') hwk
@@ -315,7 +315,7 @@ theorem dfs_spec (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat)
     case vc8.succ.post.success.pre =>
       rename_i rA _ _ _ _ _ _ _ _ _ _ c1 hA _ _ _
       obtain ⟨h1, h2, ⟨z1, z2, z3, z4⟩, h4, h5, h6, h7, h8, h9, h10⟩ := hA
-      have hL0 : rA.2.2.2.2.1[node]! = #[] := by rw [h6]; exact (hfresh node hn (anc_refl T node)).2.1
+      have hL0 : rA.2.2.2.2.1[node]! = (List.toArray []) := by rw [h6]; exact (hfresh node hn (anc_refl T node)).2.1
       simp +zetaDelta only
       refine ⟨by simp [z3], ?_, fun x hx => bang_set_ne _ _ _ _ hx, by simp⟩
       rw [bang_set_eq _ _ _ (by omega), get_natCast, hL0]; simp [kidsIn]
@@ -397,7 +397,7 @@ theorem dfs_spec (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat)
     case vc12.succ.post.success.post.success.pre =>
       rename_i rA _ _ _ _ _ _ _ _ _ _ c1 hA _ _ _ rB c2 hB
       obtain ⟨h1, h2, ⟨z1, z2, z3, z4⟩, h4, h5, h6, h7, h8, h9, h10⟩ := hA
-      have hR0 : rA.2.2.2.2.2[node]! = #[] := by rw [h7]; exact (hfresh node hn (anc_refl T node)).2.2
+      have hR0 : rA.2.2.2.2.2[node]! = (List.toArray []) := by rw [h7]; exact (hfresh node hn (anc_refl T node)).2.2
       simp +zetaDelta only
       refine ⟨by simp [z4], ?_, fun x hx => bang_set_ne _ _ _ _ hx, by simp⟩
       rw [bang_set_eq _ _ _ (by omega), get_natCast, hR0]
@@ -499,7 +499,7 @@ theorem dfs_spec (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat)
       rw [htake, hkall] at b2; rw [hdrop0, hkall] at d2
       rw [hkall] at h4 h5 h8 h9
       have hlenrow : (get g.adj (node : Int)).toList.length = (heads g.adj node).length := by simp [heads, get_eq]
-      have hL0 : rA.2.2.2.2.1[node]! = #[] := by rw [h6]; exact (hfresh node hn (anc_refl T node)).2.1
+      have hL0 : rA.2.2.2.2.1[node]! = (List.toArray []) := by rw [h6]; exact (hfresh node hn (anc_refl T node)).2.1
       simp +zetaDelta only
       refine ⟨h1, h2, ⟨by simp [z1], z2, b1, d1⟩, ?_, ?_, ?_⟩
       · intro x hx hax
@@ -545,7 +545,7 @@ theorem take_reverse_eq {α : Type} (l : List α) (j : Nat) (hj : j ≤ l.length
   rw [List.take_reverse]
 
 theorem Phi_empty (adj : Array (Array E)) (kop ksu n : Nat) :
-    Phi adj kop ksu n (Array.replicate n (#[] : Array M)) = 0 := by
+    Phi adj kop ksu n (Array.replicate n ([] : List M).toArray) = 0 := by
   unfold Phi
   apply List.sum_eq_zero
   intro x hx
@@ -569,19 +569,19 @@ theorem dfs_root (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat)
     {n rt : Nat} {q dep : Nat → Nat} (T : RT n rt q dep) (HO : HeadsOk n rt q (heads g.adj))
     (hadj : g.adj.size = n) (hsmall : n < 2 ^ 62) (r0 : Int) (hr0 : r0 = rt) (t0 : Nat) :
     ⦃fun c => ⌜c = t0⌝⦄ cp.Tree.full_tree_dp_dfs g r0 (-1) m.e op sg (Array.replicate n default)
-        (Array.replicate n #[]) (Array.replicate n #[]) (Array.replicate n #[])
+        (Array.replicate n (List.toArray [])) (Array.replicate n (List.toArray [])) (Array.replicate n (List.toArray []))
     ⦃⇓ r c => ⌜r.1 = op ∧ r.2.1 = sg ∧ DfsPost g.adj m su kop ksu n rt q dep rt
-        (Array.replicate n default, Array.replicate n #[], Array.replicate n #[], Array.replicate n #[]) t0 r.2.2 c⌝⦄ := by
+        (Array.replicate n default, Array.replicate n (List.toArray []), Array.replicate n (List.toArray []), Array.replicate n (List.toArray [])) t0 r.2.2 c⌝⦄ := by
   have hfr : ∀ x, x < n → Anc rt q rt x →
-      (Array.replicate n (#[] : Array M))[x]! = #[] ∧ (Array.replicate n (#[] : Array M))[x]! = #[] ∧
-        (Array.replicate n (#[] : Array M))[x]! = #[] := by
+      (Array.replicate n ([] : List M).toArray)[x]! = (List.toArray []) ∧ (Array.replicate n ([] : List M).toArray)[x]! = (List.toArray []) ∧
+        (Array.replicate n ([] : List M).toArray)[x]! = (List.toArray []) := by
     intro x hx _; simp [hx]
   have hparR : (-1 : Int) = parI rt q rt := by simp [parI]
   subst hr0
   unfold cp.Tree.full_tree_dp_dfs
   exact dfs_spec g m su kop ksu op sg hop hsu T HO hadj n rt T.root_lt (by omega) Cpp.fuel
     (by unfold Cpp.fuel; omega) (-1) hparR
-    (Array.replicate n default, Array.replicate n #[], Array.replicate n #[], Array.replicate n #[])
+    (Array.replicate n default, Array.replicate n (List.toArray []), Array.replicate n (List.toArray []), Array.replicate n (List.toArray []))
     ⟨by simp, by simp, by simp, by simp⟩ hfr t0
 
 theorem push_value (g : cp.Tree Int E) (m : CMon M) (su : M → M) {n rt : Nat} {q dep : Nat → Nat}
