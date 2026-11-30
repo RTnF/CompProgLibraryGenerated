@@ -712,6 +712,53 @@ theorem butterfly_spec (a : Array (cp.ModInt m)) (h : Nat) (hp : m.toNat.Prime) 
       omega
     have e : (pref.length + 1) * (11 * P + 3) = pref.length * (11 * P + 3) + (11 * P + 3) := by ring
     refine ⟨hsa, hVa, hVr, fun hc => by omega, hvals, by omega⟩
+  case vc23.step.isFalse.isFalse.post.success =>
+    rename_i rm _ hrm g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _ _ r _ _ k hpost
+    simp +zetaDelta only [decide_eq_true_eq, Bool.not_eq_true, decide_eq_false_iff_not] at hlt h21 hpost hcont ⊢
+    have hv := hval_eq a h hn (by omega)
+    simp only [hv] at hlt h21
+    obtain ⟨hs, hVb, h0, hle, hH, hk1⟩ := hcont
+    obtain ⟨hsa, hVa, hVr, _, hvala, hka⟩ := hpost
+    have hL2 : bo.2.toNat + 2 ≤ h := by simp only [Bool.not_eq_false', decide_eq_true_eq] at hlt; omega
+    set P := 2 ^ (h - bo.2.toNat - 2) with hPdef
+    have hP0 : 0 < P := by positivity
+    have h2L : ((Cpp.shl 1 bo.2 - 0).toNat) = 2 ^ bo.2.toNat := by
+      unfold Cpp.shl; rw [one_mul, sub_zero, Int.toNat_pow_of_nonneg (by norm_num)]; rfl
+    simp only [range_length, h2L] at hvala hka
+    have hnP : a.size = 2 ^ bo.2.toNat * (4 * P) := by
+      rw [hn, hPdef, show (4 : Nat) = 2 ^ 2 by norm_num, ← pow_add, ← pow_add]; congr 1; omega
+    obtain ⟨hg1, hg2, hpr, _⟩ := hg
+    rw [hrm.1, hmsig] at hg2 hpr
+    simp only [Int.toNat_natCast] at hpr
+    have hgz : ((g : Int) : ZMod m.toNat) ≠ 0 := by
+      have : ((g : Int) : ZMod m.toNat) = ((g.toNat : Nat) : ZMod m.toNat) := by
+        rw [← Int.cast_natCast, Int.toNat_of_nonneg (by omega)]
+      rw [this]; exact zmod_ne_zero _ _ (by omega) (by omega)
+    have hodd : m.toNat % 2 = 1 := by
+      rcases hp.eq_two_or_odd with h' | h'
+      · exfalso; have : countrZero 32 (m - 1).toNat = 0 := by rw [hme, h']; rfl
+        omega
+      · exact h'
+    have hm1 := om_one m.toNat g hgz hpr (by omega) hodd
+    have hst := stage4 m.toNat g hgz (countrZero 32 (m - 1).toNat) bo.2.toNat P hRd (by omega) hm1 hP0
+      (fun j => z bo.1[j]!) (fun j => z r.1[j]!) (peval (fun i => z a[i]!) a.size)
+      (fun s hs' => by
+        have := hH s hs'
+        rwa [show 2 ^ (h - bo.2.toNat) = 4 * P by
+          rw [hPdef, show (4 : Nat) = 2 ^ 2 by norm_num, ← pow_add]; congr 1; omega] at this)
+      (fun j hj => by
+        rw [hvala j (by omega), if_pos hj])
+    have hlen : (bo.2 + 2).toNat = bo.2.toNat + 2 := by omega
+    refine ⟨⟨hsa, hVa, by omega, by omega, fun s hs' => ?_, ?_⟩, by omega⟩
+    · rw [hlen] at hs' ⊢
+      rw [show 2 ^ (h - (bo.2.toNat + 2)) = P by rw [hPdef]; congr 1]
+      exact hst s hs'
+    · rw [hlen]
+      have e1 : 2 ^ bo.2.toNat * (11 * P + 3) = 11 * (2 ^ bo.2.toNat * P) + 3 * 2 ^ bo.2.toNat := by ring
+      have e2 : 2 ^ bo.2.toNat * (4 * P) = 4 * (2 ^ bo.2.toNat * P) := by ring
+      have e3 : 2 ^ bo.2.toNat ≤ 2 ^ bo.2.toNat * P := Nat.le_mul_of_pos_right _ hP0
+      have e4 : (4 * a.size + 4) * (bo.2.toNat + 2) = (4 * a.size + 4) * bo.2.toNat + 2 * (4 * a.size + 4) := by ring
+      omega
   all_goals trace_state
   all_goals sorry
 
