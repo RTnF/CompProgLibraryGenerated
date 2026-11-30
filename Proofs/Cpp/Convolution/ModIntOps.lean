@@ -29,10 +29,11 @@ instance : NatCast (cp.ModInt m) :=
   ⟨fun k => valueOf (cp.ModInt.init_U (U := UInt64) (m := m) (cppTypeTraits_U := ⟨false, false⟩)
     (cppConstraint_00fbffdcfdc5401e := ⟨by decide⟩) (UInt64.ofNat k))⟩
 
-/-- `ModInt(x)` for a signed `x`. -/
+/-- `ModInt(x)` for a signed `x` (C++ `%` on signed integers truncates: `Int.tmod`). -/
 instance : IntCast (cp.ModInt m) :=
-  ⟨fun k => valueOf (cp.ModInt.init_T (T := Int) (m := m) (cppTypeTraits_T := ⟨true, false⟩)
-    (cppConstraint_e44101b193a9f1ec := ⟨by decide⟩) k)⟩
+  ⟨fun k => letI : Mod Int := ⟨Int.tmod⟩
+    valueOf (cp.ModInt.init_T (T := Int) (m := m) (cppTypeTraits_T := ⟨true, false⟩)
+      (cppConstraint_e44101b193a9f1ec := ⟨by decide⟩) k)⟩
 
 /-- The literal `1` (`ModInt(int)`). -/
 instance : One (cp.ModInt m) := ⟨((1 : Int) : cp.ModInt m)⟩
