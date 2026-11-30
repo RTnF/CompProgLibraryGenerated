@@ -860,4 +860,67 @@ theorem full_tree_dp_spec (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop k
   all_goals (first | trivial | simp)
 end
 
+section
+variable {E M F G : Type} [Inhabited E] [Inhabited M] [Field "to" E Int] [Field "cost" E Int] [Invoke1 G M M]
+  [Invoke2 F M M M]
+
+theorem work_sum (adj : Array (Array E)) (kop ksu : Nat) : ∀ n : Nat,
+    ((List.range n).map fun x => Wc adj kop ksu x + Wq adj kop ksu x).sum =
+      (6 + kop + 2 * ksu) * n + (8 + 5 * kop + ksu) * edgeCount adj n := by
+  intro n
+  induction n with
+  | zero => simp [edgeCount]
+  | succ n ih =>
+    simp only [edgeCount, List.range_succ, List.map_append, List.sum_append, List.map_cons, List.map_nil,
+      List.sum_cons, List.sum_nil] at ih ⊢
+    rw [ih]; simp only [Wc, Wq, heads, List.length_map, Array.length_toList]; ring
+
+/-- `full_tree_dp(e, op, sum_up)` on a tree (rows `gr adj` presenting `TreeG`): for a commutative monoid `op`, `e`
+and any `sum_up`, the result for `x` is `sum_up (fold [V x y | y adjacent to x])`, where `V` is the unique family of
+edge values with `V p y = sum_up (fold [V y z | z adjacent to y, z ≠ p])` (the value of the component of `y` after
+removing the edge `p y`). The state is unchanged; the work is `O((1 + kop + ksu) (n + m))`. -/
+theorem full_tree_dp_tree (g : cp.Tree Int E) (m : CMon M) (su : M → M) (kop ksu : Nat) (op : F) (sg : G)
+    (hop : ∀ a b, Invoke2.call (A := M) (B := M) (R := M) op a b = fun s => some (m.op a b, s + kop))
+    (hsu : ∀ a, Invoke1.call (A := M) (R := M) sg a = fun s => some (su a, s + ksu))
+    (n : Nat) (Gd : Good g n) {r : Nat} {p d : Nat → Nat} {c : Nat → Int} (TG : TreeG n (gr g.adj) r p d c)
+    (h0 : 0 ≤ g.root_) (hr : g.root_ < n) (hsmall : n < 2 ^ 62) (t0 : Nat) :
+    ⦃fun k => ⌜k = t0⌝⦄ cp.Tree.full_tree_dp g m.e op sg
+    ⦃⇓ res k => ⌜res.2 = g ∧ res.1.size = n ∧
+      ∃ V : Nat → Int → M, Consistent m su n (heads g.adj) V ∧
+        (∀ V', Consistent m su n (heads g.adj) V' → ∀ v, v < n → ∀ y ∈ heads g.adj v, V' v y = V v y) ∧
+        (∀ x : Nat, x < n → res.1[x]! = su (fold m ((heads g.adj x).map (V x)))) ∧
+      k ≤ t0 + 4 + (12 + kop + 2 * ksu) * n + (8 + 5 * kop + ksu) * edgeCount g.adj n⌝⦄ := by
+  have R := TG.rt
+  have hs : g.root_.toNat < n := by omega
+  have RT' := reroot_RT R hs
+  have harc : ∀ v w : Nat, v < n → ((w : Int) ∈ heads g.adj v ↔ Adj n r p v w) := by
+    intro v w hv
+    rw [heads_eq]
+    constructor
+    · intro h; obtain ⟨e, he, he1⟩ := List.mem_map.1 h
+      obtain ⟨_, hadj, _⟩ := TG.arcs v hv e he
+      rw [he1] at hadj; simpa using hadj
+    · intro h; obtain ⟨k, hk⟩ := TG.full v w h
+      exact List.mem_map.2 ⟨_, hk, rfl⟩
+  have HO : HeadsOk n g.root_.toNat (rpar R g.root_.toNat hs) (heads g.adj) := by
+    refine ⟨fun v hv w hw => ?_, fun v w h => ?_, fun v hv => ?_⟩
+    · have hw0 : 0 ≤ w := by
+        rw [heads_eq] at hw; obtain ⟨e, he, rfl⟩ := List.mem_map.1 hw; exact (TG.arcs v hv e he).1
+      refine ⟨hw0, (reroot_adj R hs v w.toNat).2 ((harc v w.toNat hv).1 ?_)⟩
+      rwa [show ((w.toNat : Nat) : Int) = w by omega]
+    · have h' := (reroot_adj R hs v w).1 h
+      exact (harc v w h'.1).2 h'
+    · rw [heads_eq]; exact TG.nodup v hv
+  obtain ⟨res, k, hrun, h1, h2, h3, h4⟩ := run_of_triple (full_tree_dp_spec g m su kop ksu op sg hop hsu RT' HO
+    Gd.adj_size Gd.n_eq (by omega) hsmall t0)
+  apply triple_of_run _ k hrun
+  refine ⟨h1, h2, Dir m su n g.root_.toNat (rpar R g.root_.toNat hs) (rdep R g.root_.toNat hs) (heads g.adj),
+    dir_consistent m su RT' HO, fun V' hV' v hv y hy => consistent_unique m su RT' HO hV' (dir_consistent m su RT' HO) v hv y hy,
+    fun x hx => by rw [h3 x hx, full_meaning m su RT' HO hx], ?_⟩
+  rw [work_sum] at h4
+  have : (12 + kop + 2 * ksu) * n = 6 * n + (6 + kop + 2 * ksu) * n := by ring
+  omega
+
+end
+
 end Proofs.Cpp.Tree

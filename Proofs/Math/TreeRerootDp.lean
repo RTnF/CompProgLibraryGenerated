@@ -476,4 +476,157 @@ theorem bfs_done {pl : List Nat} {dpf : Array M} (I : BfsInv m su n rt q dep H p
 
 end Bfs
 
+section Meaning
+/-! ### The meaning, independent of the root
+
+For an edge from `p` to an adjacent `y`, `V p y` is the value of the component of `y` after removing the edge, seen
+from `y`: `V p y = su (fold [V y z | z ∈ H y, z ≠ p])` (`Consistent`). On a tree there is exactly one such family
+(`consistent_unique`) and the result for `x` is `su (fold [V x y | y ∈ H x])` (`full_meaning`). -/
+
+variable {M : Type} (m : CMon M) (su : M → M)
+
+/-- The edge values satisfy the recursion. -/
+def Consistent (n : Nat) (H : Nat → List Int) (V : Nat → Int → M) : Prop :=
+  ∀ p, p < n → ∀ y ∈ H p, V p y = su (fold m (((H y.toNat).filter fun z => decide (z ≠ (p : Int))).map (V y.toNat)))
+
+/-- The edge values of the rooted presentation: `U` towards the parent, `D` towards a child. -/
+def Dir (n rt : Nat) (q dep : Nat → Nat) (H : Nat → List Int) (x : Nat) (y : Int) : M :=
+  if y = parI rt q x then U' m su n rt q dep H x else D' m su n rt q dep H y.toNat
+
+variable {n rt : Nat} {q dep : Nat → Nat} (T : RT n rt q dep) {H : Nat → List Int} (HO : HeadsOk n rt q H)
+include T HO
+
+theorem head_cases {x : Nat} (hx : x < n) {z : Int} (hz : z ∈ H x) :
+    (x ≠ rt ∧ z = (q x : Int)) ∨ z ∈ kids rt q H x := by
+  by_cases h : z = parI rt q x
+  · left; unfold parI at h; split at h
+    · have := (HO.head x hx z hz).1; omega
+    · rename_i hxr; exact ⟨hxr, h⟩
+  · right; unfold kids; exact List.mem_filter.2 ⟨hz, by simpa using h⟩
+
+theorem kids_root : kids rt q H rt = H rt := by
+  unfold kids; apply List.filter_eq_self.2
+  intro z hz; have := (HO.head rt T.root_lt z hz).1; simp [parI]; omega
+
+theorem heads_perm {x : Nat} (hx : x < n) (hxr : x ≠ rt) : (H x).Perm ((q x : Int) :: kids rt q H x) := by
+  have hmem : ((q x : Nat) : Int) ∈ H x := HO.full x (q x) ⟨hx, T.par_lt x hx hxr, Or.inr ⟨hxr, rfl⟩⟩
+  refine (List.perm_cons_erase hmem).trans (List.Perm.of_eq ?_)
+  congr 1
+  rw [(HO.nodup x hx).erase_eq_filter]
+  unfold kids parI; rw [if_neg hxr]
+  apply List.filter_congr; intro z _; simp only [ne_eq]; cases h : decide (z = (q x : Int)) <;> simp_all
+
+theorem dir_parent {x : Nat} (hx : x < n) (hxr : x ≠ rt) :
+    Dir m su n rt q dep H x (q x : Int) = U' m su n rt q dep H x := by
+  unfold Dir parI; rw [if_neg hxr, if_pos rfl]
+
+theorem dir_kid {x : Nat} {w : Int} (hw : w ∈ kids rt q H x) :
+    Dir m su n rt q dep H x w = D' m su n rt q dep H w.toNat := by
+  unfold kids at hw; have := (List.mem_filter.1 hw).2; simp at this
+  unfold Dir; rw [if_neg this]
+
+/-- The fold over a row: `U x` and the children. -/
+theorem fold_row {x : Nat} (hx : x < n) :
+    fold m ((H x).map (Dir m su n rt q dep H x)) =
+      m.op (U' m su n rt q dep H x) (fold m ((kids rt q H x).map fun w => D' m su n rt q dep H w.toNat)) := by
+  have hk : (kids rt q H x).map (Dir m su n rt q dep H x) = (kids rt q H x).map fun w => D' m su n rt q dep H w.toNat :=
+    List.map_congr_left (fun w hw => dir_kid m su T HO hw)
+  by_cases hxr : x = rt
+  · subst hxr; rw [U'_root m su T HO, m.e_op, ← kids_root T HO, hk]
+  · rw [fold_perm m ((heads_perm T HO hx hxr).map _), List.map_cons, fold_cons, dir_parent m su T HO hx hxr, hk]
+
+theorem dir_consistent : Consistent m su n H (Dir m su n rt q dep H) := by
+  intro p hp y hy
+  obtain ⟨y0, hadj⟩ := HO.head p hp y hy
+  have hyn : y.toNat < n := hadj.2.1
+  have hyi : ((y.toNat : Nat) : Int) = y := by omega
+  rcases head_cases T HO hp hy with ⟨hpr, hyq⟩ | hk
+  · -- towards the parent
+    have hq : q p = y.toNat := by omega
+    have e1 : Dir m su n rt q dep H p y = U' m su n rt q dep H p := by rw [hyq]; exact dir_parent m su T HO hp hpr
+    rw [e1, U'_eq m su T HO hp hpr, hq]
+    congr 1
+    have hkf : ((kids rt q H y.toNat).filter fun w => decide (w ≠ (p : Int))).map (Dir m su n rt q dep H y.toNat) =
+        ((kids rt q H y.toNat).filter fun w => decide (w ≠ (p : Int))).map fun w => D' m su n rt q dep H w.toNat :=
+      List.map_congr_left (fun w hw => dir_kid m su T HO (List.mem_of_mem_filter hw))
+    by_cases hyr : y.toNat = rt
+    · rw [hyr, U'_root m su T HO, m.e_op, kids_root T HO]
+      rw [hyr, kids_root T HO] at hkf; rw [hkf]
+    · rw [fold_perm m (((heads_perm T HO hyn hyr).filter _).map _), List.filter_cons, if_pos, List.map_cons,
+        fold_cons, dir_parent m su T HO hyn hyr, hkf]
+      simp only [ne_eq, decide_eq_true_eq]
+      intro h
+      have d1 := T.par_d p hp hpr
+      have d2 := T.par_d y.toNat hyn hyr
+      rw [hq] at d1
+      have : q y.toNat = p := by omega
+      rw [this] at d2; omega
+  · -- towards a child
+    obtain ⟨_, _, hyr, hyq⟩ := (kid_iff T HO hp y).1 hk
+    rw [dir_kid m su T HO hk, D'_eq m su T HO hyn]
+    have hfk : ((H y.toNat).filter fun z => decide (z ≠ (p : Int))) = kids rt q H y.toNat := by
+      unfold kids parI; rw [if_neg hyr, hyq]
+    rw [hfk]
+    congr 2
+    exact (List.map_congr_left (fun w hw => dir_kid m su T HO hw)).symm
+
+theorem consistent_unique {V V' : Nat → Int → M} (hV : Consistent m su n H V) (hV' : Consistent m su n H V') :
+    ∀ p, p < n → ∀ y ∈ H p, V p y = V' p y := by
+  -- edges towards a child, by the height
+  have down : ∀ k y, y < n → n - dep y = k → y ≠ rt → V (q y) y = V' (q y) y := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      intro y hy hk hyr
+      have hp := T.par_lt y hy hyr
+      have hyH : ((y : Nat) : Int) ∈ H (q y) := HO.full (q y) y ⟨hp, hy, Or.inl ⟨hyr, rfl⟩⟩
+      rw [hV _ hp _ hyH, hV' _ hp _ hyH]
+      simp only [Int.toNat_natCast]
+      have hfk : ((H y).filter fun z => decide (z ≠ ((q y : Nat) : Int))) = kids rt q H y := by
+        unfold kids parI; rw [if_neg hyr]
+      rw [hfk]
+      congr 2
+      apply List.map_congr_left
+      intro w hw
+      obtain ⟨w0, wn, wr, wq⟩ := (kid_iff T HO hy w).1 hw
+      have hdw := (kid_dep T HO hy hw).2
+      have := depth_lt T hy
+      have := ih (n - dep w.toNat) (by omega) w.toNat wn rfl wr
+      rw [wq] at this
+      rwa [show ((w.toNat : Nat) : Int) = w by omega] at this
+  have down' : ∀ x, x < n → ∀ w ∈ kids rt q H x, V x w = V' x w := by
+    intro x hx w hw
+    obtain ⟨w0, wn, wr, wq⟩ := (kid_iff T HO hx w).1 hw
+    have := down _ w.toNat wn rfl wr
+    rw [wq, show ((w.toNat : Nat) : Int) = w by omega] at this; exact this
+  -- edges towards the parent, by the depth
+  have up : ∀ k x, x < n → dep x = k → x ≠ rt → V x (q x) = V' x (q x) := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      intro x hx hk hxr
+      have hp := T.par_lt x hx hxr
+      have hxH : ((q x : Nat) : Int) ∈ H x := HO.full x (q x) ⟨hx, hp, Or.inr ⟨hxr, rfl⟩⟩
+      rw [hV _ hx _ hxH, hV' _ hx _ hxH]
+      simp only [Int.toNat_natCast]
+      congr 2
+      apply List.map_congr_left
+      intro z hz
+      have hzH := List.mem_of_mem_filter hz
+      rcases head_cases T HO hp hzH with ⟨hpr, hzq⟩ | hk'
+      · rw [hzq]
+        exact ih (dep (q x)) (by have := T.par_d x hx hxr; omega) (q x) hp rfl hpr
+      · exact down' (q x) hp z hk'
+  intro p hp y hy
+  rcases head_cases T HO hp hy with ⟨hpr, hyq⟩ | hk
+  · rw [hyq]; exact up _ p hp rfl hpr
+  · exact down' p hp y hk
+
+/-- The result for `x` is `su` of the fold of the edge values of its row, for the unique consistent family. -/
+theorem full_meaning {x : Nat} (hx : x < n) :
+    Full m su n rt q dep H x = su (fold m ((H x).map (Dir m su n rt q dep H x))) := by
+  unfold Full; rw [fold_row m su T HO hx]
+
+end Meaning
+
 end Proofs.TreeMetric
