@@ -378,7 +378,7 @@ end DiffTest
 
 class Harness:
     def __init__(self, source: Path, instance: dict, lean_module: str, deps=(), standard=DEFAULT_STANDARD, calls=None,
-                 bindings=(), unverified=(), packs=None, lean_imports=()):
+                 bindings=(), unverified=(), packs=None, lean_imports=(), dependent_members=None):
         # packs: type parameter pack -> the C++ argument type lists of its calls (one command per list)
         self.packs = dict(packs or {})
         # lean_imports: hand-written modules with the instances of the bound classes (e.g. Cpp.Construct)
@@ -398,6 +398,7 @@ class Harness:
         self.lean_module = lean_module
         tr = lt.Translator(lt.drop_unverified(lt.source_decls(source, standard), unverified), source.read_bytes(),
                            [(lt.source_decls(Path(d), standard), Path(d).read_bytes()) for d in deps])
+        tr.dependent_members = dict(dependent_members or {})
         translated = tr.translate()
         self.numeric_trait_parameters = sorted(set(re.findall(r'Cpp\.NumericTraits "(\w+)"', translated)))
         self.tr = tr
@@ -668,7 +669,8 @@ class Harness:
                        .replace("@@CHAR_SIGNED@@", "false" if self.stream_unsigned else "true")
                      if self.stream_character else "") if self.has_streams else ""),
                  *self.cpp_record_io(), "int main() {", "  std::string cmd, name;"]
-        classes = [item for kind, item in self.tr.order if kind == "class" and not item.model_only]
+        classes = [item for kind, item in self.tr.order if kind == "class" and not item.model_only
+                   and (self.selected_calls is None or any(info is item for info, _ in self.callables()))]
         checked_traits = {packet for fn in self.tr.built_functions.values()
                           for packet in fn.type_trait_bindings}
         checked_traits.update((self.instance[p], *type_traits_binding(self.instance[p]))
@@ -807,7 +809,8 @@ class Harness:
         return lt.lean_type(lt.subst(ty, list(self.lean_instance), [lt.Ty("tparam", v) for v in self.lean_instance.values()]))
 
     def lean_driver(self) -> str:
-        classes = [item for kind, item in self.tr.order if kind == "class" and not item.model_only]
+        classes = [item for kind, item in self.tr.order if kind == "class" and not item.model_only
+                   and (self.selected_calls is None or any(info is item for info, _ in self.callables()))]
         streams = ""
         if self.has_streams:
             ops = LEAN_CHARACTER_STREAM_OPS if self.stream_character else (
@@ -1103,9 +1106,11 @@ def lean_environment():
 
 
 def run_diff(source: Path, instance: dict, lean_module: str, cases: str, timeout: float | None = None,
-             deps=(), standard=DEFAULT_STANDARD, calls=None, bindings=(), unverified=(), packs=None, lean_imports=()):
+             deps=(), standard=DEFAULT_STANDARD, calls=None, bindings=(), unverified=(), packs=None, lean_imports=(),
+             dependent_members=None):
     """Run both interpreters on `cases` (command text) and require identical output."""
-    h = Harness(source, instance, lean_module, deps, standard, calls, bindings, unverified, packs, lean_imports)
+    h = Harness(source, instance, lean_module, deps, standard, calls, bindings, unverified, packs, lean_imports,
+                dependent_members)
     lake, env = lean_environment()
     env.pop("LEAN_PATH", None)
     with tempfile.TemporaryDirectory(prefix="diff-") as directory:

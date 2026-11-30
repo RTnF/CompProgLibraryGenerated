@@ -16,7 +16,7 @@ GCC_VERSION = "13.3.0"
 STANDARDS = ("c++17", "c++20", "c++23")
 DEFAULT_STANDARD = STANDARDS[-1]
 VOLATILE_KEYS = {"id", "loc", "range", "mangledName"}
-PUBLIC_KINDS = {"FunctionDecl", "TypeAliasDecl", "TypeAliasTemplateDecl", "CXXRecordDecl", "EnumDecl", "VarDecl", "ClassTemplateDecl", "FunctionTemplateDecl",
+PUBLIC_KINDS = {"VarTemplateDecl", "FunctionDecl", "TypeAliasDecl", "TypeAliasTemplateDecl", "CXXRecordDecl", "EnumDecl", "VarDecl", "ClassTemplateDecl", "FunctionTemplateDecl",
                 "ClassTemplateSpecializationDecl"}
 
 
@@ -108,6 +108,8 @@ def public_declarations(source: Path, standard=DEFAULT_STANDARD):
     declarations = []
     for ast, namespace in entries:
         kind, name = ast.get("kind"), ast.get("name")
+        if kind == "VarTemplateSpecializationDecl" and ast.get("TemplateInstantiationPattern"):
+            continue   # an implicit instantiation of a variable template, not a declaration of the source
         if kind not in PUBLIC_KINDS or not name:
             raise RuntimeError(f"unsupported public declaration: {kind} {name}")
         if kind == "ClassTemplateDecl" and not any(c.get("kind") == "CXXRecordDecl" and c.get("completeDefinition")
