@@ -47,6 +47,70 @@ theorem holds_one {F : Type} [_root_.Field F] {A : ℕ → F} {s : ℕ} {c : F} 
   have := hH c (by simp)
   simpa [peval] using this
 
+theorem om_one (M : Nat) [Fact M.Prime] (g : Int) (hg : (g : ZMod M) ≠ 0) (hpr : IsPRoot M g.toNat)
+    (hg0 : 0 ≤ g) (hodd : M % 2 = 1) : om M g 1 = -1 := by
+  have hgz : (g : ZMod M) = ((g.toNat : Nat) : ZMod M) := by rw [← Int.cast_natCast, Int.toNat_of_nonneg hg0]
+  have h2 := (Fact.out : M.Prime).two_le
+  have hsq : om M g 1 * om M g 1 = 1 := by
+    unfold om; rw [← pow_add, show (M - 1) / 2 ^ 1 + (M - 1) / 2 ^ 1 = M - 1 by omega]
+    exact ZMod.pow_card_sub_one_eq_one hg
+  have hne : om M g 1 ≠ 1 := by
+    intro h1
+    unfold om at h1
+    rw [hgz] at h1
+    have hd := orderOf_dvd_of_pow_eq_one h1
+    unfold IsPRoot at hpr; rw [hpr] at hd
+    have := Nat.le_of_dvd (by omega) hd
+    omega
+  have : (om M g 1 - 1) * (om M g 1 + 1) = 0 := by ring_nf; rw [sq, hsq]; ring
+  rcases mul_eq_zero.1 this with h | h
+  · exact absurd (sub_eq_zero.1 h) hne
+  · exact eq_neg_of_add_eq_zero_left h
+
+/-- The values after a radix-2 stage at level `L` (blocks of `2p`, twiddle `d s` for block `s`). -/
+def new2 {F : Type} [_root_.Field F] (O : ℕ → F) (p : ℕ) (d : ℕ → F) (j : ℕ) : F :=
+  if j % (2 * p) < p then O (j / (2 * p) * (2 * p) + j % (2 * p)) + d (j / (2 * p)) * O (j / (2 * p) * (2 * p) + p + j % (2 * p))
+  else O (j / (2 * p) * (2 * p) + (j % (2 * p) - p)) - d (j / (2 * p)) * O (j / (2 * p) * (2 * p) + j % (2 * p))
+
+/-- A whole radix-2 stage: from level `L` to level `L + 1`. -/
+theorem stage2 (M : Nat) [Fact M.Prime] (g : Int) (hg : (g : ZMod M) ≠ 0) (R L p : Nat) (hR : 2 ^ R ∣ M - 1)
+    (hL : L + 1 ≤ R) (hm1 : om M g 1 = -1) (hp : 0 < p) (O A : ℕ → ZMod M) (P : ZMod M → ZMod M)
+    (hO : ∀ s, s < 2 ^ L → Holds O (s * (2 * p)) (2 * p) (om M g L ^ rev L s) P)
+    (hA : ∀ j, j < 2 ^ L * (2 * p) → A j = new2 O p (fun s => om M g (L + 1) ^ rev L s) j) :
+    ∀ s, s < 2 ^ (L + 1) → Holds A (s * p) p (om M g (L + 1) ^ rev (L + 1) s) P := by
+  intro s hs
+  have hd : ∀ t, om M g (L + 1) ^ rev L t * om M g (L + 1) ^ rev L t = om M g L ^ rev L t := by
+    intro t; rw [← mul_pow, om_sq M g L R hR hL]
+  have hneg : om M g (L + 1) ^ 2 ^ L = -1 := by
+    rw [om_pow M g (L + 1) L R hR hL (by omega), show L + 1 - L = 1 by omega, hm1]
+  obtain ⟨t, rfl | rfl⟩ : ∃ t, s = 2 * t ∨ s = 2 * t + 1 := ⟨s / 2, by omega⟩
+  all_goals
+    have ht : t < 2 ^ L := by rw [pow_succ] at hs; omega
+    have hpos : ∀ i, i < p → t * (2 * p) + i < 2 ^ L * (2 * p) := fun i hi => by
+      have : (t + 1) * (2 * p) ≤ 2 ^ L * (2 * p) := Nat.mul_le_mul_right _ (by omega)
+      nlinarith
+    have hpos2 : ∀ i, i < p → t * (2 * p) + p + i < 2 ^ L * (2 * p) := fun i hi => by
+      have : (t + 1) * (2 * p) ≤ 2 ^ L * (2 * p) := Nat.mul_le_mul_right _ (by omega)
+      nlinarith
+    have hdiv1 : ∀ i, i < p → (t * (2 * p) + i) / (2 * p) = t ∧ (t * (2 * p) + i) % (2 * p) = i := fun i hi =>
+      ⟨by rw [Nat.add_comm, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega)]; simp,
+       by rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]⟩
+    have hdiv2 : ∀ i, i < p → (t * (2 * p) + p + i) / (2 * p) = t ∧ (t * (2 * p) + p + i) % (2 * p) = p + i :=
+      fun i hi => ⟨by rw [show t * (2 * p) + p + i = (p + i) + t * (2 * p) by ring, Nat.add_mul_div_right _ _ (by omega),
+        Nat.div_eq_of_lt (by omega)]; simp,
+       by rw [show t * (2 * p) + p + i = (p + i) + t * (2 * p) by ring, Nat.add_mul_mod_self_right,
+        Nat.mod_eq_of_lt (by omega)]⟩
+    have hst := step2 (a := O) (a' := A) (base := t * (2 * p)) (q := p) (hd t)
+      (by rw [show p + p = 2 * p by ring]; exact hO t ht)
+      (fun i hi => by
+        rw [hA _ (hpos i hi), new2, (hdiv1 i hi).1, (hdiv1 i hi).2, if_pos hi])
+      (fun i hi => by
+        rw [hA _ (hpos2 i hi), new2, (hdiv2 i hi).1, (hdiv2 i hi).2, if_neg (by omega),
+          show p + i - p = i by omega, show t * (2 * p) + (p + i) = t * (2 * p) + p + i by ring])
+  · rw [show 2 * t * p = t * (2 * p) by ring, rev_two_mul]; exact hst.1
+  · rw [show (2 * t + 1) * p = t * (2 * p) + p by ring, rev_two_mul_add_one, pow_add, hneg, neg_one_mul]
+    exact hst.2
+
 theorem butterfly_spec (a : Array (cp.ModInt m)) (h : Nat) (hp : m.toNat.Prime) (hm31 : m.toNat < 2 ^ 31)
     (hn : a.size = 2 ^ h) (hh : h ≤ countrZero 32 (m - 1).toNat) (hV : ∀ i, i < a.size → V a[i]!) (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.butterfly a
@@ -95,6 +159,102 @@ theorem butterfly_spec (a : Array (cp.ModInt m)) (h : Nat) (hp : m.toNat.Prime) 
     subst this
     intro y _
     simp [hn]
+  case inv1 =>
+    rename_i g _ _ _ _ _ bo _ _ k1 _ _ _ _
+    exact ⇓⟨xs, st⟩ k => ⌜st.1.size = a.size ∧ (∀ i, i < a.size → V st.1[i]!) ∧ V st.2 ∧
+      (xs.prefix.length < 2 ^ bo.2.toNat → z st.2 = om m.toNat g (bo.2.toNat + 1) ^ rev bo.2.toNat xs.prefix.length) ∧
+      (∀ j, j < a.size → z st.1[j]! = if j < 2 * xs.prefix.length then
+        new2 (fun j => z bo.1[j]!) 1 (fun s => om m.toNat g (bo.2.toNat + 1) ^ rev bo.2.toNat s) j else z bo.1[j]!) ∧
+      k ≤ k1 + 1 + 3 * xs.prefix.length⌝
+  case inv2 =>
+    rename_i g _ _ _ _ _ bo _ _ _ _ _ _ _ pref _ _ _ _ _ _ k2 _ _
+    exact ⇓⟨xs, arr⟩ k => ⌜arr.size = a.size ∧ (∀ i, i < a.size → V arr[i]!) ∧
+      (∀ j, j < a.size → z arr[j]! = if j < 2 * pref.length ∨ (j < 2 * pref.length + 2 ∧ 1 ≤ xs.prefix.length) then
+        new2 (fun j => z bo.1[j]!) 1 (fun s => om m.toNat g (bo.2.toNat + 1) ^ rev bo.2.toNat s) j else z bo.1[j]!) ∧
+      k ≤ k2 + 1 + xs.prefix.length⌝
+  case vc14.step.isFalse.isTrue.pre =>
+    rename_i g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _
+    obtain ⟨hs, hVb, _, _, _, _⟩ := hcont
+    refine ⟨hs, hVb, one_spec.1, fun _ => by simp [rev_zero, one_spec.2], fun j hj => by simp +zetaDelta, by simp⟩
+  case vc10.step.pre =>
+    rename_i g _ _ _ _ _ bo _ _ _ _ _ _ _ pref _ _ _ mid _ _ k2 hmid _
+    obtain ⟨hs, hVb, _, _, hval, _⟩ := hmid
+    refine ⟨hs, hVb, fun j hj => ?_, by simp⟩
+    rw [hval j hj]
+    simp
+  case vc9.step =>
+    rename_i g _ hg info _ hinfo bo _ _ k1 hcont hlt h21 _ pref1 cur1 suff1 hsplit1 mid _ _ k2 hmid _ pref cur suff
+      hsplit arr k hinv _ _ _ _
+    simp +zetaDelta only [decide_eq_true_eq] at hlt h21 hinv hmid hsplit hsplit1 ⊢
+    have hv := hval_eq a h hn (by omega)
+    simp only [hv] at hlt h21 hsplit
+    obtain ⟨hs, hVb, h0, hle, hH, hk1⟩ := hcont
+    obtain ⟨hsm, hVm, hVr, hrot, hvalm, hkm⟩ := hmid
+    obtain ⟨hsa, hVa, hvala, hka⟩ := hinv
+    have hL1 : bo.2.toNat + 1 = h := by omega
+    have hp1 : Cpp.shl 1 ((h : Int) - bo.2 - 1) = 1 := by unfold Cpp.shl; rw [show ((h : Int) - bo.2 - 1).toNat = 0 by omega]; rfl
+    rw [hp1] at hsplit
+    have hc0 := range_cursor hsplit
+    have hpl0 := range_prefix_length hsplit
+    have hpref : pref.length = 0 := by omega
+    have hcur : cur = 0 := by omega
+    have hc1 := range_cursor hsplit1
+    have hpl1 := range_prefix_length hsplit1
+    simp only [Cpp.shl, one_mul, sub_zero, Int.toNat_pow_of_nonneg] at hpl1
+    have hcl : pref1.length < 2 ^ bo.2.toNat := by
+      have : ((2 : Int) ^ bo.2.toNat).toNat = 2 ^ bo.2.toNat := by rw [Int.toNat_pow_of_nonneg (by norm_num)]; rfl
+      omega
+    have hoff : Cpp.shl cur1 ((h : Int) - bo.2) = ((2 * pref1.length : Nat) : Int) := by
+      unfold Cpp.shl; rw [show ((h : Int) - bo.2).toNat = 1 by omega, hc1]; push_cast; ring
+    subst hcur
+    obtain rfl : pref = [] := List.length_eq_zero_iff.1 hpref
+    simp only [hv, hp1, hoff, zero_add, List.length_append, List.length_singleton, List.length_nil]
+    have hn2 : 2 * pref1.length + 1 < a.size := by
+      rw [hn, ← hL1, pow_succ]; omega
+    set c := pref1.length with hcdef
+    have hg0 : get arr ((2 * c : Nat) : Int) = arr[2 * c]! := by rw [get_eq, Int.toNat_natCast]
+    have hg1 : get arr ((2 * c : Nat) + 1 : Int) = arr[2 * c + 1]! := by
+      rw [get_eq, show (((2 * c : Nat) : Int) + 1).toNat = 2 * c + 1 by omega]
+    rw [hg0, hg1]
+    have hO0 : z arr[2 * c]! = z bo.1[2 * c]! := by rw [hvala _ (by omega), if_neg (by omega)]
+    have hO1 : z arr[2 * c + 1]! = z bo.1[2 * c + 1]! := by rw [hvala _ (by omega), if_neg (by omega)]
+    have hzr := hrot hcl
+    obtain ⟨hVm1, hzm1⟩ := mul_spec arr[2 * c + 1]! mid.2
+    obtain ⟨hVp, hzp⟩ := add_spec arr[2 * c]! (arr[2 * c + 1]! * mid.2) (hVa _ (by omega)) hVm1
+    obtain ⟨hVs, hzs⟩ := sub_spec arr[2 * c]! (arr[2 * c + 1]! * mid.2) (hVa _ (by omega)) hVm1
+    have hsz1 : (((2 * c : Nat) : Int)).toNat < arr.size := by rw [Int.toNat_natCast, hsa]; omega
+    have hsz2 : (((2 * c : Nat) : Int) + 1).toNat < (Cpp.set arr ((2 * c : Nat) : Int)
+        (arr[2 * c]! + arr[2 * c + 1]! * mid.2)).size := by simp [hsa]; omega
+    refine ⟨by simp [hsa], fun i hi => ?_, fun j hj => ?_, by omega⟩
+    · rw [getElemBang_set _ _ _ _ hsz2, getElemBang_set _ _ _ _ hsz1]
+      split
+      · exact hVs
+      · split
+        · exact hVp
+        · exact hVa i hi
+    · rw [getElemBang_set _ _ _ _ hsz2, getElemBang_set _ _ _ _ hsz1]
+      have hd2 : (2 * c) / 2 = c := by omega
+      split
+      · rename_i hj1
+        have hj' : j = 2 * c + 1 := by omega
+        subst hj'
+        rw [if_pos (Or.inr ⟨by omega, le_refl _⟩), new2, hzs, hO0, hzm1, hO1, hzr]
+        simp only [show (2 * c + 1) % (2 * 1) = 1 by omega, show (2 * c + 1) / (2 * 1) = c by omega]
+        simp
+        ring
+      · split
+        · rename_i hj1 hj2
+          have hj' : j = 2 * c := by omega
+          subst hj'
+          rw [if_pos (Or.inr ⟨by omega, le_refl _⟩), new2, hzp, hO0, hzm1, hO1, hzr]
+          simp only [show 2 * c % (2 * 1) = 0 by omega, show 2 * c / (2 * 1) = c by omega]
+          simp
+          ring
+        · rename_i hj1 hj2
+          rw [hvala j hj]
+          by_cases hjc : j < 2 * c
+          · rw [if_pos (Or.inl hjc), if_pos (Or.inl hjc)]
+          · rw [if_neg (by omega), if_neg (by omega)]
   all_goals trace_state
   all_goals sorry
 

@@ -246,6 +246,10 @@ def rev : ℕ → ℕ → ℕ
 def tz1 (s : ℕ) : ℕ := if h : s % 2 = 1 then tz1 (s / 2) + 1 else 0
 decreasing_by omega
 
+theorem rev_zero : ∀ L, rev L 0 = 0
+  | 0 => rfl
+  | L + 1 => by simp [rev, rev_zero L]
+
 theorem rev_lt : ∀ L s, rev L s < 2 ^ L
   | 0, _ => by simp [rev]
   | L + 1, s => by
