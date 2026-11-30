@@ -5439,6 +5439,8 @@ class Translator:
                                                                    "Cpp.Conv"):
                                 # Instantiated at concrete types only: Lean finds the instance at the call.
                                 continue
+                            if requirement in DEPENDENCY_CLASS_CONSTRAINTS:
+                                DEPENDENCY_CLASS_CONSTRAINTS.add(r)
                             if r not in fn.reqs.items:
                                 fn.reqs.add(r)
                                 changed = True
