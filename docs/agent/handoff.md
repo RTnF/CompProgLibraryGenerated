@@ -1,12 +1,12 @@
 # 作業引き継ぎ
 
-## 2026-11-29 tree.hpp（Tree クラス）の移植（作業中・未push）
+## 2026-11-30 tree.hpp（Tree クラス）の移植（証明完了・gate 前・未push）
 
 - 目標: `experiments/library/cpp/tree/tree.hpp` の `Tree<Cost, E>` を 1 クラスのまま `library/tree/tree.hpp` に公開する（ユーザーの goal「./experiments をすべて verify」の残り: tree.hpp、fps/convolution.hpp、geometry 3 本、library3 の一部）。
-- 済（ローカルcommit）: 公開ヘッダ（原本からの変更は cost_depth_ を Cost に、visited を vector<bool>、再帰ラムダを非公開メンバー `full_tree_dp_dfs`、build_ancestor の段数を最低1）。翻訳器の拡張（関数形式キャストの vector 構築、stack/queue の tuple emplace、Invoke2、メンバーテンプレートの再帰、依存型 E の2引数構築）と差分ハーネスの構築子状態の書き戻し。既存75モデルは再生成で不変（`.cache/wip/regen_check.py`）。差分テスト23,791出力一致、C++テスト・原本比較テスト（`tests/test_tree_original.py`）成功。
-- Lean 済: `Proofs/Math/TreeMetric.lean`（根付き表現 RT、祖先、LCA、単純歩道の重み `walk_weight`・一意性・存在）、`TreeReroot.lean`（任意の頂点への根の付け替え、`D_eq`）、`TreeDiameter.lean`（Gromov 積の超距離不等式、二重掃引 `diameter_bound`、`ecc_bound`）、`TreeDfs.lean`（build_depth の探索の不変条件）、`Proofs/Cpp/Tree/BuildDepth.lean`（生成モデルの build_depth を任意グラフで証明）、`TreeSearchSpec.lean`（木では全頂点訪問・cost_depth = 距離・depth = 辺数・親は単純歩道の次の頂点）。
-- 追加で済（ローカルcommit）: `Proofs/Cpp/Tree/{State,Diameter,Init,Ancestor,Lca,RootRow}.lean`、`Proofs/Math/{TreeLca,TreeAgree}.lean`。状態の不変条件 `Good`、build_depth の合成、diameter/height（木の直径・離心数）、構築子4種（行 `rowsE`/`rowsP`）、ancestor・LCA・distance（`Ready` のもとで木の距離）、build_ancestor、getter。
-- 残り: path（DFS と経路復元）、full_tree_dp、親配列構築子の木の前提（PTree → TreeG rowsP）、構築子 + build_ancestor から `Ready` を得る合成、`docs/tree.md`、全件 gate、fixes.md（cost_depth_ の int 切り詰め、1頂点での build_ancestor の assert 失敗）、experiments_status 更新、push と CI。新しい Lean module は `verifier/support.toml` の lean_modules と `Proofs.lean` に登録が必要（未登録）。
+- 公開ヘッダ（原本からの変更は cost_depth_ を Cost に、visited を vector<bool>、再帰ラムダを非公開メンバー `full_tree_dp_dfs`、build_ancestor の段数を最低1）、翻訳器の拡張、差分テスト・C++テスト・原本比較テストは済。
+- Lean はすべて sorry なし: `Proofs/Math/{TreeMetric,TreeReroot,TreeDiameter,TreeDfs,TreeSearchSpec,TreeLca,TreeAgree,TreePathDfs,TreeRerootDp}.lean`、`Proofs/Cpp/Tree/{BuildDepth,State,Diameter,Init,Ancestor,Lca,RootRow,ParentTree,Path,Ready,FullDp}.lean`。公開定理は `Proofs/Cpp/Tree.lean` の `Proofs.Cpp.Tree.Spec.*`（alias、メンバー関数ごと）。`full_tree_dp` は生成モデルの値 `Full` と、根に依存しない意味づけ（一意な辺の値 `V` の族、`consistent_unique`・`full_meaning`）まで。
+- 20 モジュールを `verifier/support.toml` と `Proofs.lean` に登録済み。`docs/tree.md`、fixes.md の2件（cost_depth_ の int 切り詰め、1頂点の build_ancestor）、experiments_status 更新済み。
+- 残り: statements.json の再生成、全件 gate、CI 時間の確認、push 承認、CI。
 
 ## 2026-11-29 文字列アルゴリズム
 

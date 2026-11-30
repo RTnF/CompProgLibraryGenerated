@@ -43,6 +43,8 @@
 | 2026-11-27 | 同 `add` と `remove` | 空集合への0個追加で0個のキーが現れ、個数どおりの削除が成功しても `false` が返る | 0個追加の分岐がなく、節点削除後に失敗扱いだった | 0個追加では既存個数だけ返し、個数ちょうどの削除後に `true` を返す | 原本と公開版の更新回帰、`add_run`・`remove_run` |
 | 2026-11-27 | 同 `min` と `max` | 空集合でアサーションを通過する | 非 null の番兵をポインタの真偽で調べていた | 空集合を示す番兵との比較で確かめる | 生成モデルの事前条件、両端取得のテスト |
 | 2026-11-27 | 同 `enumerate(lo, hi)` | 具体化に失敗し、呼び出しを補っても小数キーが半開区間から欠落する | 親引数が欠け、右部分木の条件が `key < hi - 1` だった | 親なしで走査を開始し、両境界を `<` だけで扱う | 小数と整数限界のC++回帰、`enumerate_half_open_run` |
+| 2026-11-30 | `experiments/library/cpp/tree/tree.hpp` の `Tree::cost_depth_`（`build_depth`・`height`・`distance`） | `Cost = long long` で費用の和が `int` の範囲を超えると、費用の深さ・高さ・距離が誤る（費用 `3000000000` の辺で負の値） | 表が `vector<vector<int>>` で、`dc + e.cost` を `int` に代入していた | 表を `vector<vector<Cost>>` にした（`library/tree/tree.hpp`） | `tests/tree.cpp` の大きな費用のケースと、費用の深さを距離とする Lean 証明（`Proofs/Cpp/Tree/BuildDepth.lean`、`Proofs/Math/TreeSearchSpec.lean`） |
+| 2026-11-30 | `experiments/library/cpp/tree/tree.hpp` の `Tree::build_ancestor` | 1頂点の木で `build_ancestor()` が `doubling` の `assert(kmax > 0)` に失敗する | 段数に `n_ - 1 = 0` を渡していた | 段数を `max(n_ - 1, 1)` にした | `tests/tree.cpp` の1頂点のケースと `build_ancestor` の Lean 証明（`Proofs/Cpp/Tree/Lca.lean`、`Ready.lean`） |
 
 ## 付記（直したのではなく、前提に含めたもの）
 
