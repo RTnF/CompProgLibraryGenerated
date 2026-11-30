@@ -235,6 +235,78 @@ theorem istep4 {a a' : ℕ → F} {base q : ℕ} {r im f : F} {P : F → F} (hr 
 
 end
 
+section Conv
+variable {F : Type} [Field F]
+
+/-- The linear convolution of the sequences `a` (length `n`) and `b` (length `m`). -/
+def conv (a b : ℕ → F) (n m : ℕ) (k : ℕ) : F :=
+  ∑ i ∈ range n, if i ≤ k ∧ k - i < m then a i * b (k - i) else 0
+
+theorem reindex_inner (a b : ℕ → F) (m L i : ℕ) (y : F) (hi : i + m ≤ L) :
+    ∑ j ∈ range m, a i * y ^ i * (b j * y ^ j) =
+      ∑ k ∈ range L, (if i ≤ k ∧ k - i < m then a i * b (k - i) else 0) * y ^ k := by
+  rw [← sum_subset (s₁ := (range m).image (fun j => i + j)) (s₂ := range L)]
+  · rw [sum_image (fun x _ y _ h => by omega)]
+    apply sum_congr rfl
+    intro j hj
+    have hj' := mem_range.1 hj
+    rw [if_pos ⟨by omega, by omega⟩, show i + j - i = j by omega, pow_add]; ring
+  · intro x hx
+    simp only [mem_image, mem_range] at hx
+    obtain ⟨j, hj, rfl⟩ := hx
+    exact mem_range.2 (by omega)
+  · intro x _ hx
+    simp only [mem_image, mem_range, not_exists, not_and] at hx
+    split
+    · rename_i h; exfalso; exact hx (x - i) h.2 (by omega)
+    · simp
+
+theorem peval_mul_conv (a b : ℕ → F) (n m L : ℕ) (hL : n + m ≤ L + 1) (hm : 0 < m) (y : F) :
+    peval a n y * peval b m y = peval (conv a b n m) L y := by
+  unfold peval conv
+  rw [sum_mul_sum]
+  calc ∑ i ∈ range n, ∑ j ∈ range m, a i * y ^ i * (b j * y ^ j)
+      = ∑ i ∈ range n, ∑ k ∈ range L, (if i ≤ k ∧ k - i < m then a i * b (k - i) else 0) * y ^ k := by
+        apply sum_congr rfl; intro i hi
+        exact reindex_inner a b m L i y (by have := mem_range.1 hi; omega)
+    _ = ∑ k ∈ range L, (∑ i ∈ range n, if i ≤ k ∧ k - i < m then a i * b (k - i) else 0) * y ^ k := by
+        rw [sum_comm]; apply sum_congr rfl; intro k _; rw [sum_mul]
+
+/-- A polynomial of degree below `N` vanishing at `N` distinct points is zero. -/
+theorem coeffs_zero (u : ℕ → F) (N : ℕ) (w : F) (hw : ∀ i j, i < N → j < N → w ^ i = w ^ j → i = j)
+    (h : ∀ k, k < N → peval u N (w ^ k) = 0) : ∀ i, i < N → u i = 0 := by
+  classical
+  let Q : Polynomial F := ∑ i ∈ range N, Polynomial.C (u i) * Polynomial.X ^ i
+  have hQ : ∀ y, Q.eval y = peval u N y := by
+    intro y; simp [Q, peval, Polynomial.eval_finset_sum]
+  have hdeg : Q.natDegree < N ∨ Q = 0 := by
+    by_cases hQ0 : Q = 0
+    · exact Or.inr hQ0
+    · left
+      rcases Nat.eq_zero_or_pos N with hN | hN
+      · subst hN; simp [Q] at hQ0
+      · have := Polynomial.natDegree_sum_le_of_forall_le (range N) (fun i => Polynomial.C (u i) * Polynomial.X ^ i)
+          (n := N - 1) (fun i hi => by
+            have := mem_range.1 hi
+            exact (Polynomial.natDegree_C_mul_X_pow_le _ _).trans (by omega))
+        exact lt_of_le_of_lt this (by omega)
+  have hQz : Q = 0 := by
+    rcases hdeg with hd | hd
+    · apply Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' Q ((range N).image (fun k => w ^ k))
+      · intro y hy
+        obtain ⟨k, hk, rfl⟩ := mem_image.1 hy
+        rw [hQ]; exact h k (mem_range.1 hk)
+      · rw [card_image_of_injOn (fun i hi j hj hij => hw i j (mem_range.1 hi) (mem_range.1 hj) hij), card_range]
+        exact hd
+    · exact hd
+  intro i hi
+  have := congrArg (fun P => Polynomial.coeff P i) hQz
+  simp only [Q, Polynomial.finset_sum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, Polynomial.coeff_zero] at this
+  rw [sum_eq_single i (fun j _ hj => by simp [Ne.symm hj]) (fun h' => absurd (mem_range.2 hi) h')] at this
+  simpa using this
+
+end Conv
+
 /-! ### Bit reversal -/
 
 /-- The bit reversal of `s` in `L` bits. -/
