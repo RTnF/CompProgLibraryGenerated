@@ -1030,6 +1030,9 @@ ORDER = ["Cpp.Streams", "Cpp.TypeTraits", "Cpp.ConstructState", "Cpp.Construct",
          "DecidableLT", "DecidableLE", "DecidableEq", "Min", "Max"]
 
 
+DEPENDENCY_CLASS_CONSTRAINTS: set[str] = set()
+
+
 def binders(tparams, reqs: list[str], value_params=None) -> str:
     value_params = value_params or {}
     out = []
@@ -1037,6 +1040,8 @@ def binders(tparams, reqs: list[str], value_params=None) -> str:
         out.append(f"{{{lean_name(t) if t in value_params else t} : {lean_type(value_params[t]) if t in value_params else 'Type'}}}")
     def key(r):
         cls = r.split()[0]
+        if r in DEPENDENCY_CLASS_CONSTRAINTS:
+            return (-1, r)   # a constraint of a dependency class used in the other binders (`cp.ModInt mod`)
         return (ORDER.index(cls) if cls in ORDER else len(ORDER), r)
     for r in sorted(reqs, key=key):
         if r.startswith('Cpp.TypeTraits "'):
@@ -1408,6 +1413,14 @@ class Fn:
             if ty is None:
                 raise Unsupported(f"unknown variable {name}")
             return self.var_name(name), ty
+        if kind == "UnresolvedLookupExpr" and any(l.get("id") in self.tr.var_templates for l in n.get("lookups", [])):
+            # `NAME<e, ...>` of a variable template with dependent arguments: the call `NAME e ...`
+            template_id = next(l["id"] for l in n["lookups"] if l.get("id") in self.tr.var_templates)
+            sigs = self.tr.functions.get(self.tr.var_templates[template_id], [])
+            given = [inner(a)[0] for a in inner(n) if a.get("kind") == "TemplateArgument" and a.get("isExpr")]
+            if len(sigs) != 1 or len(given) != len(sigs[0].params):
+                raise Unsupported("variable template arguments")
+            return self.call_sig(sigs[0], None, given, pre)
         if kind == "DependentScopeDeclRefExpr" and self.cls is not None:
             # `C<A>::NAME` of a static constant of the enclosing class template C given with fewer arguments (the
             # others are the defaults, e.g. `ListGraph<Cost>::UNREACHABLE` inside ListGraph<Cost, E>). The
@@ -2393,6 +2406,19 @@ class Fn:
                     cands = kept
                 if len(cands) == 1:
                     break
+        if len(cands) > 1:
+            # `f(std::move(x))`: an rvalue argument binds an rvalue reference parameter `T&&` before `const T&`
+            # ([over.ics.rank]); keep the candidates with rvalue reference parameters at those positions.
+            def rvalue_positions(sig):
+                return [re.search(r"&&\s*$", type_of_decl(p)) is not None
+                        for p in inner(sig.node) if p.get("kind") == "ParmVarDecl"]
+            moved = [self.is_std_move(a) for a in args]
+            if any(moved):
+                kept = [sig for sig in cands if len(rvalue_positions(sig)) == len(args)
+                        and all(rv for rv, mv in zip(rvalue_positions(sig), moved) if mv)
+                        and any(rvalue_positions(sig))]
+                if len(kept) == 1:
+                    cands = kept
         if len(cands) != 1:
             cands2 = [s for s in sigs if len(s.params) >= len(args)
                       and all(self.has_default(s, i) for i in range(len(args), len(s.params)))
@@ -2402,10 +2428,19 @@ class Fn:
             raise Unsupported(f"cannot resolve {what} with {len(args)} argument(s)")
         return cands[0]
 
+    def is_std_move(self, node):
+        n = strip(node)
+        if n.get("kind") != "CallExpr" or not inner(n):
+            return False
+        return re.sub(r"\s+", "", self.tr.span(strip(inner(n)[0]))) in ("std::move", "::std::move")
+
     def has_default(self, sig, i):
         return False
 
     def call(self, n, pre, expected=None):
+        if self.is_std_move(n):
+            # `std::move(x)` of a local variable that is not used again: its value
+            return self.expr(self.moved_local(n, n), pre, expected)
         kids = inner(n)
         callee = strip(kids[0])
         args = [a for a in kids[1:] if strip(a).get("kind") != "CXXDefaultArgExpr"]
@@ -2476,6 +2511,11 @@ class Fn:
         if (m and self.cls is None and m.group(1) in self.sig.tparams and not args
                 and m.group(2) in self.tr.dependent_members):
             return self.static_call(m.group(1), m.group(2), pre, expected)
+        alias = self.local_aliases.get(m.group(1)) if m else None
+        if (alias is not None and alias.kind == "tparam" and alias.name.startswith("(cp.") and not args
+                and m.group(2) in self.tr.dependent_members):
+            # `C::f()` through a local alias of a dependency class (`using Mint = ModInt<mod>; Mint::mod()`)
+            return self.static_call(alias.name, m.group(2), pre, expected)
         if not m or m.group(1) not in self.sig.tparams or self.cls is not None:
             raise Unsupported(f"call through a dependent scope {text}")
         pol, member = m.group(1), m.group(2)
@@ -2684,6 +2724,22 @@ class Fn:
 
     def free_call(self, name, args, pre, callee, node):
         declaration = callee.get("referencedDecl", {})
+        specialization = self.tr.function_specializations.get(declaration.get("id"))
+        if specialization is not None and self.tr.span(callee).rstrip().endswith(">"):
+            # `f<v>(args)` resolved by Clang: the template, with the explicit value arguments bound
+            primary, arguments = specialization
+            sigs = [s for sigs in self.tr.functions.values() for s in sigs if s.node.get("id") == primary]
+            if len(sigs) != 1:
+                raise Unsupported(f"specialization of {name}")
+            value_args = {}
+            for pname, argument in arguments:
+                if pname in sigs[0].value_params:
+                    if not isinstance(argument.get("value"), int):
+                        raise Unsupported(f"non-integer template argument of {name}")
+                    value_args[pname] = parse_value_arg(str(argument["value"]), sigs[0].value_params[pname], {})
+                elif pname in sigs[0].tparams and "type" in argument:
+                    value_args[pname] = self.tr.ty(argument["type"].get("qualType", ""), self)
+            return self.call_sig(sigs[0], None, args, pre, value_args=value_args)
         qualified = self.tr.qualified_functions.get(declaration.get("id"))
         if qualified is not None:
             return self.call_sig(self.tr.functions[qualified][0], None, args, pre)
@@ -2852,7 +2908,8 @@ class Fn:
             if set(sig.tparams) <= deduced.keys() and any(
                     deduced[p] != Ty("tparam", p) for p in sig.tparams):
                 own = set(self.sig.tparams) | set(self.cls.tparams if self.cls else [])
-                if any(deduced[p].kind == "tparam" and deduced[p].name not in own for p in sig.tparams):
+                if any(deduced[p].kind == "tparam" and deduced[p].name not in own
+                       and not deduced[p].name.startswith("(cp.") for p in sig.tparams):
                     raise Unsupported(f"template arguments of {sig.cpp_name}")
                 bindings.update(deduced)
                 free_bindings = True
@@ -3291,12 +3348,26 @@ class Fn:
             raise Unsupported(f"declaration {d.get('kind')}")
         if d.get("id") in self.tr.local_statics:
             return
-        if d.get("storageClass") in ("static", "extern") or d.get("tls"):
+        static_constant = (d.get("storageClass") == "static" and not d.get("tls")
+                           and re.fullmatch(r"const\s+\w+<.*>", type_of_decl(d))
+                           and self.sig.tparams and not inner(d))
+        constexpr_static = d.get("storageClass") == "static" and d.get("constexpr") and not d.get("tls") and inner(d)
+        if (d.get("storageClass") in ("static", "extern") or d.get("tls")) and not (static_constant or constexpr_static):
             raise Unsupported("local static, external, or thread-local storage")
         name = d["name"]
         qual = type_of_decl(d)
         init = inner(d)
         pre = []
+        if static_constant:
+            # `static const C<T> x;` in a function template: the default-constructed object as a local constant. The
+            # model constructs it at each call (C++ once per specialization; same value, the work is counted at
+            # every call). Omitted value parameters take their default arguments, evaluated here.
+            ty = self.static_local_type(qual, pre)
+            value = self.construct(ty, {"kind": "CXXConstructExpr", "inner": []}, pre)
+            self.flush(pre)
+            self.declare(name, ty)
+            self.emit(f"let {self.var_name(name)} : {lean_type(ty)} := {value}")
+            return
         if "&" in qual and not qual.strip().startswith("const") and "const" not in qual:
             raise Unsupported(f"reference variable {name}")
         if qual.startswith("auto") or qual.startswith("const auto"):
@@ -3324,6 +3395,35 @@ class Fn:
         self.flush(pre)
         self.declare(name, ty)
         self.emit(f"let mut {self.var_name(name)} : {lean_type(ty)} := {value}")
+
+    def static_local_type(self, qual, pre):
+        m = re.fullmatch(r"const\s+(\w+)<(.*)>", qual)
+        cname, given = m.group(1), split_args(m.group(2))
+        info = self.tr.classes.get(cname)
+        template = next((d for d in self.tr.decls if d.get("kind") == "ClassTemplateDecl" and d.get("name") == cname),
+                        None)
+        if info is None or template is None or len(given) > len(info.tparams):
+            raise Unsupported(f"static local of {qual}")
+        params = [p for p in inner(template) if p.get("kind") in ("TemplateTypeParmDecl", "NonTypeTemplateParmDecl")]
+        args = []
+        for i, pname in enumerate(info.tparams):
+            if i < len(given):
+                expected = info.value_params.get(pname)
+                args.append(self.tr.ty(given[i], self) if expected is None
+                            else parse_value_arg(given[i], expected, self.sig.value_params))
+                continue
+            param = params[i]
+            default = [x for x in inner(param) if x.get("kind") == "TemplateArgument" and x.get("isExpr")]
+            if param.get("kind") != "NonTypeTemplateParmDecl" or len(default) != 1:
+                raise Unsupported(f"omitted template argument {pname} of {cname}")
+            # the default argument is written in the class's parameter names; they must be the caller's
+            if any(info.tparams[j] != (given[j] if j < len(given) else None) for j in range(len(given))):
+                raise Unsupported("default template argument naming a differently named parameter")
+            value, _ = self.expr(inner(default[0])[0], pre, info.value_params[pname])
+            tmp = self.fresh()
+            pre.append(f"let {tmp} := {value}")
+            args.append(Ty("vparam", tmp, (info.value_params[pname],)))
+        return Ty("cls", cname, tuple(args))
 
     def is_copy(self, node):
         s = strip(node)
@@ -4308,6 +4408,7 @@ def subst(ty: Ty, names, args):
 
 class Translator:
     def __init__(self, decls, source_bytes=b"", external=()):
+        DEPENDENCY_CLASS_CONSTRAINTS.clear()
         self.source_bytes = source_bytes
         normalized = expose_nested_deque_records(normalize_ordered_set_key_adapters(decls), source_bytes)
         self.decls = [self.bind_stdout(decl) for decl in normalized]
@@ -4323,6 +4424,8 @@ class Translator:
         self.static_members: dict[str, str] = {}
         self.var_templates: dict[str, str] = {}
         self.dependent_members: dict[str, str] = {}
+        self.dep_value_classes: dict[str, dict] = {}
+        self.function_specializations: dict[str, tuple] = {}
         self.var_template_specializations: dict[str, dict] = {}
         self.static_member_literals: dict[str, str] = {}
         self.static_member_definitions: dict[str, str] = {}
@@ -4412,7 +4515,30 @@ class Translator:
             values = {**(fn.cls.value_params if fn.cls else {}), **fn.sig.value_params}
             text = container_text(text, fn.sig.containers)
         aliases = {**self.aliases, **fn.local_aliases} if fn is not None else self.aliases
+        dep = re.fullmatch(r"(?:cp::)?(\w+)<(.+)>", text.strip())
+        if fn is not None and dep and dep.group(1) in self.dep_value_classes:
+            return self.dep_value_class(fn, dep.group(1), split_args(dep.group(2)), values)
         return parse_type(text, tps - values.keys(), self.classes, values, aliases)
+
+    def dep_value_class(self, fn, name, args, values):
+        """`C<v, ...>` of a dependency class template with value parameters only (e.g. `ModInt<mod>`): an opaque
+        type `cp.C v ...` used, like a type parameter, through the operations it is required to have; the class's
+        template constraints become requirements (docs/translation.md)."""
+        node = self.dep_value_classes[name]
+        names, kinds, constraints = self.template_params(node, allow_constraints=True)
+        if len(args) != len(names):
+            raise Unsupported(f"arguments of the dependency class {name}")
+        texts = []
+        for pname, arg in zip(names, args):
+            value = parse_value_arg(arg.strip(), kinds[pname], values)
+            texts.append(lean_name(value.name) if value.kind == "vparam" else f"({value.name} : {lean_type(kinds[pname])})")
+        for constraint in constraints:
+            text = constraint
+            for pname, arg in zip(names, texts):
+                text = re.sub(rf"\b{re.escape(pname)}\b", arg, text)
+            DEPENDENCY_CLASS_CONSTRAINTS.add(f"Cpp.TemplateConstraint {text}")
+            fn.reqs.add(f"Cpp.TemplateConstraint {text}")
+        return Ty("tparam", f"(cp.{name} {' '.join(texts)})")
 
     def type_constraint(self, expression, names, values):
         def unwrap(text):
@@ -4676,6 +4802,8 @@ class Translator:
             kind = node.get("kind")
             if kind in ("LambdaExpr", "CXXRecordDecl", "FunctionDecl"):
                 return
+            if kind == "VarDecl" and node.get("storageClass") == "static" and node.get("constexpr"):
+                return   # a constant: translated as a local constant at its declaration
             if kind == "VarDecl" and node.get("storageClass") == "static":
                 spelling = type_of_decl(node)
                 canonical = node["type"].get("desugaredQualType", spelling)
@@ -4743,8 +4871,13 @@ class Translator:
                 kind = node.get("kind")
                 if kind == "FunctionDecl" and any(x.get("kind") == "CompoundStmt" for x in inner(node)):
                     name = node["name"]
-                    ret = parse_type(node["type"]["qualType"].split("(")[0].strip(), set(), set(self.classes))
-                    sig = Sig(name, f"cp.{name}", self.param_list(node, []), ret, node=node)
+                    try:
+                        ret = parse_type(node["type"]["qualType"].split("(")[0].strip(), set(), set(self.classes))
+                        params = self.param_list(node, [])
+                    except Unsupported:
+                        # a dependency function over types this source does not use is not callable from it
+                        continue
+                    sig = Sig(name, f"cp.{name}", params, ret, node=node)
                     self.functions.setdefault(name, []).append(sig)
                 elif kind == "ClassTemplateDecl":
                     # Only the field layout of a dependency class template is used: the types of the members of a
@@ -4756,6 +4889,8 @@ class Translator:
                         raise Unsupported(f"templates and classes of a dependency ({node.get('name')})")
                     fields = {c["name"]: type_of_decl(c) for c in inner(rec) if c.get("kind") == "FieldDecl"}
                     self.dep_layouts[node["name"]] = (tps, fields)
+                    if not tps and any(p.get("kind") == "NonTypeTemplateParmDecl" for p in inner(node)):
+                        self.dep_value_classes[node["name"]] = node
                 elif kind == "FunctionTemplateDecl" and node.get("name") in ("operator<<", "operator>>"):
                     continue   # stream operators of a dependency are outside the models (docs/translation.md)
                 elif kind in ("FunctionTemplateDecl", "CXXRecordDecl"):
@@ -4776,6 +4911,13 @@ class Translator:
                            and any(x.get("kind") == "CompoundStmt" for x in inner(c))), None)
                 if fn is not None:
                     self.collect_function(fn, tps, values, constraints)
+                    # implicit specializations: Clang's resolution of calls with explicit template arguments
+                    order = [p.get("name") for p in inner(node)
+                             if p.get("kind") in ("TemplateTypeParmDecl", "NonTypeTemplateParmDecl")]
+                    for spec in inner(node):
+                        if spec.get("kind") == "FunctionDecl" and spec is not fn:
+                            arguments = [a for a in inner(spec) if a.get("kind") == "TemplateArgument"]
+                            self.function_specializations[spec["id"]] = (fn["id"], list(zip(order, arguments)))
             elif kind == "FunctionDecl":
                 if any(x.get("kind") == "CompoundStmt" for x in inner(node)):
                     self.collect_function(node, [])
@@ -4821,10 +4963,17 @@ class Translator:
             # from defining the same Lean constant.
             if len(sigs) > 1 or name.startswith("operator"):
                 tags = set()
+                def overload_tag(sig):
+                    if not sig.params:
+                        return "0"
+                    rvalues = [re.search(r"&&\s*$", type_of_decl(p)) is not None
+                               for p in inner(sig.node) if p.get("kind") == "ParmVarDecl"]
+                    if len(rvalues) != len(sig.params):
+                        rvalues = [False] * len(sig.params)
+                    return "_".join(type_tag(p[1]) + ("_rvalue" if rv else "") for p, rv in zip(sig.params, rvalues))
                 for sig in sigs:
-                    tag = "_".join(type_tag(p[1]) for p in sig.params) if sig.params else "0"
-                    twins = [other for other in sigs
-                             if ("_".join(type_tag(p[1]) for p in other.params) if other.params else "0") == tag]
+                    tag = overload_tag(sig)
+                    twins = [other for other in sigs if overload_tag(other) == tag]
                     if len(twins) > 1:
                         if len(twins) != 2 or {bool(other.node.get("lean_hidden_friend")) for other in twins} != {False, True}:
                             raise Unsupported(f"overloads of {name} with the same parameter kinds")
@@ -4913,7 +5062,10 @@ class Translator:
                 if pack and pack.group(1) in self.packs and pack.group(1) in tps:
                     params.append((p.get("name") or f"arg{len(params)}", Ty("tparam", pack.group(1)), False))
                     continue
-                is_ref = "&" in qual and not re.search(r"\bconst\b", qual)
+                # `T&&` binds a temporary or a moved value: a value parameter (the callee's changes are not
+                # written back; docs/translation.md)
+                is_ref = "&" in qual and not re.search(r"\bconst\b", qual) and not (
+                    node.get("kind") == "FunctionDecl" and re.search(r"&&\s*$", qual))
                 params.append((p.get("name") or f"arg{len(params)}", parse_type(qual, set(tps) - (values or {}).keys(), self.classes, values, self.aliases), is_ref))
         return params
 
@@ -5270,14 +5422,16 @@ class Translator:
                                        requirement) if bindings else requirement
                             type_text = " ".join(r.split()[1:])
                             if bindings or r.startswith(("Cpp.SourceStream", "Cpp.ModToUInt32", "Cpp.StaticCall",
-                                                         "Cpp.AdlCall2", "Cpp.Method1", "Cpp.Field", "Cpp.WriteField")):
+                                                         "Cpp.AdlCall2", "Cpp.Method0", "Cpp.Method1", "Cpp.Field", "Cpp.WriteField")):
                                 type_text = re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"', '', type_text)
                             if r == "Cpp.StreamWrite Cpp.StreamChar":
                                 type_text = ""
                             if r.startswith("Cpp.Conv (Cpp.ConditionalResult.Value "):
                                 type_text = re.sub(r"Cpp\.ConditionalResult\.Value|\((?:Left|Right) :=", "", type_text)
                             type_names = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", type_text))
-                            if not type_names <= own | {"Int", "UInt32", "UInt64", "Bool", "Unit", "Ordering", "Array"}:
+                            dependency_classes = {"cp", *self.dep_value_classes} if "(cp." in type_text else set()
+                            if not type_names <= own | dependency_classes | {"Int", "UInt32", "UInt64", "Bool", "Unit",
+                                                                             "Ordering", "Array"}:
                                 raise Unsupported(f"requirement {r} of {callee.cpp_name} over another type parameter")
                             if bindings.get("__free__") and not type_names & own \
                                     and requirement.split()[0] in ("Inhabited", "Zero", "IntCast", "LT", "LE",
