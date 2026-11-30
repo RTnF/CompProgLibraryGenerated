@@ -111,6 +111,95 @@ theorem stage2 (M : Nat) [Fact M.Prime] (g : Int) (hg : (g : ZMod M) ≠ 0) (R L
   · rw [show (2 * t + 1) * p = t * (2 * p) + p by ring, rev_two_mul_add_one, pow_add, hneg, neg_one_mul]
     exact hst.2
 
+/-- The values after a radix-4 stage (blocks of `4p`, twiddle `d s`, `im` a square root of `-1`). -/
+def new4 {F : Type} [_root_.Field F] (O : ℕ → F) (p : ℕ) (d : ℕ → F) (im : F) (j : ℕ) : F :=
+  let b := j / (4 * p) * (4 * p)
+  let i := j % (4 * p) % p
+  let e := d (j / (4 * p))
+  let a0 := O (b + i)
+  let a1 := O (b + p + i)
+  let a2 := O (b + 2 * p + i)
+  let a3 := O (b + 3 * p + i)
+  if j % (4 * p) / p = 0 then a0 + e ^ 2 * a2 + e * a1 + e ^ 3 * a3
+  else if j % (4 * p) / p = 1 then a0 + e ^ 2 * a2 - (e * a1 + e ^ 3 * a3)
+  else if j % (4 * p) / p = 2 then a0 - e ^ 2 * a2 + (e * a1 - e ^ 3 * a3) * im
+  else a0 - e ^ 2 * a2 - (e * a1 - e ^ 3 * a3) * im
+
+theorem rev_four (L t k : Nat) (hk : k < 4) : rev (L + 2) (4 * t + k) = rev L t + (k % 2) * 2 ^ (L + 1) + (k / 2) * 2 ^ L := by
+  show (4 * t + k) % 2 * 2 ^ (L + 1) + ((4 * t + k) / 2 % 2 * 2 ^ L + rev L ((4 * t + k) / 2 / 2)) = _
+  rw [show (4 * t + k) % 2 = k % 2 by omega, show (4 * t + k) / 2 % 2 = k / 2 by omega,
+    show (4 * t + k) / 2 / 2 = t by omega]
+  ring
+
+/-- A whole radix-4 stage: from level `L` to level `L + 2`. -/
+theorem stage4 (M : Nat) [Fact M.Prime] (g : Int) (hg : (g : ZMod M) ≠ 0) (R L p : Nat) (hR : 2 ^ R ∣ M - 1)
+    (hL : L + 2 ≤ R) (hm1 : om M g 1 = -1) (hp : 0 < p) (O A : ℕ → ZMod M) (P : ZMod M → ZMod M)
+    (hO : ∀ s, s < 2 ^ L → Holds O (s * (4 * p)) (4 * p) (om M g L ^ rev L s) P)
+    (hA : ∀ j, j < 2 ^ L * (4 * p) → A j = new4 O p (fun s => om M g (L + 2) ^ rev L s) (om M g 2) j) :
+    ∀ s, s < 2 ^ (L + 2) → Holds A (s * p) p (om M g (L + 2) ^ rev (L + 2) s) P := by
+  intro s hs
+  have him : om M g 2 * om M g 2 = -1 := by rw [om_sq M g 1 R hR (by omega), hm1]
+  have hr4 : ∀ t, (om M g (L + 2) ^ rev L t) ^ 4 = om M g L ^ rev L t := by
+    intro t
+    rw [← pow_mul, mul_comm, pow_mul, show (4 : Nat) = 2 ^ 2 by norm_num,
+      om_pow M g (L + 2) 2 R hR hL (by omega), show L + 2 - 2 = L by omega]
+  have hneg : om M g (L + 2) ^ 2 ^ (L + 1) = -1 := by
+    rw [om_pow M g (L + 2) (L + 1) R hR hL (by omega), show L + 2 - (L + 1) = 1 by omega, hm1]
+  have him2 : om M g (L + 2) ^ 2 ^ L = om M g 2 := by
+    rw [om_pow M g (L + 2) L R hR hL (by omega), show L + 2 - L = 2 by omega]
+  obtain ⟨t, k, hk, rfl⟩ : ∃ t k, k < 4 ∧ s = 4 * t + k := ⟨s / 4, s % 4, by omega, by omega⟩
+  have ht : t < 2 ^ L := by
+    have : 2 ^ (L + 2) = 4 * 2 ^ L := by rw [pow_add]; ring
+    omega
+  have hb : ∀ q i, q < 4 → i < p → t * (4 * p) + q * p + i < 2 ^ L * (4 * p) := fun q i hq hi => by
+    have : (t + 1) * (4 * p) ≤ 2 ^ L * (4 * p) := Nat.mul_le_mul_right _ (by omega)
+    have : q * p + i < 4 * p := by nlinarith
+    nlinarith
+  have hdm : ∀ q i, q < 4 → i < p → (t * (4 * p) + q * p + i) / (4 * p) = t ∧
+      (t * (4 * p) + q * p + i) % (4 * p) % p = i ∧ (t * (4 * p) + q * p + i) % (4 * p) / p = q := by
+    intro q i hq hi
+    have hlt : q * p + i < 4 * p := by nlinarith
+    have e : t * (4 * p) + q * p + i = (q * p + i) + t * (4 * p) := by ring
+    refine ⟨?_, ?_, ?_⟩
+    · rw [e, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hlt]; simp
+    · rw [e, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt, Nat.add_comm, Nat.add_mul_mod_self_right,
+        Nat.mod_eq_of_lt hi]
+    · rw [e, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt, Nat.add_comm, Nat.add_mul_div_right _ _ hp,
+        Nat.div_eq_of_lt hi, Nat.zero_add]
+  have hval : ∀ q i, q < 4 → i < p → A (t * (4 * p) + q * p + i) =
+      new4 O p (fun s => om M g (L + 2) ^ rev L s) (om M g 2) (t * (4 * p) + q * p + i) :=
+    fun q i hq hi => hA _ (hb q i hq hi)
+  have hst := step4 (a := O) (a' := A) (base := t * (4 * p)) (q := p) (hr4 t) him (hO t ht)
+    (fun i hi => by
+      have := hval 0 i (by norm_num) hi; rw [Nat.zero_mul, Nat.add_zero] at this
+      rw [this, new4]; have hd := hdm 0 i (by norm_num) hi; rw [Nat.zero_mul, Nat.add_zero] at hd
+      simp only [hd.1, hd.2.1, hd.2.2]; simp; try ring_nf)
+    (fun i hi => by
+      have := hval 1 i (by norm_num) hi; rw [Nat.one_mul] at this
+      rw [this, new4]; have hd := hdm 1 i (by norm_num) hi; rw [Nat.one_mul] at hd
+      simp only [hd.1, hd.2.1, hd.2.2]; simp; try ring_nf)
+    (fun i hi => by
+      rw [hval 2 i (by norm_num) hi, new4]; have hd := hdm 2 i (by norm_num) hi
+      simp only [hd.1, hd.2.1, hd.2.2]; simp; try ring_nf)
+    (fun i hi => by
+      rw [hval 3 i (by norm_num) hi, new4]; have hd := hdm 3 i (by norm_num) hi
+      simp only [hd.1, hd.2.1, hd.2.2]; simp; try ring_nf)
+  rw [rev_four L t k hk]
+  interval_cases k
+  · rw [show (4 * t + 0) * p = t * (4 * p) by ring, show rev L t + 0 % 2 * 2 ^ (L + 1) + 0 / 2 * 2 ^ L = rev L t by simp]
+    exact hst.1
+  · rw [show (4 * t + 1) * p = t * (4 * p) + p by ring,
+      show rev L t + 1 % 2 * 2 ^ (L + 1) + 1 / 2 * 2 ^ L = rev L t + 2 ^ (L + 1) by simp, pow_add, hneg, mul_neg_one]
+    exact hst.2.1
+  · rw [show (4 * t + 2) * p = t * (4 * p) + 2 * p by ring,
+      show rev L t + 2 % 2 * 2 ^ (L + 1) + 2 / 2 * 2 ^ L = rev L t + 2 ^ L by simp, pow_add, him2]
+    exact hst.2.2.1
+  · rw [show (4 * t + 3) * p = t * (4 * p) + 3 * p by ring,
+      show rev L t + 3 % 2 * 2 ^ (L + 1) + 3 / 2 * 2 ^ L = rev L t + 2 ^ (L + 1) + 2 ^ L by simp,
+      pow_add, pow_add, hneg, him2]
+    have := hst.2.2.2
+    rwa [show -(om M g (L + 2) ^ rev L t * om M g 2) = om M g (L + 2) ^ rev L t * -1 * om M g 2 by ring] at this
+
 theorem butterfly_spec (a : Array (cp.ModInt m)) (h : Nat) (hp : m.toNat.Prime) (hm31 : m.toNat < 2 ^ 31)
     (hn : a.size = 2 ^ h) (hh : h ≤ countrZero 32 (m - 1).toNat) (hV : ∀ i, i < a.size → V a[i]!) (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.butterfly a
