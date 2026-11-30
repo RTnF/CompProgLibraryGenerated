@@ -1,5 +1,11 @@
 # 作業引き継ぎ
 
+## 2026-11-30 fps/convolution.hpp（NTT）の移植（作業中・未push）
+
+- 試作ヘッダ `.cache/wip/conv/lib/fps/convolution.hpp`（原本の全関数・型。`safe_mod`/`inv_gcd` は公開版を include、`ModInt` は公開 `cp::ModInt`。`countr_zero_constexpr` の `1 << x` は `x = 31` で未定義動作なので `(n >> x) & 1u` に直した（fixes.md に記録予定）。`divs[cnt++] = x` は2文に分けた）。乱数300件の総当たり比較と ASan/UBSan は `.cache/wip/conv/t.cpp` で成功。
+- 翻訳は `bash .cache/wip/conv/translate.sh`（`/tmp/conv.lean` に出力、Lean で0エラー）。変換器に追加済み（ローカルcommit、既存76モデル不変）: constexpr 変数テンプレート、`std::bit_ceil`（`Cpp.bitCeil`）、TOML `dependent_members`（`mint::mod()`・`x.get()` などの結果型の宣言、`Cpp.Method0`）、`std::array` メンバー（長さ式）、クラステンプレートの `static constexpr` メンバー、配列初期化子の filler、関数テンプレート内の `static const C<T> x;`（既定の値引数を評価、呼び出しごとに構築）、`static constexpr` 局所定数、依存部品の値引数クラス（`ModInt<mod>` を `cp.ModInt mod` の不透明型に。制約を先頭の binder に）、`std::move` 引数、右辺値参照の多重定義、明示的テンプレート引数の特殊化。
+- 次: 公開ヘッダ・TOML（`dependent_members = { mod = "unsigned int", get = "unsigned int", pow = "self", inv = "self" }`、dependencies に modint・inv_gcd・safe_mod）、差分ハーネスへの dependent_members と `cp.ModInt m` のインスタンス、Lean 証明（原始根、butterfly/butterfly_inv が DFT とその逆、4基底の遅延剰余の範囲、convolution の値、convolution_ll の CRT と offset の選択）。
+
 ## 2026-11-30 tree.hpp（Tree クラス）の移植（公開済み）
 
 - 目標: `experiments/library/cpp/tree/tree.hpp` の `Tree<Cost, E>` を 1 クラスのまま `library/tree/tree.hpp` に公開する（ユーザーの goal「./experiments をすべて verify」の残り: tree.hpp、fps/convolution.hpp、geometry 3 本、library3 の一部）。
