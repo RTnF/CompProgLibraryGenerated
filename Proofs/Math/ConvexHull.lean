@@ -442,4 +442,15 @@ theorem inv_pass (h : P) : ∀ (xs proc T : List P), Inv h proc T → List.Pairw
         (by simpa [List.append_assoc] using hs)
       simpa [List.append_assoc] using this
 
+/-! ## The whole algorithm -/
+
+/-- The lower pass (all points, ascending) and the upper pass (all but the last, descending, never below the lower
+chain), then the closed walk without its repeated start: `convex_hull(p, strict)` on sorted points. -/
+def lowerStack (strict : Bool) (qs : List P) : List P := qs.foldl (step strict 2) []
+
+def fullStack (strict : Bool) (qs : List P) : List P :=
+  (qs.reverse.tail).foldl (step strict ((lowerStack strict qs).length + 1)) (lowerStack strict qs)
+
+def hullList (strict : Bool) (qs : List P) : List P := (fullStack strict qs).reverse.dropLast
+
 end Proofs.ConvexHull

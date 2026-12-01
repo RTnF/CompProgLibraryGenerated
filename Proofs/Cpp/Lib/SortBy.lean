@@ -20,4 +20,11 @@ def sortByM {α : Type} (comp : α → α → M Bool) (v : Array α) : M (Array 
   tickN (sortCost v.size)
   pure (v.toList.mergeSort (fun a b => !runBool (comp b a))).toArray
 
+open Std.Do in
+theorem sortByM_spec {α : Type} (comp : α → α → M Bool) (v : Array α) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ sortByM comp v
+    ⦃⇓ r k => ⌜r = (v.toList.mergeSort (fun a b => !runBool (comp b a))).toArray ∧ k = t + sortCost v.size⌝⦄ := by
+  mvcgen [sortByM]
+  simp_all
+
 end Proofs.Cpp
