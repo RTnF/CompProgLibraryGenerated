@@ -652,10 +652,21 @@ class Harness:
     def value_classes(self):
         """The classes whose values are printed inside returned optionals, vectors or pairs: their public fields."""
         records = {info.name for info, *_ in self.record_bindings.values()}
-        return [item for kind, item in self.tr.order if kind == "class" and not item.model_only
-                and item.name not in records and item.name not in self.tr.nested_record_names
-                and all(t in self.instance for t in item.tparams)
-                and all(name in item.public_fields for name, _, _ in item.fields)]
+        candidates = [item for kind, item in self.tr.order if kind == "class" and not item.model_only
+                      and item.name not in records and item.name not in self.tr.nested_record_names
+                      and all(t in self.instance for t in item.tparams)
+                      and all(name in item.public_fields for name, _, _ in item.fields)]
+        chosen = set()
+        def printable(ty):   # scalars and already chosen classes; C arrays and containers are not printed this way
+            return ty.kind in ("int", "bool", "real", "tparam") or (ty.kind == "cls" and ty.name in chosen)
+        changed = True
+        while changed:
+            changed = False
+            for item in candidates:
+                if item.name not in chosen and all(printable(fty) for _, fty, _ in item.fields):
+                    chosen.add(item.name)
+                    changed = True
+        return [item for item in candidates if item.name in chosen]
 
     def cpp_value_class_printers(self):
         out = []
