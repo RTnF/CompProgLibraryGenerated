@@ -668,11 +668,13 @@ theorem sorted_perm (p : Array (cp.Vec2 Int)) : ((sortedPts p).toList.map toP).P
   simp only [sortedPts, List.toList_toArray]
   exact (List.mergeSort_perm _ _).map toP
 
-/-- `convex_hull(p, true)` on `long long` points: the input is sorted lexicographically in place and the result is the
-convex hull of the points (`HullOf`), in `O(n log n)`. -/
-theorem convex_hull_strict_spec (p : Array (cp.Vec2 Int)) (hn : 3 ≤ p.size) (hsz : p.size < 2 ^ 31) (t : Nat) :
-    ⦃fun k => ⌜k = t⌝⦄ cp.convex_hull p true
-    ⦃⇓ r k => ⌜r.2 = sortedPts p ∧ HullOf (p.toList.map toP) (r.1.toList.map toP) ∧
+/-- `convex_hull(p, strict)` on `long long` points: the input is sorted lexicographically in place and the result is
+the convex hull of the points (`HullOf`: strictly convex for `strict`; for `!strict`, with distinct points, convex with
+the collinear boundary points kept), in `O(n log n)`. -/
+theorem convex_hull_hull_spec (p : Array (cp.Vec2 Int)) (strict : Bool) (hn : 3 ≤ p.size) (hsz : p.size < 2 ^ 31)
+    (hd : strict = false → (p.toList.map toP).Nodup) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.convex_hull p strict
+    ⦃⇓ r k => ⌜r.2 = sortedPts p ∧ HullOf strict (p.toList.map toP) (r.1.toList.map toP) ∧
       k ≤ t + sortCost p.size + 60 * p.size + 20⌝⦄ := by
   mvcgen [convex_hull_spec]
   case vc1.post.success =>
@@ -680,7 +682,8 @@ theorem convex_hull_strict_spec (p : Array (cp.Vec2 Int)) (hn : 3 ≤ p.size) (h
     intro h1 h2 h3
     refine ⟨h1, ?_, by omega⟩
     rw [h2, h1]
-    exact hull_of _ _ (sorted_le p) (by simp [sortedPts_size]; omega) (sorted_perm p)
+    exact hull_of strict _ _ (sorted_le p) (fun hsf => (sorted_perm p).nodup_iff.2 (hd hsf))
+      (by simp [sortedPts_size]; omega) (sorted_perm p)
   all_goals (intros; assumption)
 
 end Proofs.Cpp.GeometryHull
