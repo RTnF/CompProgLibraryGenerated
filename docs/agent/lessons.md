@@ -309,3 +309,9 @@
 
 - bitWidth.eq_1のような遅延生成されたequation補題は、定義のmoduleとは異なる利用moduleの所有になる。新たなproofのimport順で所有が変わった場合、台帳のmodule hashだけが変わる。旧環境dumpと新dumpでkind/type/levels/body/unsafeが全一致することを確認してからその差だけを承認し、仕様そのものの変更と混同しない。
 - 大きな環境dumpの台帳確認は1行ずつdigestと必要な依存名だけを保持して行う。全definition body文字列を二重にメモリへ置かない。検査の意味を変えず、資源上限を増やさない。
+
+## 2026-12-01: 64ビットの大きなリテラルを値に持つletはmvcgenの証明項でkernelを詰まらせる
+
+- convolution_llのモデル（`let MOD1 : UInt64 := 754974721` などを含む）へ直接mvcgenすると、VC生成自体は数秒で終わるが、kernelの型検査がリテラルを1ずつ剥がす展開に入りメモリを使い果たした（WSLごと停止）。`set_option maxHeartbeats 20000 in` を付けると `(kernel) deterministic timeout` として止まり、elaborationではなくkernelが原因と切り分けられる。
+- 最小再現：tickの後で、大きなUInt64リテラル（約10^7以上）を値に持つletを使う値をspec付き呼出しへ渡す。小さいリテラルや定理の引数なら通る。`generalize` や `-elimLets -leave -trivial` では解消しなかった。
+- 対処：モデルの定義文をそのまま写し、リテラルだけを引数にしたパラメータ版を証明で定義する。元のモデルとは `rfl` で一致させ（展開のみで算術は不要、再生成で形が変われば失敗して検出できる）、mvcgenはパラメータ版へかける。資源上限は増やさない。重いLean実行はmemguardで包む（Mathlibのimportだけで約7GBのRSSなので上限は9GB）。
