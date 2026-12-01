@@ -1,0 +1,31 @@
+# vector（2次元ベクトル）
+
+`library/geometry/vector.hpp` の `cp::Vec2<T>`（既定 `T = long double`）と `cp::sign` は平面のベクトル演算と許容誤差つきの符号で、原本は `experiments/library/cpp/geometry/vector.hpp`。`cp::EPS = 1e-12L`。
+
+| 呼び出し | 結果 | 時間 |
+| --- | --- | --- |
+| `sign(x)` | `x` を `long double` にして `EPS` より大きければ 1、`-EPS` より小さければ -1、それ以外は 0 | `O(1)` |
+| `Vec2()` / `Vec2(x, y)` | `(0, 0)` / `(x, y)` | `O(1)` |
+| `a + b`, `a - b`, `a * k`, `a / k` | 成分ごとの演算 | `O(1)` |
+| `a * b`, `a / b` | 複素数としての積・商（`b ≠ 0`） | `O(1)` |
+| `a == b`, `a != b` | 両成分の差の `sign` が 0 か | `O(1)` |
+| `a.arg_zone()` | 方向の区分 `-3 … 4`（偏角 `(-π, π]` の順。原点と正の x 軸は 0） | `O(1)` |
+| `Vec2::cross(a, b)` | 外積 `a.x b.y - a.y b.x` | `O(1)` |
+| `Vec2::compare_arg(a, b)` | 区分が小さい、または同じ区分で `b` が `a` から反時計回り（`sign(cross) > 0`） | `O(1)` |
+| `Vec2::compare_x(a, b)` | `x` の差の `sign` が 0 なら `a.y < b.y`、それ以外は `a.x < b.x` | `O(1)` |
+
+前提: 入力と途中の値が `T` の範囲に収まる。`a / k` と `a / b` は 0 で割らない。
+
+## 検証
+
+C++ ソースを生成モデル `Proofs/Cpp/Gen/Vector.lean` に翻訳し、`Proofs/Cpp/Geometry/Vector.lean` で証明した。公開定理は `Proofs/Cpp/Vector.lean`（`Proofs.Cpp.Vector.Spec.*`）。
+
+- 各関数が表の式を返すことを任意の `T` で示した。`T = long long`（`Int`）では `sign` が符号そのもの（`sign_int`）、`==` が等しさ（`op_eq_int`）、`compare_x` が辞書式順序（`compare_x_int`）。
+- 浮動小数（`float`/`double`/`long double`）は有理数 `Rat` の厳密な演算としてモデル化した（`Proofs/Cpp/Lib/Real.lean`、`docs/trust_policy.md` 2章）。`long double` の丸め誤差は定理に含まれず、**誤差未証明**。`long long` の値を `long double` へ変換する比較（`sign` の `EPS` との比較）は 64 ビットの仮数で厳密なので、`long long` の場合は完全に証明済み。
+- C++ では式と全区分の総当たり（`tests/geometry_vector.cpp`）、原本との比較（`tests/test_geometry_original.py`）、生成モデルとの差分（`tests/diff/geometry_vector.py`）を確かめる。
+
+## 元のソースからの変更
+
+- 演算子 `*`、`/`、`==`、`!=` に `const` を付けた（const のオブジェクトでも呼べる。結果は同じ）。
+- `arg_zone` の表を `static int q[3][3]` から `static constexpr int q[3][3]` にした（書き換えないので同じ）。
+- `EPS` をテンプレートの大域定数でなく `cp::EPS` として定義した（値は同じ `1e-12L`）。名前空間 `cp` に置いた。

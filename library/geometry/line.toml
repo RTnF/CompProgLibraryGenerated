@@ -1,10 +1,10 @@
-name = "geometry_line"
+name = "line"
 source = "geometry/line.hpp"
-dependencies = ["geometry_vector"]
+dependencies = ["vector"]
 translation = "lean_model"
-lean_namespace = "Proofs.Cpp.GeometryLine"
-proof = "Proofs/Cpp/GeometryLine.lean"
-model = "Proofs/Cpp/Gen/GeometryLine.lean"
+lean_namespace = "Proofs.Cpp.Line"
+proof = "Proofs/Cpp/Line.lean"
+model = "Proofs/Cpp/Gen/Line.lean"
 bridge = "verifier/model_bridge.py"
 tests = ["tests/geometry_line.cpp"]
 sanitizers = true

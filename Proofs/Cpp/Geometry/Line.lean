@@ -1,4 +1,4 @@
-import Proofs.Cpp.Gen.GeometryLine
+import Proofs.Cpp.Gen.Line
 import Proofs.Cpp.Geometry.Vector
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -12,9 +12,9 @@ the directions are parallel within `EPS` and otherwise the parameters `(s, u)` w
 returns it when `0 ≤ s, u ≤ 1`. `find_point(l, x)` is the point of the line above `x`. Each call takes a constant
 number of ticks. -/
 
-open Std.Do Proofs.Cpp Proofs.Cpp.Gen Proofs.Cpp.GeometryVector
+open Std.Do Proofs.Cpp Proofs.Cpp.Gen Proofs.Cpp.Vector
 
-namespace Proofs.Cpp.GeometryLine
+namespace Proofs.Cpp.Line
 
 variable {T : Type}
 
@@ -185,4 +185,4 @@ theorem find_point_specT [Add T] [Sub T] [Mul T] [Div T] [Cpp.ToReal T] (l : cp.
   mvcgen [cp.find_point, sign_spec]
   all_goals (casesm* _ ∧ _; subst_vars; simp_all +zetaDelta [lineYT]; try omega)
 
-end Proofs.Cpp.GeometryLine
+end Proofs.Cpp.Line

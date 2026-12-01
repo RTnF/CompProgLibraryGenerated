@@ -1,4 +1,4 @@
-import Proofs.Cpp.Gen.GeometryPolygon
+import Proofs.Cpp.Gen.Polygon
 import Proofs.Cpp.Lib.Basic
 import Proofs.Cpp.Geometry.Line
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -11,9 +11,9 @@ vertices), for `long long` that value truncated toward zero. `in_polygon(p, poly
 crossing count with the vertical ray down from `p` (the edges' x ranges shifted left by `EPS`). Both take `O(n)`
 ticks. -/
 
-open Std.Do Proofs.Cpp Proofs.Cpp.Gen Proofs.Cpp.GeometryVector Proofs.Cpp.GeometryLine
+open Std.Do Proofs.Cpp Proofs.Cpp.Gen Proofs.Cpp.Vector Proofs.Cpp.Line
 
-namespace Proofs.Cpp.GeometryPolygon
+namespace Proofs.Cpp.Polygon
 
 variable {T : Type}
 
@@ -132,7 +132,7 @@ theorem toReal_rat (x : Rat) : Cpp.ToReal.toReal x = x := rfl
 theorem in_polygon_spec (p : cp.Vec2 Rat) (poly : Array (cp.Vec2 Rat)) (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.in_polygon p poly
     ⦃⇓ r k => ⌜r = decide (crossCount p poly poly.size % 2 = 1) ∧ k ≤ t + 1 + 12 * poly.size⌝⦄ := by
-  mvcgen [cp.in_polygon, sign_spec, GeometryLine.init_spec, find_point_spec]
+  mvcgen [cp.in_polygon, sign_spec, Line.init_spec, find_point_spec]
   case inv1 =>
     exact ⇓⟨xs, cnt⟩ k => ⌜cnt = (crossCount p poly xs.prefix.length : Int) ∧ k ≤ t + 1 + 12 * xs.prefix.length⌝
   case vc1.step.post.success.isTrue =>
@@ -271,7 +271,7 @@ theorem in_polygon_specT [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [D
     (p : cp.Vec2 T) (poly : Array (cp.Vec2 T)) (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.in_polygon p poly
     ⦃⇓ r k => ⌜r = decide (crossCountT p poly poly.size % 2 = 1) ∧ k ≤ t + 1 + 12 * poly.size⌝⦄ := by
-  mvcgen [cp.in_polygon, sign_spec, GeometryLine.init_spec, find_point_specT]
+  mvcgen [cp.in_polygon, sign_spec, Line.init_spec, find_point_specT]
   case inv1 =>
     exact ⇓⟨xs, cnt⟩ k => ⌜cnt = (crossCountT p poly xs.prefix.length : Int) ∧ k ≤ t + 1 + 12 * xs.prefix.length⌝
   case vc1.step.post.success.isTrue =>
@@ -379,4 +379,4 @@ theorem in_polygon_specT [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [D
     by_cases h : crossCountT p poly poly.size % 2 = 1 <;> simp [h] <;> omega
   all_goals trivial
 
-end Proofs.Cpp.GeometryPolygon
+end Proofs.Cpp.Polygon

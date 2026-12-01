@@ -151,6 +151,9 @@ import Proofs.Cpp.TreePath
 import Proofs.Cpp.TreeRoot
 import Proofs.Cpp.Tree
 import Proofs.Cpp.Convolution
+import Proofs.Cpp.Vector
+import Proofs.Cpp.Line
+import Proofs.Cpp.Polygon
 import Proofs.Cpp.TreeSet
 import Proofs.Cpp.TreeSet.AVL
 import Proofs.Cpp.TreeSet.Copy
@@ -371,3 +374,10 @@ import Proofs.Cpp.Convolution.Twiddle
 import Proofs.Math.NttMath
 import Proofs.Math.PrimitiveRoot
 import Proofs.Math.PrimitiveRootSearch
+import Proofs.Cpp.Geometry.Vector
+import Proofs.Cpp.Geometry.Line
+import Proofs.Cpp.Geometry.Polygon
+import Proofs.Cpp.Geometry.Hull
+import Proofs.Math.ConvexHull
+import Proofs.Cpp.Lib.Real
+import Proofs.Cpp.Lib.SortBy

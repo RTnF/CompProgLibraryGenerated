@@ -4,7 +4,7 @@ import Proofs.Math.ConvexHull
 
 /-! # `convex_hull` (library/geometry/polygon.hpp): the generated model computes the pure monotone chain -/
 
-open Std.Do Proofs.Cpp Proofs.Cpp.Gen Proofs.Cpp.GeometryVector Proofs.ConvexHull
+open Std.Do Proofs.Cpp Proofs.Cpp.Gen Proofs.Cpp.Vector Proofs.ConvexHull
 
 namespace Proofs.Cpp.GeometryHull
 

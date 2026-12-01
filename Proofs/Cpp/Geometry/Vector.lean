@@ -1,4 +1,4 @@
-import Proofs.Cpp.Gen.GeometryVector
+import Proofs.Cpp.Gen.Vector
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -10,7 +10,7 @@ equality and `compare_x` is the lexicographic order. Each call takes a constant 
 
 open Std.Do Proofs.Cpp Proofs.Cpp.Gen
 
-namespace Proofs.Cpp.GeometryVector
+namespace Proofs.Cpp.Vector
 
 variable {T : Type}
 
@@ -153,4 +153,4 @@ theorem xLt_int (a b : cp.Vec2 Int) : xLt a b = decide (a.x < b.x ∨ (a.x = b.x
   · have : Int.sign (a.x - b.x) ≠ 0 := by rw [ne_eq, Int.sign_eq_zero_iff_zero]; omega
     simp [this, h]
 
-end Proofs.Cpp.GeometryVector
+end Proofs.Cpp.Vector

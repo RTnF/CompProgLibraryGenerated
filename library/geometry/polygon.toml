@@ -1,10 +1,10 @@
-name = "geometry_polygon"
+name = "polygon"
 source = "geometry/polygon.hpp"
-dependencies = ["geometry_vector", "geometry_line"]
+dependencies = ["vector", "line"]
 translation = "lean_model"
-lean_namespace = "Proofs.Cpp.GeometryPolygon"
-proof = "Proofs/Cpp/GeometryPolygon.lean"
-model = "Proofs/Cpp/Gen/GeometryPolygon.lean"
+lean_namespace = "Proofs.Cpp.Polygon"
+proof = "Proofs/Cpp/Polygon.lean"
+model = "Proofs/Cpp/Gen/Polygon.lean"
 bridge = "verifier/model_bridge.py"
 tests = ["tests/geometry_polygon.cpp"]
 sanitizers = true

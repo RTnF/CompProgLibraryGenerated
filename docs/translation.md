@@ -32,12 +32,19 @@
 - それ以外の `for`、`while` → `for _ in Cpp.forever do`（反復ごとに条件を調べて `break`）。`continue` の前に増分を実行する。
 - 範囲 for（値または const 参照で、本体が範囲を変えないもの）→ `for x in v`。
 - `if`/`else`、`return`、`break`、`continue`、局所変数の宣言（`let mut`）、代入、複合代入、`++`/`--`（文としてのみ）、`assert`（`Cpp.check`、失敗で `none`）、三項演算子（分岐に呼び出しを含まないもの）。
-- 呼び出しは評価順に `let t ← f ...` として前に出す。`&&`/`||` の右辺と三項演算子の分岐の中の呼び出しは拒否する。三項演算子の枝にある `optional::value()` の読取りは、選ばれた枝の中で実行する。型引数と整数の条件式の共通型と各枝からの変換は `Cpp.ConditionalResult` で指定する。
+- 呼び出しは評価順に `let t ← f ...` として前に出す。`&&`/`||` の右辺の呼び出しは、新しい一時変数の束縛と tick だけからなる場合に、左辺が決めない場合だけ実行する枝 `if a then (do ...) else pure false` に翻訳する（書き戻しを含むものは拒否する）。三項演算子の分岐の中の呼び出しは拒否する。三項演算子の枝にある `optional::value()` の読取りは、選ばれた枝の中で実行する。型引数と整数の条件式の共通型と各枝からの変換は `Cpp.ConditionalResult` で指定する。
 - 自分自身を直接呼ぶ再帰は、燃料引数つきの `name_rec (__fuel : Nat) ...` に翻訳する。本体は `match __fuel with | 0 => failure | __fuel + 1 => do ...` で、再帰呼び出しは `name_rec __fuel ...` になる。関数 `name` 自体は `name_rec Cpp.fuel ...` とする。燃料が尽きると `none`（失敗）なので、成功を述べる定理は再帰の深さが `Cpp.fuel` 未満であることも示す。相互再帰は拒否する（定義の順序は呼び出し先が先）。
 - 同名の別宣言がない非公開の非 const メンバーでは、通常のレシーバー書き戻しで範囲 for の翻訳が止まる場合、レシーバーを読み取り専用にしたモデルで再検査する。直接再帰を確認し、フィールドへの代入・可変参照による書き戻し・`this` へのレシーバーを書き換える呼び出しが生成されれば拒否する。引数の可変参照は通常どおり書き戻し、範囲 for の走査対象と重なる更新も拒否する。C++ では非 const のオーバーロード選択を保つ。回帰は `tests/test_lean_model_recursive_receivers.py`。
 - 代入の連鎖 `a = b = c` は `b = c; a = b`（代入式の値は代入後の左辺）として翻訳する。
 - `std::iota(v.begin(), v.end(), x)` は `Cpp.iota`（`int` の要素、要素ごとに 1 手）、`std::stable_sort(v.begin(), v.end(), [&](E a, E b) { return e; })` は `Cpp.stableSortBy`（安定なマージソート、`sortCost n` 手）に翻訳する。比較のラムダは 2 引数で本体が 1 つの `return` の純粋な式（呼び出しや手数を含まない）に限る。`std::lower_bound(v.begin(), v.end(), x) - v.begin()` は `Cpp.lowerBound`（`x` 未満でない最初の位置。C++ と同じく範囲が `e < x` で分割されていることが前提）、`log2 n + 1` 手に翻訳する。
 - `std::reverse(v.begin(), v.end())` は `Array.reverse`（要素ごとに 1 手）に翻訳する。
+- `std::sort(v.begin(), v.end(), C<A>::f)`（翻訳したクラスの静的メンバー関数を比較関数にするもの）は `Cpp.sortByM`（`Proofs/Cpp/Lib/SortBy.lean`。比較関数の結果による安定なマージソートで、1 比較を 1 手、合計 `sortCost n` 手と数える。定数時間の比較関数を前提にする）に翻訳する。
+- 局所ラムダ `auto f = [&](引数) { return e; };`（既定の参照捕捉のみ、本体が1つの return、参照引数なし）は、呼び出し `f(args)` ごとに引数を束縛して `e` を展開する（参照捕捉なので呼び出し時点の値を読む）。呼び出しごとに 1 手。
+- 浮動小数 `float`/`double`/`long double` は有理数 `Rat` に翻訳する（`Proofs/Cpp/Lib/Real.lean`、`docs/trust_policy.md` 2章。丸め誤差は扱わない）。浮動小数リテラルはソースの十進表記の厳密な値、型の同じ浮動小数リテラルで初期化した大域定数を扱う。通常の算術変換で整数・テンプレート引数 `T` を浮動小数へ変換する式は `Cpp.ToReal`（整数は厳密な埋め込み）、浮動小数から `T`・整数への変換は `Cpp.FromReal`・`Cpp.realTrunc`（0 方向への切り捨て）。
+- `std::optional` の要素型に `pair` とクラス・浮動小数を許す。`std::nullopt`、値から optional への変換（`some`）、文脈上の bool 変換（`has_value`）、`o->m`（`Cpp.optionalValue` のあとメンバーを読む。空なら未定義動作として停止）。
+- クラステンプレート内の依存した `a op b`（両辺がそのクラス、または左辺がそのクラス）は、引数の型が右辺の型と一致するメンバー演算子がただ1つで、同名の自由関数がないときそのメンバー演算子を呼ぶ。`C<A...>::f(args)` は翻訳したクラステンプレート `C` の静的メンバー関数（パラメータを `A...` に束縛）。
+- エイリアステンプレート `template <class T> using A = target;`（型パラメータのみ）は使う場所で `target` に展開する。値初期化した要素の vector（`std::vector<C> v(n)`、`resize(n)`）の要素は、ユーザー定義の既定コンストラクタがあればその値（1回呼ぶ）。`C<T>{a, b}`（テンプレート内の波括弧初期化）はコンストラクタ呼び出し。
+- 依存部品（`--dep`）のクラステンプレート（静的データメンバーのないもの）・関数テンプレート・`const` 大域定数は、要件を伝播させるためにこの翻訳の中でも翻訳し、出力はせず依存部品のモデルを参照する（ソースの範囲は依存部品のファイルから読む）。
 - クラステンプレートの `static const T NAME;` とクラス外の定義 `template <...> const T C<...>::NAME = e;` は、`e` を返す静的メンバー関数 `NAME`（使うたびに 1 手）に翻訳し、`NAME` と `C::NAME` の参照はその呼び出しになる。
 - テンプレート引数の型の値の `a << b`・`a >> b`（`b` は `int`）は `[Cpp.ShiftInt T]`（`Proofs/Cpp/Lib/DependentOperations.lean`）の `shl`・`shr` に翻訳する。整数の担体 `Int` のインスタンスは `Cpp.shl`・`Cpp.shr`。
 - 部品の TOML の `unverified_functions` に挙げた入出力演算子（`operator<<`・`operator>>` に限る）は、利用者の決定（2026-10-12、入出力は証明しない）により翻訳から除く（自由関数とクラスの hidden friend）。C++ のテストでだけ確かめる。

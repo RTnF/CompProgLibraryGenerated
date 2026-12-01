@@ -1,11 +1,11 @@
 # 作業引き継ぎ
 
-## 2026-12-01 geometry（vector/line/polygon）の移植（作業中・未push）
+## 2026-12-02 geometry（vector/line/polygon）の移植（証明完了・登録済み・gate/push 待ち）
 
-- 公開: `library/geometry/{vector,line,polygon}.{hpp,toml}`（部品名 geometry_vector/line/polygon）。原本からの変更: 演算子に const、`arg_zone` の表を `static constexpr`、`Line{...}` を `Line<T>{...}`、`EPS` を `cp::EPS` として定義。テスト: `tests/geometry_*.cpp`、原本比較 `tests/test_geometry_original.py`（support.toml の checks へ未登録）、差分 `tests/diff/geometry_*.py`（3本とも一致）。
-- 翻訳器の拡張（ローカルcommit、既存77モデル不変）: 浮動小数＝Rat（`Proofs/Cpp/Lib/Real.lean` の ToReal/FromReal）、&&/|| の右辺の呼出し、依存部品のテンプレート・クラス・定数（翻訳して要件を伝播、出力しない）、optional<pair/クラス>、nullopt、`C<A>::f`、比較関数つき sort（`Proofs/Cpp/Lib/SortBy.lean` の sortByM）、[&] ラムダのインライン、エイリアステンプレート、クラスの既定コンストラクタでの vector(n)。差分ハーネスにクラス値の rd/pr。
-- 証明済み（sorry なし）: `Proofs/Cpp/Geometry/Vector.lean`（sign=Int.sign、==、比較）、`Line.lean`（Rat で交点の媒介変数・交点・find_point）、`Polygon.lean`（area＝靴紐公式、in_polygon＝偶奇の交差数）。
-- 残り: convex_hull（Int、strict、Andrew の単調鎖の正しさ）、登録（Proofs.lean・support.toml・公開定理・docs 3本・experiments_status・statements）、gate、push。非厳密版の重複点は experiments_findings に記録済み（前提）。
+- 部品 `vector`・`line`・`polygon`（`library/geometry/*.{hpp,toml}`、名前はファイル名と一致させる規則のため。Lean は `Proofs.Cpp.{Vector,Line,Polygon}`、モデル `Gen/{Vector,Line,Polygon}.lean`）。公開定理 `Proofs/Cpp/{Vector,Line,Polygon}.lean`、証明 `Proofs/Cpp/Geometry/{Vector,Line,Polygon,Hull}.lean`、`Proofs/Math/ConvexHull.lean`、`Proofs/Cpp/Lib/{Real,SortBy}.lean`。support.toml と Proofs.lean に登録、原本比較を checks に追加、`docs/geometry_*.md`、`docs/translation.md` に新しい構文、experiments_status 更新。
+- 凸包: 実行の証明（`convex_hull_spec`、内外の while ループ、償却 tick `ticks + 8k ≤ base + 17i`）と数学（`hull_correct`: Plücker の推移律、鎖の不変条件 `Inv`、反転で上側の鎖、接続点の真の左折は非共線から）。strict/非strict（相異なる点）の両方。
+- 浮動小数は Rat。`long double` の誤差は未証明と明記。
+- 次: statements 再生成、Mathlib 監査（新しい import がないか）、全件 gate、push、CI。その後 library3 の一部。
 
 ## 2026-12-01 fps/convolution.hpp（NTT）の移植（公開済み）
 
