@@ -111,6 +111,99 @@ theorem arrRel_push (CH : Array (cp.Vec2 Int)) (st : List P) (m : Nat) (x : cp.V
     rw [getElem!_pos _ _ (by simp; omega)] at this
     rw [this, ← harr j (by omega), getElem!_pos CH j (by omega)]
 
+/-- The stack of the upper pass after `j` points (`q_{n-2}`, `q_{n-3}`, ...), on top of the lower chain. -/
+def upSt (strict : Bool) (qs : List P) (j : Nat) : List P :=
+  ((qs.reverse.tail).take j).foldl (step strict ((lowSt strict qs qs.length).length + 1)) (lowSt strict qs qs.length)
+
+theorem cur_guard (st : List P) (k lim : Nat) (h : k < lim) (hk : k ≤ st.length) (strict : Bool) (x : P) :
+    popAll strict lim (st.drop (st.length - k)) x = st.drop (st.length - k) := by
+  have hl : (st.drop (st.length - k)).length = k := by simp; omega
+  match e : st.drop (st.length - k) with
+  | [] => simp [popAll]
+  | [a] => simp [popAll]
+  | a :: b :: r =>
+    rw [e] at hl; simp at hl
+    simp only [popAll]; rw [if_neg (by omega)]
+
+theorem rev_tail_getElem (qs : List P) (j : Nat) (hj : j + 1 < qs.length) :
+    (qs.reverse.tail)[j]'(by simp; omega) = qs[qs.length - 2 - j] := by
+  simp only [List.getElem_tail, List.getElem_reverse]
+  congr 1; omega
+
+theorem step_length_pos (strict : Bool) (lim : Nat) (xs st : List P) (h : xs ≠ [] ∨ st ≠ []) :
+    1 ≤ (xs.foldl (step strict lim) st).length := by
+  induction xs generalizing st with
+  | nil => simp at h; cases st with | nil => simp at h | cons a r => simp
+  | cons x xs ih => simp only [List.foldl_cons]; exact ih _ (Or.inr (by simp [step]))
+
+theorem lowSt_pos (strict : Bool) (qs : List P) (i : Nat) (hi : 1 ≤ i) (hq : i ≤ qs.length) :
+    1 ≤ (lowSt strict qs i).length := by
+  unfold lowSt
+  apply step_length_pos
+  left; intro h
+  rw [List.take_eq_nil_iff] at h
+  rcases h with h | h
+  · omega
+  · subst h; simp at hq; omega
+
+theorem upSt_succ (strict : Bool) (qs : List P) (j : Nat) (hj : j + 1 < qs.length) :
+    upSt strict qs (j + 1) = step strict ((lowSt strict qs qs.length).length + 1) (upSt strict qs j)
+      qs[qs.length - 2 - j] := by
+  unfold upSt
+  rw [foldl_take_succ _ _ _ _ (by simp; omega), rev_tail_getElem qs j hj]
+
+theorem popAll_length_ge (strict : Bool) (lim : Nat) : ∀ (st : List P) (x : P), lim - 1 ≤ st.length →
+    lim - 1 ≤ (popAll strict lim st x).length
+  | [], _, h => by simpa [popAll] using h
+  | [a], _, h => by simpa [popAll] using h
+  | a :: b :: r, x, h => by
+      simp only [popAll]
+      split
+      · rename_i hc
+        exact popAll_length_ge strict lim (b :: r) x (by simp; omega)
+      · exact h
+
+theorem pass_length_ge (strict : Bool) (lim : Nat) : ∀ (xs st : List P), lim - 1 ≤ st.length →
+    lim - 1 ≤ (xs.foldl (step strict lim) st).length
+  | [], st, h => h
+  | x :: xs, st, h => by
+      simp only [List.foldl_cons]
+      apply pass_length_ge strict lim xs
+      have := popAll_length_ge strict lim st x h
+      simp [step]; omega
+
+theorem upSt_length_ge (strict : Bool) (qs : List P) (j : Nat) :
+    (lowSt strict qs qs.length).length ≤ (upSt strict qs j).length := by
+  have := pass_length_ge strict ((lowSt strict qs qs.length).length + 1) ((qs.reverse.tail).take j)
+    (lowSt strict qs qs.length) (by omega)
+  unfold upSt; simpa using this
+
+theorem upSt_length (strict : Bool) (qs : List P) (j : Nat) :
+    (upSt strict qs j).length ≤ (lowSt strict qs qs.length).length + j := by
+  have := pass_length_le strict ((lowSt strict qs qs.length).length + 1) ((qs.reverse.tail).take j)
+    (lowSt strict qs qs.length)
+  unfold upSt; simp at this ⊢; omega
+
+theorem resize_dropLast (ch : Array (cp.Vec2 Int)) (st : List P) (d : cp.Vec2 Int) (hst : 1 ≤ st.length)
+    (hsz : st.length ≤ ch.size) (harr : ArrRel ch st) :
+    (Cpp.resize ch ((st.length : Int) - 1) d).toList.map toP = st.reverse.dropLast := by
+  unfold Cpp.resize
+  rw [if_pos (by omega)]
+  apply List.ext_getElem
+  · simp; omega
+  · intro j h1 h2
+    simp only [List.getElem_map, Array.getElem_toList, Array.getElem_extract, List.getElem_dropLast]
+    have hj : j < st.length - 1 := by simp at h2; omega
+    have := harr j (by omega)
+    rw [getElem!_pos ch j (by omega), getElem!_pos st.reverse j (by simp; omega)] at this
+    simpa using this
+
+theorem fullStack_eq (strict : Bool) (qs : List P) : fullStack strict qs = upSt strict qs (qs.length - 1) := by
+  have hl : lowerStack strict qs = lowSt strict qs qs.length := by simp [lowerStack, lowSt]
+  have ht : (qs.reverse.tail).take (qs.length - 1) = qs.reverse.tail := by
+    apply List.take_of_length_le; simp
+  simp only [fullStack, upSt, hl, ht]
+
 theorem convex_hull_spec (p : Array (cp.Vec2 Int)) (strict : Bool) (hn : 3 ≤ p.size) (hsz : p.size < 2 ^ 31)
     (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.convex_hull p strict
@@ -287,7 +380,251 @@ theorem convex_hull_spec (p : Array (cp.Vec2 Int)) (strict : Bool) (hn : 3 ≤ p
     · rw [hK0]; simp +zetaDelta only [hIn', Int.toNat_natCast]
     · simp +zetaDelta only [hIn', Int.toNat_natCast] at harr; exact harr
     · simp +zetaDelta only [hIn', Int.toNat_natCast] at hko; omega
-  all_goals trace_state
-  all_goals sorry
+  case vc12.inv =>
+    rename_i _ _ _ _ Q _ _ _ _ _ _ _ L _ _ _ _ T S2 _
+    exact ⟨fun b s => ⌜-1 ≤ b.2.2 ∧ b.2.2 ≤ p.size - 2 ∧ b.2.1.size = 2 * p.size ∧
+              T = ((lowSt strict (Q.toList.map toP) p.size).length : Int) + 1 ∧
+              b.1 = ((upSt strict (Q.toList.map toP) (p.size - 2 - b.2.2).toNat).length : Int) ∧
+              ArrRel b.2.1 (upSt strict (Q.toList.map toP) (p.size - 2 - b.2.2).toNat) ∧
+              s + 8 * b.1.toNat ≤ S2 + 8 * T.toNat + 17 * (p.size - 2 - b.2.2).toNat⌝,
+           fun b s => ⌜b.2.2 = -1 ∧ b.2.1.size = 2 * p.size ∧
+              b.1 = ((upSt strict (Q.toList.map toP) (p.size - 1)).length : Int) ∧
+              ArrRel b.2.1 (upSt strict (Q.toList.map toP) (p.size - 1)) ∧
+              s + 8 * b.1.toNat ≤ S2 + 8 * T.toNat + 17 * p.size⌝,
+           fun b => (b.2.2 + 1).toNat⟩
+  case vc14.inv =>
+    rename_i _ _ _ _ Q _ _ _ _ _ _ _ _ _ _ _ _ T _ _ _ k0 _ _ i s1 _ _
+    exact ⟨fun k s => ⌜k ≤ k0 ∧ T ≤ k0 + 1 ∧ T - 1 ≤ k ∧
+              popAll strict T.toNat (upSt strict (Q.toList.map toP) (p.size - 2 - i).toNat) (toP Q[i.toNat]!) =
+                popAll strict T.toNat ((upSt strict (Q.toList.map toP) (p.size - 2 - i).toNat).drop (k0 - k).toNat)
+                  (toP Q[i.toNat]!) ∧
+              s + 8 * k.toNat ≤ s1 + 1 + 8 * k0.toNat⌝,
+           fun k s => ⌜k ≤ k0 ∧ T - 1 ≤ k ∧
+              popAll strict T.toNat (upSt strict (Q.toList.map toP) (p.size - 2 - i).toNat) (toP Q[i.toNat]!) =
+                (upSt strict (Q.toList.map toP) (p.size - 2 - i).toNat).drop (k0 - k).toNat ∧
+              s + 8 * k.toNat ≤ s1 + 9 + 8 * k0.toNat⌝,
+           fun k => k.toNat⟩
+  case vc15.step.isTrue.post.success.post.success.post.success.post.success.isTrue =>
+    rename_i _ _ _ _ Q _ _ hQ _ _ _ _ _ _ _ _ _ T _ _ B K0 _ CH I S5 hout hcond KK S4 hin _ hge V1 S3 hv1 V2 S2 hv2 C S1 hc R S hr hchk
+    obtain ⟨hI0, hIn, hchs, hT, hK0, harr, hko⟩ := hout
+    obtain ⟨hkK, hTk, hTk', hpopeq, hkt⟩ := hin
+    obtain ⟨hQe, hQt⟩ := hQ
+    simp +zetaDelta only [decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, not_lt] at hcond
+    have hQs : Q.size = p.size := by rw [hQe]; exact sortedPts_size p
+    set st0 := upSt strict (Q.toList.map toP) (p.size - 2 - I).toNat with hst0
+    have hK0' : K0 = (st0.length : Int) := hK0
+    have hI0' : 0 ≤ I := by simp +zetaDelta at hcond; exact hcond
+    have hIn' : I ≤ p.size - 2 := hIn
+    have hL1 := lowSt_pos strict (Q.toList.map toP) p.size (by omega) (by simp; omega)
+    have hT2 : 2 ≤ T := by rw [hT]; omega
+    obtain ⟨rfl, rfl⟩ := hv1
+    obtain ⟨rfl, rfl⟩ := hv2
+    obtain ⟨rfl, rfl⟩ := hc
+    obtain ⟨rfl, rfl⟩ := hr
+    simp only [decide_eq_true_eq] at hge
+    simp only [Bool.not_eq_true', decide_eq_false_iff_not] at hchk
+    have hk2 : 2 ≤ KK.toNat := by omega
+    have hshape := cur_shape st0 KK.toNat hk2 (by omega)
+    have hm : (K0 - KK).toNat = st0.length - KK.toNat := by omega
+    refine ⟨hkK, hTk', ?_, by omega⟩
+    rw [hpopeq, hm, hshape]
+    simp only [popAll]
+    rw [if_neg]
+    rintro ⟨_, hc⟩
+    apply hchk
+    apply of_decide_eq_true
+    rw [check_iff, toP_sub_cross]
+    have ha := harr (KK.toNat - 1) (by omega)
+    have hb := harr (KK.toNat - 2) (by omega)
+    simp only [Cpp.get_eq]
+    rw [show (KK - 1).toNat = KK.toNat - 1 by omega, show (KK - 2).toNat = KK.toNat - 2 by omega, ha, hb]
+    exact hc
+  case vc16.step.isTrue.post.success.post.success.post.success.post.success.isFalse =>
+    rename_i _ _ _ _ Q _ _ hQ _ _ _ _ _ _ _ _ _ T _ _ B K0 _ CH I S5 hout hcond KK S4 hin _ hge V1 S3 hv1 V2 S2 hv2 C S1 hc R S hr hchk _
+    obtain ⟨hI0, hIn, hchs, hT, hK0, harr, hko⟩ := hout
+    obtain ⟨hkK, hTk, hTk', hpopeq, hkt⟩ := hin
+    obtain ⟨hQe, hQt⟩ := hQ
+    simp +zetaDelta only [decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, not_lt] at hcond
+    have hQs : Q.size = p.size := by rw [hQe]; exact sortedPts_size p
+    set st0 := upSt strict (Q.toList.map toP) (p.size - 2 - I).toNat with hst0
+    have hK0' : K0 = (st0.length : Int) := hK0
+    have hI0' : 0 ≤ I := by simp +zetaDelta at hcond; exact hcond
+    have hIn' : I ≤ p.size - 2 := hIn
+    have hL1 := lowSt_pos strict (Q.toList.map toP) p.size (by omega) (by simp; omega)
+    have hT2 : 2 ≤ T := by rw [hT]; omega
+    obtain ⟨rfl, rfl⟩ := hv1
+    obtain ⟨rfl, rfl⟩ := hv2
+    obtain ⟨rfl, rfl⟩ := hc
+    obtain ⟨rfl, rfl⟩ := hr
+    simp only [decide_eq_true_eq] at hge
+    simp only [Bool.not_eq_true', Bool.not_eq_false] at hchk
+    have hk2 : 2 ≤ KK.toNat := by omega
+    have hshape := cur_shape st0 KK.toNat hk2 (by omega)
+    have hm : (K0 - KK).toNat = st0.length - KK.toNat := by omega
+    have hm1 : (K0 - (KK - 1)).toNat = st0.length - KK.toNat + 1 := by omega
+    refine ⟨⟨by simp +zetaDelta only; omega, hTk, by simp +zetaDelta only; omega, ?_,
+      by simp +zetaDelta only; omega⟩, by simp +zetaDelta only; omega⟩
+    rw [hpopeq, hm, hshape, hm1]
+    have hc' : popCond strict (cr (sub st0.reverse[KK.toNat - 1]! st0.reverse[KK.toNat - 2]!)
+        (sub (toP Q[I.toNat]!) st0.reverse[KK.toNat - 1]!)) = true := by
+      have ha := harr (KK.toNat - 1) (by omega)
+      have hb := harr (KK.toNat - 2) (by omega)
+      have hceq : cr (sub st0.reverse[KK.toNat - 1]! st0.reverse[KK.toNat - 2]!)
+          (sub (toP Q[I.toNat]!) st0.reverse[KK.toNat - 1]!) =
+          ((Cpp.get CH (KK - 1)).x - (Cpp.get CH (KK - 2)).x) * ((Cpp.get Q I).y - (Cpp.get CH (KK - 1)).y) -
+            ((Cpp.get CH (KK - 1)).y - (Cpp.get CH (KK - 2)).y) * ((Cpp.get Q I).x - (Cpp.get CH (KK - 1)).x) := by
+        rw [← ha, ← hb, ← toP_sub_cross]
+        simp only [Cpp.get_eq, show (KK - 1).toNat = KK.toNat - 1 by omega, show (KK - 2).toNat = KK.toNat - 2 by omega]
+        rfl
+      rw [hceq, ← check_iff]
+      simpa using hchk
+    simp only [popAll]
+    rw [if_pos ⟨by simp; omega, hc'⟩]
+    have e1 : st0.length - KK.toNat + 1 < st0.length := by omega
+    rw [List.drop_eq_getElem_cons (i := st0.length - KK.toNat + 1) (l := st0) e1,
+      getElem!_pos st0.reverse (KK.toNat - 2) (by simp; omega)]
+    simp only [List.getElem_reverse, List.length_reverse,
+      show st0.length - 1 - (KK.toNat - 2) = st0.length - KK.toNat + 1 by omega,
+      show st0.length - KK.toNat + 1 + 1 = st0.length - KK.toNat + 2 by omega]
+  case vc17.step.isFalse.isTrue =>
+    rename_i _ _ _ _ Q _ _ hQ _ _ _ _ _ _ _ _ _ T _ _ B K0 _ CH I S5 hout hcond KK S4 hin _ hlt hbrk
+    obtain ⟨hI0, hIn, hchs, hT, hK0, harr, hko⟩ := hout
+    obtain ⟨hkK, hTk, hTk', hpopeq, hkt⟩ := hin
+    obtain ⟨hQe, hQt⟩ := hQ
+    simp +zetaDelta only [decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, not_lt] at hcond
+    have hQs : Q.size = p.size := by rw [hQe]; exact sortedPts_size p
+    set st0 := upSt strict (Q.toList.map toP) (p.size - 2 - I).toNat with hst0
+    have hK0' : K0 = (st0.length : Int) := hK0
+    have hI0' : 0 ≤ I := by simp +zetaDelta at hcond; exact hcond
+    have hIn' : I ≤ p.size - 2 := hIn
+    have hL1 := lowSt_pos strict (Q.toList.map toP) p.size (by omega) (by simp; omega)
+    have hT2 : 2 ≤ T := by rw [hT]; omega
+    simp only [decide_eq_true_eq, not_le] at hlt
+    have hm : (K0 - KK).toNat = st0.length - KK.toNat := by omega
+    refine ⟨hkK, hTk', ?_, by omega⟩
+    rw [hpopeq, hm, cur_guard st0 KK.toNat T.toNat (by omega) (by omega)]
+  case vc19.step.isFalse.pre =>
+    rename_i _ _ _ _ Q _ _ hQ _ _ _ _ _ _ _ _ _ T _ _ B K0 _ CH I S5 hout hcond
+    obtain ⟨hI0, hIn, hchs, hT, hK0, harr, hko⟩ := hout
+    have hK0' : K0 = ((upSt strict (Q.toList.map toP) (p.size - 2 - I).toNat).length : Int) := hK0
+    have hT' : T = ((lowSt strict (Q.toList.map toP) p.size).length : Int) + 1 := hT
+    have hIn' : I ≤ p.size - 2 := hIn
+    have hI0' : -1 ≤ I := hI0
+    have hup := upSt_length strict (Q.toList.map toP) (p.size - 2 - I).toNat
+    have hlow := lowSt_length strict (Q.toList.map toP) p.size
+    have hge := upSt_length_ge strict (Q.toList.map toP) (p.size - 2 - I).toNat
+    obtain ⟨hQe, _⟩ := hQ
+    have hQs : Q.size = p.size := by rw [hQe]; exact sortedPts_size p
+    simp only [List.length_map, Array.length_toList, hQs] at hup hge
+    have hupT : T - 1 ≤ K0 := by rw [hK0', hT']; omega
+    refine ⟨⟨le_refl _, by omega, hupT, by simp, le_refl _⟩, ?_⟩
+    simp only [Cpp.fuel]; omega
+  case vc20.step.isFalse.post.success =>
+    rename_i _ _ _ _ Q _ _ hQ _ _ _ _ _ _ _ _ _ T _ _ B K0 _ CH I S5 hout hcond R _ _ _ S hdone
+    obtain ⟨hI0, hIn, hchs, hT, hK0, harr, hko⟩ := hout
+    obtain ⟨hRK, hTR, hpopeq, hRt⟩ := hdone
+    obtain ⟨hQe, hQt⟩ := hQ
+    simp +zetaDelta only [Bool.not_eq_true', decide_eq_false_iff_not, not_lt, decide_eq_true_eq, not_not] at hcond
+    have hQs : Q.size = p.size := by rw [hQe]; exact sortedPts_size p
+    have hK0' : K0 = ((upSt strict (Q.toList.map toP) (p.size - 2 - I).toNat).length : Int) := hK0
+    have hT' : T = ((lowSt strict (Q.toList.map toP) p.size).length : Int) + 1 := hT
+    have hI0' : 0 ≤ I := by simpa using hcond
+    have hIn' : I ≤ p.size - 2 := hIn
+    have hB0 : 0 ≤ B.2.2 := hI0'
+    have hB1 : B.2.2 ≤ p.size - 2 := hIn'
+    have hup := upSt_length strict (Q.toList.map toP) (p.size - 2 - I).toNat
+    have hlow := lowSt_length strict (Q.toList.map toP) p.size
+    simp only [List.length_map, Array.length_toList, hQs] at hup
+    have hst1 : upSt strict (Q.toList.map toP) (p.size - 2 - (I - 1)).toNat =
+        toP Q[I.toNat]! :: (upSt strict (Q.toList.map toP) (p.size - 2 - I).toNat).drop (K0 - R).toNat := by
+      rw [show (p.size - 2 - (I - 1)).toNat = (p.size - 2 - I).toNat + 1 by omega,
+        upSt_succ strict _ _ (by simp; omega)]
+      have e : (Q.toList.map toP)[(Q.toList.map toP).length - 2 - (p.size - 2 - I).toNat]'(by simp; omega) =
+          toP Q[I.toNat]! := by
+        rw [← map_getElem Q I.toNat (by omega)]; congr 1; simp; omega
+      simp only [List.length_map, Array.length_toList] at e ⊢
+      rw [e]
+      simp only [step]
+      rw [show (lowSt strict (Q.toList.map toP) Q.size).length + 1 = T.toNat by rw [hQs]; omega, hpopeq]
+    simp only [Cpp.get_eq]
+    refine ⟨⟨by simp +zetaDelta only; omega, by simp +zetaDelta only; omega, by simp +zetaDelta [hchs], hT', ?_, ?_, ?_⟩,
+      by simp +zetaDelta only; omega⟩
+    · simp +zetaDelta only; rw [hst1]; simp; omega
+    · simp +zetaDelta only; rw [hst1]
+      have := arrRel_push CH (upSt strict (Q.toList.map toP) (p.size - 2 - I).toNat) (K0 - R).toNat Q[I.toNat]! R.toNat
+        (by omega) (by omega) (by rw [hchs]; omega) harr
+      rwa [Int.toNat_of_nonneg (by omega)] at this
+    · simp +zetaDelta only
+      rw [show (p.size - 2 - (B.2.2 - 1)).toNat = (p.size - 2 - B.2.2).toNat + 1 by omega]
+      omega
+  case vc21.isFalse.post.success.post.success.post.success.pre =>
+    rename_i _ _ _ hn2 Q _ _ hQ _ _ _ _ Lr K0 _ CH I T S hlow
+    obtain ⟨hI, hchs, hK0, harr, hko⟩ := hlow
+    obtain ⟨hQe, hQt⟩ := hQ
+    have hQs : Q.size = p.size := by rw [hQe]; exact sortedPts_size p
+    have hK0' : K0 = ((lowSt strict (Q.toList.map toP) p.size).length : Int) := hK0
+    have hup0 : upSt strict (Q.toList.map toP) 0 = lowSt strict (Q.toList.map toP) p.size := by
+      simp [upSt, hQs]
+    refine ⟨⟨by simp +zetaDelta [Cpp.size]; omega, by simp +zetaDelta [Cpp.size], hchs, by simp +zetaDelta only; omega,
+      ?_, ?_, ?_⟩, ?_⟩
+    · simp +zetaDelta only [Cpp.size]; rw [show (↑p.size - 2 - (↑p.size - 2 : Int)).toNat = 0 by omega, hup0]
+      exact hK0'
+    · simp +zetaDelta only [Cpp.size]; rw [show (↑p.size - 2 - (↑p.size - 2 : Int)).toNat = 0 by omega, hup0]
+      exact harr
+    · simp +zetaDelta [Cpp.size] <;> omega
+    · have hlow := lowSt_length strict (Q.toList.map toP) p.size
+      simp +zetaDelta [Cpp.size, Cpp.fuel]; omega
+  case vc13.step.isTrue =>
+    rename_i _ _ _ _ Q _ _ hQ _ _ _ _ _ _ _ _ _ T _ _ B K0 _ CH I S hout hcond
+    obtain ⟨hI0, hIn, hchs, hT, hK0, harr, hko⟩ := hout
+    simp +zetaDelta only [Bool.not_eq_true', decide_eq_false_iff_not, not_le, decide_eq_true_eq, Bool.not_eq_eq_eq_not,
+      Bool.not_true] at hcond
+    have hI0' : -1 ≤ B.2.2 := hI0
+    have hI : I = -1 := by
+      show B.2.2 = -1
+      omega
+    have hj : (p.size - 2 - I).toNat = p.size - 1 := by rw [hI]; omega
+    refine ⟨hI, hchs, ?_, ?_, ?_⟩
+    · have := hK0; simp +zetaDelta only at this ⊢; rw [hj] at this; exact this
+    · have := harr; simp +zetaDelta only at this ⊢; rw [hj] at this; exact this
+    · have := hko; simp +zetaDelta only at this ⊢; rw [hj] at this; omega
+  case vc1.isTrue =>
+    rename_i _ _ _ hle
+    exfalso; simp +zetaDelta [Cpp.size] at hle; omega
+  case vc22.isFalse.post.success.post.success.post.success.post.success.post.success =>
+    rename_i _ hk00 _ hn2 Q _ S4 hQ Z0 _ S3 hZ0 Low K1 _ _ _ T S2 hlow Up K _ CH S1 hup Z _ S hZ _
+    obtain ⟨hQe, hQt⟩ := hQ
+    obtain ⟨_, hS3⟩ := hZ0
+    obtain ⟨hL1, hLsz, hLK, hLarr, hLt⟩ := hlow
+    obtain ⟨hU1, hUsz, hUK, hUarr, hUt⟩ := hup
+    obtain ⟨_, hS⟩ := hZ
+    have hQs : Q.size = p.size := by rw [hQe]; exact sortedPts_size p
+    have hK : K = ((upSt strict (Q.toList.map toP) (p.size - 1)).length : Int) := hUK
+    have hK1 : K1 = ((lowSt strict (Q.toList.map toP) p.size).length : Int) := hLK
+    have hT : T = ((lowSt strict (Q.toList.map toP) p.size).length : Int) + 1 := by
+      show K1 + 1 = _; rw [hK1]
+    have hup := upSt_length strict (Q.toList.map toP) (p.size - 1)
+    have hge := upSt_length_ge strict (Q.toList.map toP) (p.size - 1)
+    have hlowl := lowSt_length strict (Q.toList.map toP) p.size
+    have hlow1 := lowSt_pos strict (Q.toList.map toP) p.size (by omega) (by simp; omega)
+    simp only [List.length_map, Array.length_toList, hQs] at hup hge
+    refine ⟨hQe, ?_, ?_⟩
+    · show (Cpp.resize CH (K - 1) Z).toList.map toP = _
+      rw [hullList, fullStack_eq]
+      simp only [List.length_map, Array.length_toList, hQs]
+      rw [hK]
+      exact resize_dropLast CH _ Z (by omega) (by rw [hUsz]; omega) hUarr
+    · have hKt : K.toNat = (upSt strict (Q.toList.map toP) (p.size - 1)).length := by rw [hK]; simp
+      have hTt : T.toNat = (lowSt strict (Q.toList.map toP) p.size).length + 1 := by rw [hT]; omega
+      have hK1t : K1.toNat = (lowSt strict (Q.toList.map toP) p.size).length := by rw [hK1]; simp
+      have e1 : Low.1.toNat = K1.toNat := rfl
+      have e2 : Up.1.toNat = K.toNat := rfl
+      simp +zetaDelta only [Cpp.size] at hS3
+      rw [e1] at hLt
+      rw [e2] at hUt
+      show S + (K - 1).toNat ≤ _
+      have hK1n : 0 ≤ K := by rw [hK]; omega
+      omega
+
 
 end Proofs.Cpp.GeometryHull
