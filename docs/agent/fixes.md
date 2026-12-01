@@ -49,3 +49,4 @@
 ## 付記（直したのではなく、前提に含めたもの）
 
 次は元のコードが持つ性質で、直さずに前提として明記した（`docs/experiments_findings.md`）: `GroupMul::inv()` は整数で `±1` 以外だと 0、`MonoidMul::op` と `CumulativeSum` は符号付きの桁あふれが未定義動作。
+| 2026-12-01 | `experiments/library/cpp/fps/convolution.hpp` の `countr_zero_constexpr`（`fft_info::rank2` が使う） | `n` の最下位の 1 が第 31 ビットのとき（例 `n = 2^31`）`int` の `1 << 31` が符号付きオーバーフロー（未定義動作）。`n = 0` では停止しない | ビット判定 `n & (1 << x)` | `(n >> x) & 1u` に書き換えた（結果は同じ。`n = 0` は前提で除く）（`library/fps/convolution.hpp`） | `countr_zero_constexpr` の Lean 証明（`Proofs/Cpp/Convolution/Scalar.lean`、`n ≠ 0` で末尾の 0 の数）と、原本との比較テスト `tests/test_convolution_original.py`（`2^31` 未満で比較） |
