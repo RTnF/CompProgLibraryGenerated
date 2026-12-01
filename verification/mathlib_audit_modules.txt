@@ -1,7 +1,7 @@
 # Modules whose import closure is audited once per Mathlib version (tools/audit_mathlib.py).
 # The whole of Mathlib does not fit the memory of the export tool, so this list names the areas the proofs use:
 # tactics, naturals and integers (primes, gcd, binomials, factorization, bit operations), ZMod, finite sums and
-# sets, lists, orders.
+# sets, lists, orders, polynomials over a field (roots), finite fields (Fermat, orders of elements).
 Mathlib.Tactic.Ring
 Mathlib.Tactic.NormNum
 Mathlib.Tactic.Linarith
@@ -16,3 +16,8 @@ Mathlib.Data.Finset.Basic
 Mathlib.Algebra.BigOperators.Group.Finset.Basic
 Mathlib.Data.List.Basic
 Mathlib.Order.Basic
+Mathlib.Tactic.NormNum.Prime
+Mathlib.Tactic.FieldSimp
+Mathlib.Tactic.LinearCombination
+Mathlib.Algebra.Polynomial.Roots
+Mathlib.FieldTheory.Finite.Basic
