@@ -2731,12 +2731,26 @@ class Fn:
             sigs = [s for sigs in self.tr.functions.values() for s in sigs if s.node.get("id") == primary]
             if len(sigs) != 1:
                 raise Unsupported(f"specialization of {name}")
+            # the explicit arguments (a prefix of the parameters) are read from the source text, as for a primary
+            # call; Clang's resolution only supplies the deduced type arguments after them
+            span = self.tr.span(callee)
+            explicit = split_args(span[span.index("<") + 1:span.rindex(">")])
+            if len(explicit) > len(arguments):
+                raise Unsupported(f"template argument count of {name}")
+            own_values = {**(self.cls.value_params if self.cls else {}), **self.sig.value_params}
             value_args = {}
-            for pname, argument in arguments:
-                if pname in sigs[0].value_params:
-                    if not isinstance(argument.get("value"), int):
-                        raise Unsupported(f"non-integer template argument of {name}")
-                    value_args[pname] = parse_value_arg(str(argument["value"]), sigs[0].value_params[pname], {})
+            for index, (pname, argument) in enumerate(arguments):
+                if index < len(explicit):
+                    if pname not in sigs[0].value_params:
+                        raise Unsupported("explicit mixed type and non-type function arguments")
+                    text = explicit[index].strip()
+                    if (text not in own_values and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", text)
+                            and isinstance(argument.get("value"), int)):
+                        # a named constant (e.g. a static constexpr local): Clang's value of it
+                        text = str(argument["value"])
+                    value_args[pname] = parse_value_arg(text, sigs[0].value_params[pname], own_values)
+                elif pname in sigs[0].value_params:
+                    raise Unsupported(f"deduced non-type template argument of {name}")
                 elif pname in sigs[0].tparams and "type" in argument:
                     value_args[pname] = self.tr.ty(argument["type"].get("qualType", ""), self)
             return self.call_sig(sigs[0], None, args, pre, value_args=value_args)
