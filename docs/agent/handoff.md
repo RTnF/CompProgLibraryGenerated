@@ -1,13 +1,14 @@
 # 作業引き継ぎ
 
-## 2026-12-01 fps/convolution.hpp（NTT）の移植（証明完了・登録済み・gate/push 待ち）
+## 2026-12-01 fps/convolution.hpp（NTT）の移植（公開済み）
 
 - 公開: `library/fps/convolution.{hpp,toml}`、`tests/convolution.cpp`、原本比較 `tests/test_convolution_original.py`（support.toml の checks に追加）、差分 `tests/diff/convolution.py`、`docs/convolution.md`、fixes.md（`countr_zero_constexpr` の `1 << 31`）、experiments_status を「済」に更新。
 - Lean はすべて sorry なし: `Proofs/Cpp/Convolution/{ModIntOps,Scalar,Root,ModZ,Calls,Info,Twiddle,Butterfly,InvStage,ButterflyInv,Conv,Primes,ConvLL}.lean`、`Proofs/Math/{PrimitiveRoot,PrimitiveRootSearch,NttMath}.lean`。公開定理 `Proofs/Cpp/Convolution.lean`（`Proofs.Cpp.Convolution.Spec.*`、関数ごと）。16 モジュールを support.toml と Proofs.lean に登録済み。
 - `convolution_fft`: butterfly/butterfly_inv の評価の性質 + ω の位数が 2^h（`om_inj`）+ 次数 < 2^h の一意性（`coeffs_zero`、`coeff_of_eval`）で係数を復元。`convolution_naive` は処理済みの組の部分和 `psum`/`NaiveSt`。
 - `convolution_ll`（`ConvLL.lean`）: 法の素数性は試し割りの平衡木（`Primes.lean`）。`crt_core`（CRT の和 X ≡ r mod M、X = r + kM、`offset_table` で diff % 5 から k を復元）、`ll_value`（UInt64 演算を toNat で接続）。
 - 重要な落とし穴（lessons.md 2026-12-01、memory）: 64ビットの大きなリテラルを値に持つ let を含むモデルへ mvcgen すると、kernel がリテラルを1ずつ剥がして OOM（WSL が落ちた）。生成モデルの写し `ll_param P1 P2 P3`（リテラルを引数化）を証明側に置き、`cp.convolution_ll a b = ll_param 754974721 ... a b := rfl` で接続した。重い Lean は memguard（上限 9GB、Mathlib の import だけで約 7GB）、新しい mvcgen 対象はまず低い maxHeartbeats で試す。omega は巨大係数の `∣` 仮定や let 値で詰まるので、`clear`/`clear_value` してから使う。
-- 次: statements 再生成（`LEAN_NUM_THREADS=1` で memguard 下。並列ビルドは 11GB を超えた）、全件 gate、push（要承認）、CI 確認。その後 geometry 3本、library3 の一部。
+- statements 再生成（`LEAN_NUM_THREADS=1`、memguard。Proofs.lean に部品の proof `Proofs.Cpp.Convolution` も必要）、`import Mathlib` 全体は監査違反なので個別 import、Mathlib 監査に Polynomial.Roots・FieldTheory.Finite.Basic など5モジュールを追加（`tools/audit_mathlib.py`、289,655宣言）、翻訳器の明示テンプレート引数の検査を元の規則に戻した。全件 gate（77部品、`--timeout-seconds 10800`）成功。`d55f610` を push、[CI 46593088086](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/46593088086) 成功（18分）。
+- 次: geometry 3本（`long double`、`Vec2<T>` を型パラメータで翻訳し順序体（Rat）上で証明、`long double` の誤差は別途か「誤差未証明」として台帳へ）、library3 の一部。
 
 ## 2026-11-30 tree.hpp（Tree クラス）の移植（公開済み）
 
