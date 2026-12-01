@@ -540,4 +540,112 @@ theorem convolution_fft_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt 
       omega
   all_goals trivial
 
+theorem convolution_fft_triple [Fact m.toNat.Prime] (a b : Array (cp.ModInt m)) (hm31 : m.toNat < 2 ^ 31)
+    (ha : 1 ≤ a.size) (hb : 1 ≤ b.size)
+    (hVa : ∀ i, i < a.size → V a[i]!) (hVb : ∀ i, i < b.size → V b[i]!)
+    (hbc : Cpp.bitCeil (a.size + b.size - 1) = 2 ^ Nat.log2 (Cpp.bitCeil (a.size + b.size - 1)))
+    (hh : Nat.log2 (Cpp.bitCeil (a.size + b.size - 1)) ≤ countrZero 32 (m - 1).toNat) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.convolution_fft a b
+    ⦃⇓ r k => ⌜r.size = a.size + b.size - 1 ∧ (∀ i, i < r.size → V r[i]!) ∧
+      (∀ k', k' < r.size → z r[k']! = conv (fun i => z a[i]!) (fun j => z b[j]!) a.size b.size k') ∧
+      k ≤ t + 10000 + 4500 * m.toNat + 3 * ((4 * 2 ^ Nat.log2 (Cpp.bitCeil (a.size + b.size - 1)) + 4) *
+        Nat.log2 (Cpp.bitCeil (a.size + b.size - 1))) + 5 * 2 ^ Nat.log2 (Cpp.bitCeil (a.size + b.size - 1))⌝⦄ :=
+  convolution_fft_spec a b hm31 ha hb hVa hVb _ hbc hh t
+
+theorem zval' (N : Nat) (hN : N < 2 ^ 32) (hZ : Cpp.bitCeil N < 2 ^ 31) :
+    Cpp.toSigned 32 (UInt32.ofNat (Cpp.bitCeil (UInt32.ofInt (N : Int)).toNat)).toNat = ((Cpp.bitCeil N : Nat) : Int) := by
+  have e1 : (UInt32.ofInt (N : Int)).toNat = N := by simp [UInt32.ofInt]; omega
+  have e2 : (UInt32.ofNat (Cpp.bitCeil N)).toNat = Cpp.bitCeil N := by simp; omega
+  rw [e1, e2, toSigned_small _ hZ]
+
+theorem log2_le_ctz (Z : Nat) (hm31 : m.toNat < 2 ^ 31) (h2 : 2 ≤ m.toNat) (hZ : Z = 2 ^ Nat.log2 Z)
+    (hd : Z ∣ m.toNat - 1) : Nat.log2 Z ≤ countrZero 32 (m - 1).toNat := by
+  obtain ⟨hR30, _, hme⟩ := cz_facts hm31 h2
+  obtain ⟨_, _, hmax⟩ := countrZero_spec 32 (m - 1).toNat
+  by_contra hc
+  have hlt : countrZero 32 (m - 1).toNat < 32 := by omega
+  have h1 : 2 ^ (countrZero 32 (m - 1).toNat + 1) ∣ m.toNat - 1 :=
+    dvd_trans (pow_dvd_pow 2 (by omega)) (hZ ▸ hd)
+  rw [← hme] at h1
+  exact hmax hlt h1
+
+theorem nonempty_of (a b : Array (cp.ModInt m))
+    (h : ¬(!decide (Cpp.size a ≠ 0) || !decide (Cpp.size b ≠ 0)) = true) : 1 ≤ a.size ∧ 1 ≤ b.size := by
+  simp [Cpp.size] at h
+  obtain ⟨h1, h2⟩ := h
+  exact ⟨Nat.pos_of_ne_zero (fun e => h1 (Array.eq_empty_of_size_eq_zero e)),
+    Nat.pos_of_ne_zero (fun e => h2 (Array.eq_empty_of_size_eq_zero e))⟩
+
+theorem pow_log2_of_bitCeil (N : Nat) : Cpp.bitCeil N = 2 ^ Nat.log2 (Cpp.bitCeil N) := by
+  obtain ⟨_, ⟨k, hk⟩, _⟩ := Cpp.bitCeil_spec N
+  rw [hk, Nat.log2_two_pow]
+
+theorem convolution_rvalue_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt m)) (hm31 : m.toNat < 2 ^ 31)
+    (hVa : ∀ i, i < a.size → V a[i]!) (hVb : ∀ i, i < b.size → V b[i]!)
+    (hdiv : 1 ≤ a.size → 1 ≤ b.size → Cpp.bitCeil (a.size + b.size - 1) ∣ m.toNat - 1) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.convolution_vec_rvalue_vec_rvalue a b
+    ⦃⇓ r k => ⌜r.size = (if a.size = 0 ∨ b.size = 0 then 0 else a.size + b.size - 1) ∧ (∀ i, i < r.size → V r[i]!) ∧
+      (∀ k', k' < r.size → z r[k']! = conv (fun i => z a[i]!) (fun j => z b[j]!) a.size b.size k') ∧
+      k ≤ t + 20000 + 4500 * m.toNat + 3 * ((4 * Cpp.bitCeil (a.size + b.size - 1) + 4) *
+        Nat.log2 (Cpp.bitCeil (a.size + b.size - 1))) + 5 * Cpp.bitCeil (a.size + b.size - 1) +
+        62 * (a.size + b.size + 1)⌝⦄ := by
+  mvcgen [cp.convolution_vec_rvalue_vec_rvalue, mod_triple, convolution_naive_spec, convolution_fft_triple]
+  case vc1.isTrue =>
+    rename_i k0 hk0 _ _ hemp
+    simp +zetaDelta only [Cpp.size, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_not,
+      Int.natCast_eq_zero] at hemp
+    have hc : a.size = 0 ∨ b.size = 0 := hemp
+    simp only [List.size_toArray, List.length_nil, if_pos hc]
+    refine ⟨trivial, fun i hi => absurd hi (by simp), fun i hi => absurd hi (by simp), by omega⟩
+  case vc2.ha => rename_i hne _ _ _ _ _ _; exact (nonempty_of a b hne).1
+  case vc3.hb => rename_i hne _ _ _ _ _ _; exact (nonempty_of a b hne).2
+  case vc8.ha => rename_i hne _ _ _ _ _ _; exact (nonempty_of a b hne).1
+  case vc9.hb => rename_i hne _ _ _ _ _ _; exact (nonempty_of a b hne).2
+  case vc12.hbc => exact pow_log2_of_bitCeil _
+  case vc13.hh =>
+    rename_i hne _ _ _ _ _ _
+    obtain ⟨ha1, hb1⟩ := nonempty_of a b hne
+    exact log2_le_ctz _ hm31 hfp.out.two_le (pow_log2_of_bitCeil _) (hdiv ha1 hb1)
+  case vc6.isFalse.post.success.isTrue.isTrue.post.success =>
+    rename_i k0 hk0 _ _ hne _ r1 k1 hr hchk hmin res k
+    obtain ⟨ha1, hb1⟩ := nonempty_of a b hne
+    intro hs hV hz hk
+    simp only [if_neg (show ¬(a.size = 0 ∨ b.size = 0) by omega)]
+    refine ⟨hs, hV, hz, ?_⟩
+    simp +zetaDelta only [Cpp.size, decide_eq_true_eq] at hmin
+    have hb : (a.size + 1) * (b.size + 1) ≤ 61 * (a.size + b.size + 1) := by
+      rcases le_total a.size b.size with h' | h'
+      · have : a.size ≤ 60 := by omega
+        nlinarith
+      · have : b.size ≤ 60 := by omega
+        nlinarith
+    omega
+  case vc14.isFalse.post.success.isTrue.isFalse.post.success =>
+    rename_i k0 hk0 _ _ hne _ r1 k1 hr hchk hmin res k
+    obtain ⟨ha1, hb1⟩ := nonempty_of a b hne
+    intro hs hV hz hk
+    simp only [if_neg (show ¬(a.size = 0 ∨ b.size = 0) by omega)]
+    refine ⟨hs, hV, hz, ?_⟩
+    rw [← pow_log2_of_bitCeil] at hk
+    omega
+  case vc15.isFalse.post.success.isFalse =>
+    rename_i k0 hk0 _ _ hne _ r1 k1 hr hchk
+    exfalso
+    obtain ⟨ha1, hb1⟩ := nonempty_of a b hne
+    have hd := hdiv ha1 hb1
+    have h2 := hfp.out.two_le
+    have hNZ := (Cpp.bitCeil_spec (a.size + b.size - 1)).1
+    have hZm := Nat.le_of_dvd (by omega) hd
+    apply hchk
+    simp +zetaDelta only [Cpp.size, decide_eq_true_eq]
+    rw [show (a.size : Int) + (b.size : Int) - 1 = ((a.size + b.size - 1 : Nat) : Int) by omega,
+      zval' _ (by omega) (by omega), hr.1]
+    have hz : (UInt32.ofInt ((Cpp.bitCeil (a.size + b.size - 1) : Nat) : Int)).toNat = Cpp.bitCeil (a.size + b.size - 1) := by
+      simp [UInt32.ofInt]; omega
+    obtain ⟨_, _, hme⟩ := cz_facts hm31 h2
+    apply UInt32.toNat_inj.1
+    rw [UInt32.toNat_mod, hz, hme]
+    simp only [UInt32.toNat_zero]
+    exact Nat.mod_eq_zero_of_dvd hd
+
 end Proofs.Cpp.Convolution
