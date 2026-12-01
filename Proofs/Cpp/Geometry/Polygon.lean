@@ -238,4 +238,145 @@ theorem in_polygon_spec (p : cp.Vec2 Rat) (poly : Array (cp.Vec2 Rat)) (t : Nat)
     by_cases h : crossCount p poly poly.size % 2 = 1 <;> simp [h] <;> omega
   all_goals trivial
 
+/-! ## Every `T` (for integers the slope uses C++'s truncating division) -/
+
+/-- Edge `i → i+1` crosses the vertical ray down from `p` (the even-odd rule; x ranges shifted left by `EPS`). -/
+def crossesT [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [Cpp.ToReal T] (p : cp.Vec2 T)
+    (poly : Array (cp.Vec2 T)) (i : Nat) : Prop :=
+  let a := poly[i]!
+  let b := poly[nxt poly.size i]!
+  signVal (a.x - b.x) ≠ 0 ∧
+    ((Cpp.ToReal.toReal a.x - cp.EPS < Cpp.ToReal.toReal p.x ∧ Cpp.ToReal.toReal p.x < Cpp.ToReal.toReal b.x - cp.EPS) ∨
+      (Cpp.ToReal.toReal b.x - cp.EPS < Cpp.ToReal.toReal p.x ∧ Cpp.ToReal.toReal p.x < Cpp.ToReal.toReal a.x - cp.EPS)) ∧
+    lineYT ⟨a, b⟩ p.x < p.y
+
+instance [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [DecidableLT T] [Cpp.ToReal T] (p : cp.Vec2 T)
+    (poly : Array (cp.Vec2 T)) (i : Nat) : Decidable (crossesT p poly i) := by
+  unfold crossesT; infer_instance
+
+def crossCountT [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [DecidableLT T] [Cpp.ToReal T]
+    (p : cp.Vec2 T) (poly : Array (cp.Vec2 T)) (m : Nat) : Nat :=
+  ((Finset.range m).filter (fun i => crossesT p poly i)).card
+
+theorem crossCountT_succ [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [DecidableLT T] [Cpp.ToReal T]
+    (p : cp.Vec2 T) (poly : Array (cp.Vec2 T)) (m : Nat) :
+    crossCountT p poly (m + 1) = crossCountT p poly m + (if crossesT p poly m then 1 else 0) := by
+  unfold crossCountT
+  rw [Finset.range_add_one, Finset.filter_insert]
+  split
+  · rw [Finset.card_insert_of_notMem (by simp)]
+  · simp
+
+theorem in_polygon_specT [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [DecidableLT T] [Cpp.ToReal T]
+    (p : cp.Vec2 T) (poly : Array (cp.Vec2 T)) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.in_polygon p poly
+    ⦃⇓ r k => ⌜r = decide (crossCountT p poly poly.size % 2 = 1) ∧ k ≤ t + 1 + 12 * poly.size⌝⦄ := by
+  mvcgen [cp.in_polygon, sign_spec, GeometryLine.init_spec, find_point_specT]
+  case inv1 =>
+    exact ⇓⟨xs, cnt⟩ k => ⌜cnt = (crossCountT p poly xs.prefix.length : Int) ∧ k ≤ t + 1 + 12 * xs.prefix.length⌝
+  case vc1.step.post.success.isTrue =>
+    rename_i _ _ pref cur _ hs b k hinv _ r hr0 k1 hr
+    obtain ⟨hb, hk⟩ := hinv
+    dsimp only at hb hk ⊢
+    have hc := range_cursor hs
+    have hp := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hp ⊢
+    subst hc
+    obtain ⟨rfl, rfl⟩ := hr
+    simp +zetaDelta only [decide_eq_true_eq, Cpp.get_eq, Int.toNat_natCast, idx_next poly _ hp] at hr0 ⊢
+    simp only [List.length_append, List.length_singleton, crossCountT_succ]
+    refine ⟨?_, by omega⟩
+    rw [if_neg (fun h => h.1 hr0)]; simpa using hb
+  case vc2.hpq =>
+    rename_i _ _ pref cur _ hs b k hinv _ r hr0 _ hrange k1 hr
+    have hc := range_cursor hs
+    have hp := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hp
+    subst hc
+    obtain ⟨rfl, _⟩ := hr
+    simp +zetaDelta only [decide_eq_true_eq, Cpp.get_eq, Int.toNat_natCast, idx_next poly _ hp,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_false_iff_not, Bool.not_eq_true] at *
+    unfold eqVal; simp [hr0]
+  case vc3.hv =>
+    rename_i _ _ pref cur _ hs b k hinv _ r hr0 _ hrange k1 hr ln k2 hln
+    have hc := range_cursor hs
+    have hp := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hp
+    subst hc
+    obtain ⟨rfl, _⟩ := hr
+    obtain ⟨rfl, _⟩ := hln
+    simp +zetaDelta only [decide_eq_true_eq, Cpp.get_eq, Int.toNat_natCast, idx_next poly _ hp,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_false_iff_not, Bool.not_eq_true] at *
+    exact hr0
+  case vc4.step.post.success.isFalse.isTrue.post.success.post.success.isTrue =>
+    rename_i _ _ pref cur _ hs b k hinv _ r hr0 _ hrange k1 hr ln k2 hln y k3 hy hlt _
+    obtain ⟨hb, hk⟩ := hinv
+    dsimp only at hb hk ⊢
+    have hc := range_cursor hs
+    have hp := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hp ⊢
+    subst hc
+    obtain ⟨rfl, hk1⟩ := hr
+    obtain ⟨rfl, hk2⟩ := hln
+    obtain ⟨rfl, hk3⟩ := hy
+    simp +zetaDelta only [decide_eq_true_eq, Cpp.get_eq, Int.toNat_natCast, idx_next poly _ hp,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_false_iff_not, Bool.not_eq_true] at *
+    simp only [List.length_append, List.length_singleton, crossCountT_succ]
+    refine ⟨?_, by omega⟩
+    have hr' : (Cpp.ToReal.toReal poly[pref.length]!.x - cp.EPS < Cpp.ToReal.toReal p.x ∧
+          Cpp.ToReal.toReal p.x < Cpp.ToReal.toReal poly[nxt poly.size pref.length]!.x - cp.EPS) ∨
+        (Cpp.ToReal.toReal poly[nxt poly.size pref.length]!.x - cp.EPS < Cpp.ToReal.toReal p.x ∧
+          Cpp.ToReal.toReal p.x < Cpp.ToReal.toReal poly[pref.length]!.x - cp.EPS) := by
+      rcases hrange with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Or.inl ⟨of_decide_eq_true h1, h2⟩
+      · exact Or.inr ⟨h1, of_decide_eq_true h2⟩
+    rw [if_pos ⟨hr0, hr', hlt⟩, hb]; push_cast; ring
+  case vc5.step.post.success.isFalse.isTrue.post.success.post.success.isFalse =>
+    rename_i _ _ pref cur _ hs b k hinv _ r hr0 _ hrange k1 hr ln k2 hln y k3 hy hlt
+    obtain ⟨hb, hk⟩ := hinv
+    dsimp only at hb hk ⊢
+    have hc := range_cursor hs
+    have hp := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hp ⊢
+    subst hc
+    obtain ⟨rfl, hk1⟩ := hr
+    obtain ⟨rfl, hk2⟩ := hln
+    obtain ⟨rfl, hk3⟩ := hy
+    simp +zetaDelta only [decide_eq_true_eq, Cpp.get_eq, Int.toNat_natCast, idx_next poly _ hp,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_false_iff_not, Bool.not_eq_true] at *
+    simp only [List.length_append, List.length_singleton, crossCountT_succ]
+    refine ⟨?_, by omega⟩
+    rw [if_neg (fun h => hlt h.2.2), hb]; simp
+  case vc7.step.post.success.isFalse.isFalse.isFalse =>
+    rename_i _ _ pref cur _ hs b k hinv _ r hr0 _ hrange k1 hr _
+    obtain ⟨hb, hk⟩ := hinv
+    dsimp only at hb hk ⊢
+    have hc := range_cursor hs
+    have hp := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hp ⊢
+    subst hc
+    obtain ⟨rfl, hk1⟩ := hr
+    simp +zetaDelta only [decide_eq_true_eq, Cpp.get_eq, Int.toNat_natCast, idx_next poly _ hp,
+      Bool.and_eq_true, Bool.or_eq_true, decide_eq_false_iff_not, Bool.not_eq_true] at *
+    simp only [List.length_append, List.length_singleton, crossCountT_succ]
+    refine ⟨?_, by omega⟩
+    rw [if_neg (fun h => hrange (by
+      rcases h.2.1 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Or.inl ⟨decide_eq_true h1, h2⟩
+      · exact Or.inr ⟨h1, decide_eq_true h2⟩)), hb]; simp
+  case vc8.pre => simp [crossCountT]; omega
+  case vc9.post.success =>
+    rename_i _ _ r k hinv
+    obtain ⟨hr, hk⟩ := hinv
+    dsimp only at hr hk
+    simp +zetaDelta only [Cpp.size, range_length, sub_zero, Int.toNat_natCast] at hr hk
+    refine ⟨?_, hk⟩
+    rw [hr]
+    have : Cpp.land ((crossCountT p poly poly.size : Nat) : Int) 1 = ((crossCountT p poly poly.size % 2 : Nat) : Int) := by
+      simp [Cpp.land]
+    rw [this]
+    have h2 := Nat.mod_lt (crossCountT p poly poly.size) (show 0 < 2 by norm_num)
+    by_cases h : crossCountT p poly poly.size % 2 = 1 <;> simp [h] <;> omega
+  all_goals trivial
+
 end Proofs.Cpp.GeometryPolygon

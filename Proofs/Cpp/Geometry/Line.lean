@@ -125,4 +125,64 @@ theorem lineY_on (l : cp.Line Rat) (x : Rat) (hv : l.p.x ≠ l.q.x) :
   field_simp
   ring
 
+/-! ## Every `T`: the formulas (for integers with C++'s truncating division) -/
+
+/-- The cross product of the two directions, in `T`. -/
+def dirCrossT [Sub T] [Mul T] (l m : cp.Line T) : T :=
+  (l.q.x - l.p.x) * (m.q.y - m.p.y) - (l.q.y - l.p.y) * (m.q.x - m.p.x)
+
+/-- The parameters as the C++ code computes them, in `T`. -/
+def paramsT [Sub T] [Mul T] [Neg T] [Div T] (l m : cp.Line T) : T × T :=
+  let a := l.q.x - l.p.x
+  let b := -(m.q.x - m.p.x)
+  let c := l.q.y - l.p.y
+  let d := -(m.q.y - m.p.y)
+  let e := m.p.x - l.p.x
+  let f := m.p.y - l.p.y
+  let g := a * d - b * c
+  ((d * e - b * f) / g, (a * f - c * e) / g)
+
+theorem vector_intersection_specT [Sub T] [Mul T] [Neg T] [Div T] [Cpp.ToReal T] (l m : cp.Line T) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.vector_intersection l m
+    ⦃⇓ r k => ⌜r = (if signVal (dirCrossT l m) = 0 then none else some (paramsT l m)) ∧ k ≤ t + 7⌝⦄ := by
+  mvcgen [cp.vector_intersection, op_sub_spec, cross_spec, sign_spec]
+  all_goals (casesm* _ ∧ _; subst_vars; simp_all +zetaDelta [dirCrossT, paramsT]; try omega)
+
+/-- `line_intersection` for every `T`: `l.p + (l.q - l.p) s` at the computed parameter. -/
+def meetT [Add T] [Sub T] [Mul T] [Neg T] [Div T] (l m : cp.Line T) : cp.Vec2 T :=
+  ⟨l.p.x + (l.q.x - l.p.x) * (paramsT l m).1, l.p.y + (l.q.y - l.p.y) * (paramsT l m).1⟩
+
+theorem line_intersection_specT [Add T] [Sub T] [Mul T] [Neg T] [Div T] [Cpp.ToReal T] (l m : cp.Line T) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.line_intersection l m
+    ⦃⇓ r k => ⌜r = (if signVal (dirCrossT l m) = 0 then none else some (meetT l m)) ∧ k ≤ t + 14⌝⦄ := by
+  mvcgen [cp.line_intersection, vector_intersection_specT, op_sub_spec, op_mul_T_spec, op_add_spec,
+    optionalValue_some_spec]
+  all_goals (casesm* _ ∧ _; subst_vars; simp_all +zetaDelta [meetT]; try omega)
+  all_goals (mvcgen [optionalValue_some_spec, op_sub_spec, op_mul_T_spec, op_add_spec]
+             all_goals (casesm* _ ∧ _; subst_vars; simp_all +zetaDelta [meetT]; try omega))
+
+def segValT [Zero T] [One T] [Add T] [Sub T] [Mul T] [Neg T] [Div T] [LT T] [DecidableLT T] [Cpp.ToReal T]
+    (l m : cp.Line T) : Option (cp.Vec2 T) :=
+  if signVal (dirCrossT l m) = 0 then none
+  else if (paramsT l m).1 < 0 ∨ 1 < (paramsT l m).1 ∨ (paramsT l m).2 < 0 ∨ 1 < (paramsT l m).2 then none
+  else some (meetT l m)
+
+theorem segment_intersection_specT [Zero T] [One T] [Add T] [Sub T] [Mul T] [Neg T] [Div T] [LT T] [DecidableLT T]
+    [Cpp.ToReal T] (l m : cp.Line T) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.segment_intersection l m ⦃⇓ r k => ⌜r = segValT l m ∧ k ≤ t + 14⌝⦄ := by
+  mvcgen [cp.segment_intersection, vector_intersection_specT, op_sub_spec, op_mul_T_spec, op_add_spec,
+    optionalValue_some_spec]
+  all_goals (casesm* _ ∧ _; subst_vars; simp_all +zetaDelta [segValT, meetT]; try omega)
+  all_goals (mvcgen [optionalValue_some_spec, op_sub_spec, op_mul_T_spec, op_add_spec]
+             all_goals (casesm* _ ∧ _; subst_vars; simp_all +zetaDelta [segValT, meetT]; try omega))
+
+def lineYT [Add T] [Sub T] [Mul T] [Div T] (l : cp.Line T) (x : T) : T :=
+  (l.q.y - l.p.y) / (l.q.x - l.p.x) * x + (l.p.y - (l.q.y - l.p.y) / (l.q.x - l.p.x) * l.p.x)
+
+theorem find_point_specT [Add T] [Sub T] [Mul T] [Div T] [Cpp.ToReal T] (l : cp.Line T) (x : T)
+    (hv : signVal (l.p.x - l.q.x) ≠ 0) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.find_point l x ⦃⇓ r k => ⌜r = lineYT l x ∧ k = t + 2⌝⦄ := by
+  mvcgen [cp.find_point, sign_spec]
+  all_goals (casesm* _ ∧ _; subst_vars; simp_all +zetaDelta [lineYT]; try omega)
+
 end Proofs.Cpp.GeometryLine
