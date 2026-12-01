@@ -569,7 +569,7 @@ theorem log2_le_ctz (Z : Nat) (hm31 : m.toNat < 2 ^ 31) (h2 : 2 ≤ m.toNat) (hZ
   rw [← hme] at h1
   exact hmax hlt h1
 
-theorem nonempty_of (a b : Array (cp.ModInt m))
+theorem nonempty_of {α : Type} (a b : Array α)
     (h : ¬(!decide (Cpp.size a ≠ 0) || !decide (Cpp.size b ≠ 0)) = true) : 1 ≤ a.size ∧ 1 ≤ b.size := by
   simp [Cpp.size] at h
   obtain ⟨h1, h2⟩ := h
@@ -647,5 +647,197 @@ theorem convolution_rvalue_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModI
     rw [UInt32.toNat_mod, hz, hme]
     simp only [UInt32.toNat_zero]
     exact Nat.mod_eq_zero_of_dvd hd
+
+theorem convolution_rvalue_triple [Fact m.toNat.Prime] (a b : Array (cp.ModInt m)) (hm31 : m.toNat < 2 ^ 31)
+    (hVa : ∀ i, i < a.size → V a[i]!) (hVb : ∀ i, i < b.size → V b[i]!)
+    (hdiv : 1 ≤ a.size → 1 ≤ b.size → Cpp.bitCeil (a.size + b.size - 1) ∣ m.toNat - 1) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.convolution_vec_rvalue_vec_rvalue a b
+    ⦃⇓ r k => ⌜r.size = (if a.size = 0 ∨ b.size = 0 then 0 else a.size + b.size - 1) ∧ (∀ i, i < r.size → V r[i]!) ∧
+      (∀ k', k' < r.size → z r[k']! = conv (fun i => z a[i]!) (fun j => z b[j]!) a.size b.size k') ∧
+      k ≤ t + 20000 + 4500 * m.toNat + 3 * ((4 * Cpp.bitCeil (a.size + b.size - 1) + 4) *
+        Nat.log2 (Cpp.bitCeil (a.size + b.size - 1))) + 5 * Cpp.bitCeil (a.size + b.size - 1) +
+        62 * (a.size + b.size + 1)⌝⦄ :=
+  convolution_rvalue_spec a b hm31 hVa hVb hdiv t
+
+theorem conv_congr {F : Type} [_root_.Field F] (a a' b b' : ℕ → F) (n nb : ℕ) (ha : ∀ i, i < n → a i = a' i)
+    (hb : ∀ j, j < nb → b j = b' j) (k : ℕ) : conv a b n nb k = conv a' b' n nb k := by
+  unfold conv
+  apply Finset.sum_congr rfl
+  intro i hi
+  split
+  · rename_i hc; rw [ha i (Finset.mem_range.1 hi), hb _ hc.2]
+  · rfl
+
+/-- One step of a loop filling `arr[L] = f L`. -/
+theorem fill_step {β : Type} [Inhabited β] (arr : Array β) (f : ℕ → β) (Z L : Nat) (hL : L < Z) (hsz : arr.size = Z)
+    (hv : ∀ i, i < Z → arr[i]! = if i < L then f i else default) :
+    (Cpp.set arr (L : Int) (f L)).size = Z ∧
+    ∀ i, i < Z → (Cpp.set arr (L : Int) (f L))[i]! = if i < L + 1 then f i else default := by
+  refine ⟨by simp [hsz], fun i hi => ?_⟩
+  rw [Cpp.getElemBang_set _ _ _ _ (by simp; omega)]
+  simp only [Int.toNat_natCast]
+  split
+  · rename_i he; subst he; rw [if_pos (by omega)]
+  · rename_i he; rw [hv i hi]
+    by_cases h1 : i < L
+    · rw [if_pos h1, if_pos (by omega)]
+    · rw [if_neg h1, if_neg (by omega)]
+
+theorem replicate_fill {β : Type} [Inhabited β] (n : Nat) :
+    (Cpp.replicate (n : Int) (default : β)).size = n ∧
+    ∀ i, i < n → (Cpp.replicate (n : Int) (default : β))[i]! = if i < 0 then default else default := by
+  refine ⟨by simp, fun i hi => ?_⟩
+  simp only [Cpp.replicate, Int.toNat_natCast, getElem!_def, Array.getElem?_replicate]
+  simp [hi]
+
+section Generic
+variable {T : Type} [Inhabited T] [NatCast T] [Cpp.Conv T (cp.ModInt m)]
+
+theorem convolution_vec_vec_spec [Fact m.toNat.Prime] (a b : Array T) (hm31 : m.toNat < 2 ^ 31)
+    (hcv : ∀ x : T, V (Cpp.Conv.conv x : cp.ModInt m))
+    (hdiv : 1 ≤ a.size → 1 ≤ b.size → Cpp.bitCeil (a.size + b.size - 1) ∣ m.toNat - 1) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.convolution_vec_vec (mod := m) a b
+    ⦃⇓ r k => ⌜r.size = (if a.size = 0 ∨ b.size = 0 then 0 else a.size + b.size - 1) ∧
+      (∀ k', k' < r.size → r[k']! = (((conv (fun i => z (Cpp.Conv.conv a[i]! : cp.ModInt m))
+        (fun j => z (Cpp.Conv.conv b[j]! : cp.ModInt m)) a.size b.size k').val : Nat) : T)) ∧
+      k ≤ t + 30000 + 4500 * m.toNat + 3 * ((4 * Cpp.bitCeil (a.size + b.size - 1) + 4) *
+        Nat.log2 (Cpp.bitCeil (a.size + b.size - 1))) + 5 * Cpp.bitCeil (a.size + b.size - 1) +
+        70 * (a.size + b.size + 1)⌝⦄ := by
+  have h2 := (Fact.out : m.toNat.Prime).two_le
+  mvcgen [cp.convolution_vec_vec, mod_triple, get_triple, convolution_rvalue_triple]
+  case inv1 =>
+    exact ⇓⟨xs, arr⟩ k => ⌜arr.size = a.size ∧ (∀ i, i < a.size → arr[i]! =
+      if i < xs.prefix.length then (Cpp.Conv.conv a[i]! : cp.ModInt m) else default) ∧
+      k ≤ t + 3 + a.size + b.size + xs.prefix.length⌝
+  case inv2 =>
+    exact ⇓⟨xs, arr⟩ k => ⌜arr.size = b.size ∧ (∀ i, i < b.size → arr[i]! =
+      if i < xs.prefix.length then (Cpp.Conv.conv b[i]! : cp.ModInt m) else default) ∧
+      k ≤ t + 3 + 2 * a.size + b.size + xs.prefix.length⌝
+  case inv3 =>
+    rename_i _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ c2 _ k2 _ _
+    exact ⇓⟨xs, arr⟩ k => ⌜arr.size = a.size + b.size - 1 ∧ (∀ i, i < a.size + b.size - 1 → arr[i]! =
+      if i < xs.prefix.length then ((c2[i]!.x.toNat : Nat) : T) else default) ∧
+      k ≤ k2 + (a.size + b.size - 1) + 2 * xs.prefix.length⌝
+  case vc1.isTrue =>
+    rename_i k0 hk0 _ _ hemp
+    simp +zetaDelta only [Cpp.size, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_not,
+      Int.natCast_eq_zero] at hemp
+    have hc : a.size = 0 ∨ b.size = 0 := hemp
+    simp only [List.size_toArray, List.length_nil, if_pos hc]
+    refine ⟨trivial, fun i hi => absurd hi (by simp), by omega⟩
+  case vc2.step =>
+    rename_i _ _ _ _ _ _ _ _ _ _ _ _ pref cur _ hs arr k hinv _
+    obtain ⟨hsz, hv, hk⟩ := hinv
+    dsimp only at hsz hv hk ⊢
+    have hc := range_cursor hs
+    have hpl := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hpl ⊢
+    subst hc
+    simp only [List.length_append, List.length_singleton, Cpp.get_eq, Int.toNat_natCast]
+    obtain ⟨r1, r2⟩ := fill_step arr (fun i => (Cpp.Conv.conv a[i]! : cp.ModInt m)) _ _ hpl hsz hv
+    exact ⟨r1, r2, by omega⟩
+  case vc4.step =>
+    rename_i _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ pref cur _ hs arr k hinv _
+    obtain ⟨hsz, hv, hk⟩ := hinv
+    dsimp only at hsz hv hk ⊢
+    have hc := range_cursor hs
+    have hpl := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hpl ⊢
+    subst hc
+    simp only [List.length_append, List.length_singleton, Cpp.get_eq, Int.toNat_natCast]
+    obtain ⟨r1, r2⟩ := fill_step arr (fun i => (Cpp.Conv.conv b[i]! : cp.ModInt m)) _ _ hpl hsz hv
+    exact ⟨r1, r2, by omega⟩
+  case vc3.isFalse.post.success.isTrue.pre =>
+    rename_i k0 hk0 _ _ hne _ rm km hrm hchk _ _
+    simp +zetaDelta only [Cpp.size, Int.toNat_natCast]
+    obtain ⟨r1, r2⟩ := replicate_fill (β := cp.ModInt m) a.size
+    refine ⟨r1, fun i hi => by rw [r2 i hi]; simp, by simp; omega⟩
+  case vc5.isFalse.post.success.isTrue.post.success.pre =>
+    rename_i k0 hk0 _ _ hne _ rm km hrm hchk _ _ a2r k1 hinv1
+    obtain ⟨_, _, hk1⟩ := hinv1
+    dsimp only at hk1
+    simp +zetaDelta only [Cpp.size, Int.toNat_natCast, range_length, sub_zero] at hk1 ⊢
+    obtain ⟨r1, r2⟩ := replicate_fill (β := cp.ModInt m) b.size
+    refine ⟨r1, fun i hi => by rw [r2 i hi]; simp, by simp; omega⟩
+  case vc7.hVa =>
+    rename_i _ _ _ _ _ _ _ _ _ _ _ _ a2r _ ha2 b2r _ hb2
+    obtain ⟨hs, hv, _⟩ := ha2
+    dsimp only at hs hv
+    simp +zetaDelta only [Cpp.size, Int.toNat_natCast, range_length, sub_zero] at hv
+    intro i hi; rw [hs] at hi; rw [hv i hi, if_pos hi]; exact hcv _
+  case vc8.hVb =>
+    rename_i _ _ _ _ _ _ _ _ _ _ _ _ a2r _ ha2 b2r _ hb2
+    obtain ⟨hs, hv, _⟩ := hb2
+    dsimp only at hs hv
+    simp +zetaDelta only [Cpp.size, Int.toNat_natCast, range_length, sub_zero] at hv
+    intro i hi; rw [hs] at hi; rw [hv i hi, if_pos hi]; exact hcv _
+  case vc9.hdiv =>
+    rename_i _ _ _ _ _ _ _ _ _ _ _ _ a2r _ ha2 b2r _ hb2
+    rw [ha2.1, hb2.1]; exact hdiv
+  case vc10.step.post.success =>
+    rename_i _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ c2 _ _ _ _ pref cur _ hs arr k hinv r6 _ _ hr6
+    obtain ⟨hsz, hv, hk⟩ := hinv
+    dsimp only at hsz hv hk ⊢
+    have hc := range_cursor hs
+    have hpl := range_prefix_length hs
+    simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hpl ⊢
+    have hpl' : pref.length < a.size + b.size - 1 := by omega
+    subst hc
+    obtain ⟨hr6, hk6⟩ := hr6
+    subst hr6
+    simp only [List.length_append, List.length_singleton, Cpp.get_eq, Int.toNat_natCast]
+    obtain ⟨r1, r2⟩ := fill_step arr (fun i => ((c2[i]!.x.toNat : Nat) : T)) _ _ hpl' hsz hv
+    exact ⟨r1, r2, by omega⟩
+  case vc11.isFalse.post.success.isTrue.post.success.post.success.post.success.pre =>
+    rename_i k0 hk0 _ _ hne _ rm km hrm hchk _ _ a2r _ ha2 b2r _ hb2 c2 _ k2 hc2 _
+    obtain ⟨ha1, hb1⟩ := nonempty_of a b hne
+    simp +zetaDelta only [Cpp.size]
+    rw [show (a.size : Int) + (b.size : Int) - 1 = ((a.size + b.size - 1 : Nat) : Int) by omega]
+    obtain ⟨r1, r2⟩ := replicate_fill (β := T) (a.size + b.size - 1)
+    refine ⟨r1, fun i hi => by rw [r2 i hi]; simp, by simp⟩
+  case vc12.isFalse.post.success.isTrue.post.success.post.success.post.success.post.success =>
+    rename_i k0 hk0 _ _ hne _ rm km hrm hchk _ _ a2r k1 ha2 b2r k1' hb2 c2 _ k2 hc2 _ res k hres
+    obtain ⟨ha1, hb1⟩ := nonempty_of a b hne
+    obtain ⟨hsa, hva, hka⟩ := ha2
+    obtain ⟨hsb, hvb, hkb⟩ := hb2
+    obtain ⟨hsc, hVc, hzc, hkc⟩ := hc2
+    obtain ⟨hsr, hvr, hkr⟩ := hres
+    dsimp only at hva hka hvb hkb hvr hkr
+    simp +zetaDelta only [Cpp.size, Int.toNat_natCast, range_length, sub_zero] at hva hka hvb hkb hvr hkr
+    have e : ((a.size : Int) + (b.size : Int) - 1).toNat = a.size + b.size - 1 := by omega
+    rw [e] at hvr hkr
+    rw [hsa, hsb] at hsc hzc hkc
+    simp only [if_neg (show ¬(a.size = 0 ∨ b.size = 0) by omega)] at hsc ⊢
+    refine ⟨hsr, fun k' hk' => ?_, by omega⟩
+    rw [hsr] at hk'
+    rw [hvr k' hk', if_pos hk']
+    congr 1
+    have hval : (z c2[k']!).val = c2[k']!.x.toNat := by
+      unfold z; exact ZMod.val_natCast_of_lt (hVc _ (by omega))
+    rw [conv_congr (fun i => z (Cpp.Conv.conv a[i]! : cp.ModInt m)) (fun i => z a2r[i]!)
+      (fun j => z (Cpp.Conv.conv b[j]! : cp.ModInt m)) (fun j => z b2r[j]!) a.size b.size
+      (fun i hi => by rw [hva i hi, if_pos hi]) (fun j hj => by rw [hvb j hj, if_pos hj]),
+      ← hzc k' (by omega), hval]
+  case vc16.isFalse.post.success.isFalse =>
+    rename_i k0 hk0 _ _ hne _ r1 k1 hr hchk
+    exfalso
+    obtain ⟨ha1, hb1⟩ := nonempty_of a b hne
+    have hd := hdiv ha1 hb1
+    have hNZ := (Cpp.bitCeil_spec (a.size + b.size - 1)).1
+    have hZm := Nat.le_of_dvd (by omega) hd
+    apply hchk
+    simp +zetaDelta only [Cpp.size, decide_eq_true_eq]
+    rw [show (a.size : Int) + (b.size : Int) - 1 = ((a.size + b.size - 1 : Nat) : Int) by omega,
+      zval' _ (by omega) (by omega), hr.1]
+    have hz : (UInt32.ofInt ((Cpp.bitCeil (a.size + b.size - 1) : Nat) : Int)).toNat = Cpp.bitCeil (a.size + b.size - 1) := by
+      simp [UInt32.ofInt]; omega
+    obtain ⟨_, _, hme⟩ := cz_facts hm31 h2
+    apply UInt32.toNat_inj.1
+    rw [UInt32.toNat_mod, hz, hme]
+    simp only [UInt32.toNat_zero]
+    exact Nat.mod_eq_zero_of_dvd hd
+  all_goals trivial
+
+end Generic
 
 end Proofs.Cpp.Convolution
