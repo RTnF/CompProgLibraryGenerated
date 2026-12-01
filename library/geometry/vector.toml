@@ -1,0 +1,18 @@
+name = "geometry_vector"
+source = "geometry/vector.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.GeometryVector"
+proof = "Proofs/Cpp/GeometryVector.lean"
+model = "Proofs/Cpp/Gen/GeometryVector.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/geometry_vector.cpp"]
+sanitizers = true
+spec = "docs/geometry_vector.md"
+standard = "c++23"
+source_sha256 = "44d2916b08ece7c7d9e5088e78f938523be58ed7d619575306693ef4133fd93d"
+public_declarations = ["ClassTemplateDecl:Vec2", "FunctionTemplateDecl:sign<T>", "VarDecl:EPS"]
+
+[diff]
+instances = [{ T = "long long" }]
+cases = "tests/diff/geometry_vector.py"

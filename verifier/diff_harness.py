@@ -649,6 +649,39 @@ class Harness:
             out.append(f"instance : {text} := {body}")
         return out
 
+    def value_classes(self):
+        """The classes whose values are printed inside returned optionals, vectors or pairs: their public fields."""
+        records = {info.name for info, *_ in self.record_bindings.values()}
+        return [item for kind, item in self.tr.order if kind == "class" and not item.model_only
+                and item.name not in records and item.name not in self.tr.nested_record_names
+                and all(t in self.instance for t in item.tparams)
+                and all(name in item.public_fields for name, _, _ in item.fields)]
+
+    def cpp_value_class_printers(self):
+        out = []
+        for info in self.value_classes():
+            prints = " ".join(f"pr(m.{f});" for f, _, _ in info.fields)
+            reads = " ".join(f"rd(m.{f});" for f, _, _ in info.fields)
+            cpp = self.cpp_class(info)
+            out.append(f"namespace cp {{ inline void pr(const {cpp} &m); inline void rd({cpp} &m);")
+            out.append(f"inline void pr(const {cpp} &m) {{ using difftest::pr; {prints} }}")
+            out.append(f"inline void rd({cpp} &m) {{ using difftest::rd; {reads} }} }}")
+        return out
+
+    def lean_value_class_printers(self):
+        out = []
+        for info in self.value_classes():
+            ty = lt.Ty("cls", info.name, tuple(lt.Ty("tparam", t) for t in info.tparams))
+            fields = " ++ ".join(f"DiffTest.Pr.pr m.{lt.lean_name(f)}" for f, _, _ in info.fields) or '""'
+            lty = self.lean_type_inst(ty)
+            out.append(f"instance : DiffTest.Pr {lty} where\n  pr m := {fields}")
+            names = [f"f{i}" for i in range(len(info.fields))]
+            subst_ty = lambda t: self.lean_type_inst(lt.subst(t, list(info.tparams), list(ty.args)))
+            body = "".join(f"    let ({n}, ts) ← (Rd.rd ts : Option ({subst_ty(fty)} × List String))\n"
+                           for n, (_, fty, _) in zip(names, info.fields))
+            out.append(f"instance : DiffTest.Rd {lty} where\n  rd ts := do\n{body}    some (⟨{', '.join(names)}⟩, ts)")
+        return out
+
     def cpp_class(self, info):
         args = [self.instance[t] for t in info.tparams]
         if info.name in self.tr.nested_record_names:
@@ -668,7 +701,7 @@ class Harness:
                          "char" if "char" in self.instance.values() else "signed char"))
                        .replace("@@CHAR_SIGNED@@", "false" if self.stream_unsigned else "true")
                      if self.stream_character else "") if self.has_streams else ""),
-                 *self.cpp_record_io(), "int main() {", "  std::string cmd, name;"]
+                 *self.cpp_record_io(), *self.cpp_value_class_printers(), "int main() {", "  std::string cmd, name;"]
         classes = [item for kind, item in self.tr.order if kind == "class" and not item.model_only
                    and (self.selected_calls is None or any(info is item for info, _ in self.callables()))]
         checked_traits = {packet for fn in self.tr.built_functions.values()
@@ -724,6 +757,8 @@ class Harness:
                 else:
                     t = {"istream": "std::istringstream", "ostream": "std::ostringstream"}.get(pty.kind,
                                                                                           cpp_value_type(q, self.instance))
+                    for alias in (a.removesuffix("<>") for a in self.tr.aliases if a.endswith("<>")):
+                        t = re.sub(rf"(?<!::)\b{alias}<", f"cp::{alias}<", t)   # an alias template of the source
                     starts = [cpp for _info, cpp, _, _, _ in self.record_bindings.values() if cpp == t]
                     if starts:
                         # A bound class need not have a default constructor: start from its e() or id().
@@ -912,7 +947,8 @@ class Harness:
                                       f'Proofs.Cpp.ModToUInt32 "{parameter}" {self.lean_instance[parameter]} := {value}')
         lines = [f"import {self.lean_module}", *(f"import {mod}" for _, mod in self.bindings),
                  *(f"import {mod}" for mod in self.lean_imports), LEAN_PRELUDE, streams, integer_ops, *numeric_traits, *type_traits, *remainder_bindings, "open Proofs.Cpp.Gen", *facts,
-                 "namespace DiffTest", *self.lean_record_instances(requirements), "end DiffTest", "",
+                 "namespace DiffTest", *self.lean_record_instances(requirements),
+                 *self.lean_value_class_printers(), "end DiffTest", "",
                  "structure Objects where"]
         state_ty = self.tr.global_state_name
         if self.tr.static_family is not None:

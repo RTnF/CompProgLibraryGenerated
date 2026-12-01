@@ -1,0 +1,18 @@
+name = "geometry_line"
+source = "geometry/line.hpp"
+dependencies = ["geometry_vector"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.GeometryLine"
+proof = "Proofs/Cpp/GeometryLine.lean"
+model = "Proofs/Cpp/Gen/GeometryLine.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/geometry_line.cpp"]
+sanitizers = true
+spec = "docs/geometry_line.md"
+standard = "c++23"
+source_sha256 = "55c49db5a0c54dc5c893bd5f14f3d4c03c0a3d8eb56f96e51ec8a9f9abb7a291"
+public_declarations = ["ClassTemplateDecl:Line", "ClassTemplateDecl:Vec2", "FunctionTemplateDecl:find_point<Line>", "FunctionTemplateDecl:line_intersection<Line>", "FunctionTemplateDecl:segment_intersection<Line>", "FunctionTemplateDecl:sign<T>", "FunctionTemplateDecl:vector_intersection<Line>", "VarDecl:EPS"]
+
+[diff]
+instances = [{ T = "long long" }]
+cases = "tests/diff/geometry_line.py"

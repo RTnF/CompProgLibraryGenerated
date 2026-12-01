@@ -1,0 +1,18 @@
+name = "geometry_polygon"
+source = "geometry/polygon.hpp"
+dependencies = ["geometry_vector", "geometry_line"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.GeometryPolygon"
+proof = "Proofs/Cpp/GeometryPolygon.lean"
+model = "Proofs/Cpp/Gen/GeometryPolygon.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/geometry_polygon.cpp"]
+sanitizers = true
+spec = "docs/geometry_polygon.md"
+standard = "c++23"
+source_sha256 = "3c4922cbacd48d03e2648d3ab3d87aa20abf0fae38d0b00196fd998035c5732c"
+public_declarations = ["ClassTemplateDecl:Line", "ClassTemplateDecl:Vec2", "FunctionTemplateDecl:area<Polygon>", "FunctionTemplateDecl:convex_hull<Points>", "FunctionTemplateDecl:find_point<Line>", "FunctionTemplateDecl:in_polygon<Vec2>", "FunctionTemplateDecl:line_intersection<Line>", "FunctionTemplateDecl:segment_intersection<Line>", "FunctionTemplateDecl:sign<T>", "FunctionTemplateDecl:vector_intersection<Line>", "TypeAliasTemplateDecl:Points", "TypeAliasTemplateDecl:Polygon", "VarDecl:EPS"]
+
+[diff]
+instances = [{ T = "long long" }]
+cases = "tests/diff/geometry_polygon.py"
