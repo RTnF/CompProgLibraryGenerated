@@ -286,3 +286,7 @@ const/mutableの両targetで旧scalar memory/binding/slotと既存scalar読取�
 ## 2026-11-22: factorize の `n = 0`（前提に含める、未修正）
 
 `experiments/library/cpp/number_theory/factorize.hpp` の `in::factorize(0)` は `while (!(n & 1))` で `0` を割り続け、`2` を無限に追加する（停止せず、メモリを使い果たす）。`factorize_count(0)` と `divisors(0)` も同じ。公開版 `library/number_theory/factorize.hpp` も元のままで、前提を `n >= 1` とした（`unsorted_rec_spec` など。`docs/factorize.md`）。
+
+## 2026-12-01: geometry の `convex_hull(p, false)` と重複点（前提に含める、未修正）
+
+`experiments/library/cpp/geometry/polygon.hpp` の `convex_hull(p, strict = false)`（同一直線上の境界点を残す版）は、入力に同じ点が2回以上あると内部の点を残す。例: `(-2,-2) (-1,0) (0,-3) (0,4) (1,-5) (5,-2) (5,-1) (5,-1) (6,-6) (6,6)` で結果に内部の `(5,-2)`・`(5,-1)` が入る（`strict = true` では正しい凸包 `(-2,-2) (1,-5) (6,-6) (6,6) (0,4)`）。重複点では外積が 0 になり、`sign(...) <= -1` の判定で取り除かれないため。公開版 `library/geometry/polygon.hpp` は動作を変えず、`strict = false` では点が相異なることを前提として `docs/geometry_polygon.md` に書いた。C++ テスト `tests/geometry_polygon.cpp` は非厳密版を相異なる点で確かめる。
