@@ -627,4 +627,60 @@ theorem convex_hull_spec (p : Array (cp.Vec2 Int)) (strict : Bool) (hn : 3 ≤ p
       omega
 
 
+/-! ## The strict hull on integer points -/
+
+theorem runBool_compare_x (a b : cp.Vec2 Int) : Cpp.runBool (cp.Vec2.compare_x a b) = xLt a b := by
+  obtain ⟨r, c, hrun, hr, _⟩ := run_of_triple (compare_x_spec a b 0)
+  unfold Cpp.runBool
+  rw [hrun, hr]
+
+theorem le_toP (a b : cp.Vec2 Int) : (!Cpp.runBool (cp.Vec2.compare_x b a)) = true ↔ le (toP a) (toP b) := by
+  rw [runBool_compare_x, xLt_int]
+  unfold le lexNN lexPos sub toP
+  simp only [Bool.not_eq_true', decide_eq_false_iff_not, not_or, not_and, not_lt, Prod.ext_iff, Prod.mk.injEq]
+  constructor
+  · intro ⟨h1, h2⟩
+    by_cases hx : a.x = b.x
+    · have := h2 hx.symm
+      rcases lt_or_eq_of_le this with h | h
+      · left; right; constructor <;> omega
+      · right; constructor <;> omega
+    · left; left; omega
+  · rintro ((h | ⟨h, h'⟩) | ⟨h, h'⟩) <;> constructor <;> intros <;> omega
+
+/-- The sorted points are in lexicographic order. -/
+theorem sorted_le (p : Array (cp.Vec2 Int)) : List.Pairwise le ((sortedPts p).toList.map toP) := by
+  have htot : ∀ a b : cp.Vec2 Int, ((!Cpp.runBool (cp.Vec2.compare_x b a)) || (!Cpp.runBool (cp.Vec2.compare_x a b))) := by
+    intro a b
+    rcases le_total' (toP a) (toP b) with h | h
+    · rw [← le_toP] at h; simp [h]
+    · rw [← le_toP] at h; simp [h]
+  have htrans : ∀ a b c : cp.Vec2 Int, (!Cpp.runBool (cp.Vec2.compare_x b a)) = true →
+      (!Cpp.runBool (cp.Vec2.compare_x c b)) = true → (!Cpp.runBool (cp.Vec2.compare_x c a)) = true := by
+    intro a b c h1 h2
+    rw [le_toP] at h1 h2 ⊢; exact le_trans' _ _ _ h1 h2
+  have hs := List.pairwise_mergeSort htrans htot p.toList
+  simp only [sortedPts, List.toList_toArray]
+  rw [List.pairwise_map]
+  exact hs.imp (fun {a b} h => (le_toP a b).1 h)
+
+theorem sorted_perm (p : Array (cp.Vec2 Int)) : ((sortedPts p).toList.map toP).Perm (p.toList.map toP) := by
+  simp only [sortedPts, List.toList_toArray]
+  exact (List.mergeSort_perm _ _).map toP
+
+/-- `convex_hull(p, true)` on `long long` points: the input is sorted lexicographically in place and the result is the
+convex hull of the points (`HullOf`), in `O(n log n)`. -/
+theorem convex_hull_strict_spec (p : Array (cp.Vec2 Int)) (hn : 3 ≤ p.size) (hsz : p.size < 2 ^ 31) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ cp.convex_hull p true
+    ⦃⇓ r k => ⌜r.2 = sortedPts p ∧ HullOf (p.toList.map toP) (r.1.toList.map toP) ∧
+      k ≤ t + sortCost p.size + 60 * p.size + 20⌝⦄ := by
+  mvcgen [convex_hull_spec]
+  case vc1.post.success =>
+    rename_i r k k0 hk0
+    intro h1 h2 h3
+    refine ⟨h1, ?_, by omega⟩
+    rw [h2, h1]
+    exact hull_of _ _ (sorted_le p) (by simp [sortedPts_size]; omega) (sorted_perm p)
+  all_goals (intros; assumption)
+
 end Proofs.Cpp.GeometryHull

@@ -633,6 +633,18 @@ theorem lowerStack_cons (q0 : P) (rest : List P) :
     lowerStack true (q0 :: rest) = rest.foldl (step true 2) [q0] := by
   simp [lowerStack, step, popAll]
 
+/-- `H` is the convex hull of `pts`, as the strict `convex_hull` returns it: the lower chain `L` and the upper chain `U`
+(top first) meet at their ends, `H` lists `L` bottom up and then `U` bottom up without the repeated ends; both chains are
+convex, their vertices are points of `pts`, every point is on or left of every edge, and unless all points are on one
+line the walk also turns left at both meeting points. -/
+def HullOf (pts H : List P) : Prop :=
+  ∃ L U : List P, H = L.reverse.dropLast ++ U.reverse.dropLast ∧ 2 ≤ L.length ∧ 2 ≤ U.length ∧
+    L.head? = U.getLast? ∧ L.getLast? = U.head? ∧ Convex L ∧ Convex U ∧ (∀ v ∈ L ++ U, v ∈ pts) ∧
+    (∀ p ∈ pts, LeftOf p L ∧ LeftOf p U) ∧
+    ((∃ a ∈ pts, ∃ b ∈ pts, ∃ c ∈ pts, cr (sub b a) (sub c a) ≠ 0) →
+      0 < cr (sub L[0]! L[1]!) (sub U[U.length - 2]! L[0]!) ∧
+      0 < cr (sub U[0]! U[1]!) (sub L[L.length - 2]! U[0]!))
+
 /-- **Correctness of the strict monotone chain.** For points sorted lexicographically (at least two), the hull is the
 lower chain `L` (from the last point down to the first, top first) and the upper chain `U` (from the first point down
 to the last), each without its final vertex. Both chains are convex, their vertices are input points, every input point
@@ -850,5 +862,14 @@ theorem hull_correct (qs : List P) (hs : List.Pairwise le qs) (hn : 2 ≤ qs.len
           rw [this, ← h]; simp
         obtain ⟨a, ha, b', hb', c', hc', hne⟩ := hnc
         exact hne (junction_zero _ q0 _ _ hx hy hleft hxy a ha b' hb' c' hc')
+
+theorem hull_of (qs pts : List P) (hs : List.Pairwise le qs) (hn : 2 ≤ qs.length) (hp : qs.Perm pts) :
+    HullOf pts (hullList true qs) := by
+  obtain ⟨L, U, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := hull_correct qs hs hn
+  have hmem : ∀ v, v ∈ qs ↔ v ∈ pts := fun v => hp.mem_iff
+  refine ⟨L, U, h1, h6, h7, by rw [h2, h5], by rw [h3, h4], h8, h9, fun v hv => (hmem v).1 (h10 v hv),
+    fun p hpp => h11 p ((hmem p).2 hpp), fun hnc => h12 ?_⟩
+  obtain ⟨a, ha, b, hb, c, hc, hne⟩ := hnc
+  exact ⟨a, (hmem a).2 ha, b, (hmem b).2 hb, c, (hmem c).2 hc, hne⟩
 
 end Proofs.ConvexHull
