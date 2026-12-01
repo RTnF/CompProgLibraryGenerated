@@ -1,5 +1,6 @@
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.LinearCombination
 
 /-! # Andrew's monotone chain on integer points (library/geometry/polygon.hpp, `convex_hull` with `strict`)
 
@@ -452,5 +453,402 @@ def fullStack (strict : Bool) (qs : List P) : List P :=
   (qs.reverse.tail).foldl (step strict ((lowerStack strict qs).length + 1)) (lowerStack strict qs)
 
 def hullList (strict : Bool) (qs : List P) : List P := (fullStack strict qs).reverse.dropLast
+
+/-! ## Reflection through the origin -/
+
+def neg (v : P) : P := (-v.1, -v.2)
+
+theorem cr_neg (u v : P) : cr (neg u) (neg v) = cr u v := by unfold cr neg; ring
+
+theorem sub_neg (a b : P) : sub (neg a) (neg b) = neg (sub a b) := by
+  unfold sub neg; ext <;> simp <;> ring
+
+theorem le_neg (a b : P) : le (neg a) (neg b) ↔ le b a := by
+  unfold le lexNN lexPos sub neg
+  simp only [Prod.ext_iff, Prod.mk.injEq]
+  constructor <;> intro h <;> rcases h with (h | ⟨h, h'⟩) | ⟨h, h'⟩ <;> omega
+
+theorem popAll_neg (strict : Bool) (lim : Nat) : ∀ (st : List P) (x : P),
+    popAll strict lim (st.map neg) (neg x) = (popAll strict lim st x).map neg
+  | [], _ => by simp [popAll]
+  | [a], _ => by simp [popAll]
+  | a :: b :: r, x => by
+      simp only [List.map_cons, popAll, sub_neg, cr_neg, List.length_map]
+      split
+      · rw [← List.map_cons]; exact popAll_neg strict lim (b :: r) x
+      · simp
+
+theorem pass_neg (strict : Bool) (lim : Nat) : ∀ (xs st : List P),
+    (xs.map neg).foldl (step strict lim) (st.map neg) = (xs.foldl (step strict lim) st).map neg
+  | [], _ => by simp
+  | x :: xs, st => by
+      simp only [List.map_cons, List.foldl_cons]
+      rw [show step strict lim (st.map neg) (neg x) = (step strict lim st x).map neg by
+        simp [step, popAll_neg]]
+      exact pass_neg strict lim xs _
+
+theorem convex_neg : ∀ T : List P, Convex (T.map neg) ↔ Convex T
+  | [] => by simp [Convex]
+  | [_] => by simp [Convex]
+  | [_, _] => by simp [Convex]
+  | a :: b :: c :: r => by
+      simp only [List.map_cons, Convex, sub_neg, cr_neg]
+      rw [← List.map_cons, ← List.map_cons, convex_neg (b :: c :: r)]
+
+theorem left_neg (p : P) : ∀ T : List P, LeftOf (neg p) (T.map neg) ↔ LeftOf p T
+  | [] => by simp [LeftOf]
+  | [_] => by simp [LeftOf]
+  | a :: b :: r => by
+      simp only [List.map_cons, LeftOf, sub_neg, cr_neg]
+      rw [← List.map_cons, left_neg p (b :: r)]
+
+theorem neg_neg' (v : P) : neg (neg v) = v := by unfold neg; simp
+
+/-! ## The junctions -/
+
+/-- Opposite directions with every point on the left of both: the points are on the line. -/
+theorem opposite_zero (x y w : P) (hx : lexPos x) (hy : lexPos (neg y)) (hxy : cr x y = 0)
+    (h1 : 0 ≤ cr x w) (h2 : 0 ≤ cr y w) : cr x w = 0 := by
+  unfold lexPos at hx hy
+  unfold neg at hy
+  unfold cr at *
+  simp only at hy
+  have ex : (x.1 * y.2 - x.2 * y.1) * w.1 = (w.1 * y.2 - w.2 * y.1) * x.1 + (x.1 * w.2 - x.2 * w.1) * y.1 := by ring
+  have ey : (x.1 * y.2 - x.2 * y.1) * w.2 = (w.1 * y.2 - w.2 * y.1) * x.2 + (x.1 * w.2 - x.2 * w.1) * y.2 := by ring
+  rw [hxy] at ex ey
+  rcases hx with hx | ⟨hx0, hx2⟩
+  · rcases hy with hy | ⟨hy0, hy2⟩
+    · nlinarith
+    · exfalso; rw [show y.1 = 0 by omega] at hxy; nlinarith
+  · rw [hx0] at hxy ex ey ⊢
+    have hy1 : y.1 = 0 := by nlinarith
+    rcases hy with hy | ⟨_, hy2⟩
+    · omega
+    · rw [hy1] at h2
+      rw [hx0] at h1
+      have w1a : w.1 ≤ 0 := by
+        by_contra hc; push_neg at hc; nlinarith
+      have w1b : 0 ≤ w.1 := by
+        by_contra hc; push_neg at hc; nlinarith
+      have : w.1 = 0 := by omega
+      rw [this]; ring
+
+/-- Points on a line through `o` in a nonzero direction `x`: every three are collinear. -/
+theorem collinear_of_line (x o a b c : P) (hx : x ≠ (0, 0)) (ha : cr x (sub a o) = 0) (hb : cr x (sub b o) = 0)
+    (hc : cr x (sub c o) = 0) : cr (sub b a) (sub c a) = 0 := by
+  unfold cr sub at *
+  simp only at *
+  have h1 : x.1 * ((b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1)) = 0 := by
+    linear_combination (b.1 - a.1) * (hc - ha) - (c.1 - a.1) * (hb - ha)
+  have h2 : x.2 * ((b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1)) = 0 := by
+    linear_combination (b.2 - a.2) * (hc - ha) - (c.2 - a.2) * (hb - ha)
+  by_cases hx1 : x.1 = 0
+  · have hx2 : x.2 ≠ 0 := by intro h; apply hx; exact Prod.ext hx1 h
+    rcases mul_eq_zero.1 h2 with h | h
+    · exact absurd h hx2
+    · exact h
+  · rcases mul_eq_zero.1 h1 with h | h
+    · exact absurd h hx1
+    · exact h
+
+theorem lexPos_ne (x : P) (h : lexPos x) : x ≠ (0, 0) := by
+  intro e; subst e; unfold lexPos at h; simp at h
+
+/-- The junction turn: strict unless every point is on one line. -/
+theorem junction (pts : List P) (o x y : P) (hx : lexPos x) (hy : lexPos (neg y))
+    (hleft : ∀ p ∈ pts, 0 ≤ cr x (sub p o) ∧ 0 ≤ cr y (sub p o)) (hxy0 : 0 ≤ cr x y)
+    (hnc : ∃ a ∈ pts, ∃ b ∈ pts, ∃ c ∈ pts, cr (sub b a) (sub c a) ≠ 0) : 0 < cr x y := by
+  rcases lt_or_eq_of_le hxy0 with h | h
+  · exact h
+  · exfalso
+    obtain ⟨a, ha, b, hb, c, hc, hne⟩ := hnc
+    apply hne
+    have line := fun p (hp : p ∈ pts) => opposite_zero x y (sub p o) hx hy h.symm (hleft p hp).1 (hleft p hp).2
+    exact collinear_of_line x o a b c (lexPos_ne x hx) (line a ha) (line b hb) (line c hc)
+
+/-! ## List facts about the passes -/
+
+theorem pass_snoc (strict : Bool) (lim : Nat) (xs : List P) (y : P) (st : List P) :
+    (xs ++ [y]).foldl (step strict lim) st = step strict lim (xs.foldl (step strict lim) st) y := by
+  simp [List.foldl_append]
+
+theorem pass_head (strict : Bool) (lim : Nat) (xs st : List P) (h : xs ≠ []) :
+    (xs.foldl (step strict lim) st).head? = xs.getLast? := by
+  rw [← List.dropLast_concat_getLast h, pass_snoc]
+  simp [step]
+
+theorem pass_ne (strict : Bool) (lim : Nat) : ∀ (xs st : List P), st ≠ [] → xs.foldl (step strict lim) st ≠ []
+  | [], _, h => h
+  | x :: xs, st, _ => pass_ne strict lim xs _ (by simp [step])
+
+theorem pass_two (strict : Bool) (lim : Nat) (xs st : List P) (hx : xs ≠ []) (hs : st ≠ []) :
+    2 ≤ (xs.foldl (step strict lim) st).length := by
+  rw [← List.dropLast_concat_getLast hx, pass_snoc]
+  have := popAll_ne strict lim _ (xs.getLast hx) (pass_ne strict lim xs.dropLast st hs)
+  simp only [step, List.length_cons]
+  have : 1 ≤ (popAll strict lim (List.foldl (step strict lim) st xs.dropLast) (xs.getLast hx)).length := by
+    cases e : popAll strict lim (List.foldl (step strict lim) st xs.dropLast) (xs.getLast hx) with
+    | nil => exact absurd e this
+    | cons _ _ => simp
+  omega
+
+theorem edges_last : ∀ (Z : List P) (c h : P), EdgesPos (Z ++ [c, h]) → lexPos (sub c h)
+  | [], c, h, he => he.1
+  | [_], c, h, he => he.2.1
+  | _ :: b :: Z, c, h, he => edges_last (b :: Z) c h he.2
+
+theorem left_last (p : P) : ∀ (Z : List P) (c h : P), LeftOf p (Z ++ [c, h]) → 0 ≤ cr (sub c h) (sub p h)
+  | [], c, h, hl => hl.1
+  | [_], c, h, hl => hl.2.1
+  | _ :: b :: Z, c, h, hl => left_last p (b :: Z) c h hl.2
+
+/-- A list of length at least two ends with its last two elements. -/
+theorem split_last (T : List P) (h : 2 ≤ T.length) :
+    T = T.take (T.length - 2) ++ [T[T.length - 2]!, T[T.length - 1]!] := by
+  apply List.ext_getElem
+  · simp; omega
+  · intro i h1 h2
+    by_cases hi : i < T.length - 2
+    · rw [List.getElem_append_left (by simp; omega)]; simp
+    · rw [List.getElem_append_right (by simp; omega)]
+      have : i - (T.take (T.length - 2)).length = i - (T.length - 2) := by simp [show T.length - 2 ≤ T.length by omega]
+      simp only [this]
+      rcases (show i = T.length - 2 ∨ i = T.length - 1 by omega) with rfl | rfl
+      · simp [getElem!_pos T (T.length - 2) (by omega)]
+      · simp [show T.length - 1 - (T.length - 2) = 1 by omega, getElem!_pos T (T.length - 1) (by omega)]
+
+/-- Opposite edge directions at a common point with every point left of both: parallel only if all points are on
+one line. -/
+theorem junction_zero (pts : List P) (o x y : P) (hx : lexPos x) (hy : lexPos (neg y))
+    (hleft : ∀ p ∈ pts, 0 ≤ cr x (sub p o) ∧ 0 ≤ cr y (sub p o)) (hxy : cr x y = 0) :
+    ∀ a ∈ pts, ∀ b ∈ pts, ∀ c ∈ pts, cr (sub b a) (sub c a) = 0 := by
+  intro a ha b hb c hc
+  have line := fun p (hp : p ∈ pts) => opposite_zero x y (sub p o) hx hy hxy (hleft p hp).1 (hleft p hp).2
+  exact collinear_of_line x o a b c (lexPos_ne x hx) (line a ha) (line b hb) (line c hc)
+
+theorem neg_inj' (a b : P) (h : neg a = neg b) : a = b := by
+  have := congrArg neg h; rwa [neg_neg', neg_neg'] at this
+
+theorem lowerStack_cons (q0 : P) (rest : List P) :
+    lowerStack true (q0 :: rest) = rest.foldl (step true 2) [q0] := by
+  simp [lowerStack, step, popAll]
+
+/-- **Correctness of the strict monotone chain.** For points sorted lexicographically (at least two), the hull is the
+lower chain `L` (from the last point down to the first, top first) and the upper chain `U` (from the first point down
+to the last), each without its final vertex. Both chains are convex, their vertices are input points, every input point
+is on or left of every edge, and unless all points are collinear the hull also turns left at both junctions. -/
+theorem hull_correct (qs : List P) (hs : List.Pairwise le qs) (hn : 2 ≤ qs.length) :
+    ∃ L U : List P, hullList true qs = L.reverse.dropLast ++ U.reverse.dropLast ∧
+      L.head? = qs.getLast? ∧ L.getLast? = qs.head? ∧ U.head? = qs.head? ∧ U.getLast? = qs.getLast? ∧
+      2 ≤ L.length ∧ 2 ≤ U.length ∧ Convex L ∧ Convex U ∧ (∀ v ∈ L ++ U, v ∈ qs) ∧
+      (∀ p ∈ qs, LeftOf p L ∧ LeftOf p U) ∧
+      ((∃ a ∈ qs, ∃ b ∈ qs, ∃ c ∈ qs, cr (sub b a) (sub c a) ≠ 0) →
+        0 < cr (sub L[0]! L[1]!) (sub U[U.length - 2]! L[0]!) ∧
+        0 < cr (sub U[0]! U[1]!) (sub L[L.length - 2]! U[0]!)) := by
+  obtain ⟨q0, rest, rfl⟩ : ∃ q0 rest, qs = q0 :: rest := by
+    cases qs with
+    | nil => simp at hn
+    | cons a r => exact ⟨a, r, rfl⟩
+  have hrest : rest ≠ [] := by intro h; subst h; simp at hn
+  set qL := (q0 :: rest).getLast (by simp) with hqL
+  -- the lower chain
+  set L := lowerStack true (q0 :: rest) with hLdef
+  have hL : L = rest.foldl (step true 2) [q0] := lowerStack_cons q0 rest
+  have hinvL : Inv q0 rest L := by
+    have := inv_pass q0 rest [] [q0] (inv_start q0) (by simpa using hs)
+    simpa [hL] using this
+  obtain ⟨hLne, hLlast, hLmem, hLconv, hLedge, hLleft, _, _⟩ := hinvL
+  have hLhead : L.head? = some qL := by
+    rw [hL, pass_head true 2 rest [q0] hrest, hqL, List.getLast_cons hrest, List.getLast?_eq_some_getLast hrest]
+  have hL2 : 2 ≤ L.length := by rw [hL]; exact pass_two true 2 rest [q0] hrest (by simp)
+  obtain ⟨Lt, hLt⟩ : ∃ Lt, L = qL :: Lt := by
+    cases e : L with
+    | nil => exact absurd e hLne
+    | cons a r => rw [e] at hLhead; simp at hLhead; exact ⟨r, by rw [hLhead]⟩
+  -- the upper chain
+  set xs := (q0 :: rest).reverse.tail with hxs
+  have hrev : (q0 :: rest).reverse = qL :: xs := by
+    rw [hxs, hqL]
+    cases e : (q0 :: rest).reverse with
+    | nil => simp at e
+    | cons a r =>
+      simp only [List.tail_cons, List.cons.injEq, and_true]
+      have := congrArg List.head? e
+      rw [List.head?_reverse] at this
+      simp [List.getLast?_eq_getLast] at this
+      exact this.symm
+  have hxsne : xs ≠ [] := by
+    intro h; rw [h] at hrev
+    have hlen := congrArg List.length hrev
+    simp at hlen
+    exact hrest hlen
+  have hxslast : xs.getLast? = some q0 := by
+    have := congrArg List.getLast? hrev
+    rw [List.getLast?_reverse] at this
+    obtain ⟨b, xs', hb⟩ : ∃ b xs', xs = b :: xs' := by
+      cases e : xs with
+      | nil => exact absurd e hxsne
+      | cons b r => exact ⟨b, r, rfl⟩
+    rw [hb] at this ⊢
+    simp only [List.head?_cons, List.getLast?_cons_cons] at this
+    exact this.symm
+  set U := xs.foldl (step true 2) [qL] with hUdef
+  have hfull : fullStack true (q0 :: rest) = U ++ Lt := by
+    unfold fullStack
+    rw [← hLdef, hLt, ← hxs]
+    have := pass_append true xs [qL] Lt (by simp)
+    simpa [show Lt.length + 2 = (qL :: Lt).length + 1 by simp] using this
+  have hpw : List.Pairwise le (neg qL :: xs.map neg) := by
+    have h1 : List.Pairwise (fun a b => le b a) ((q0 :: rest).reverse) := List.pairwise_reverse.2 hs
+    rw [hrev] at h1
+    have h2 := (List.pairwise_map (f := neg) (R := le)).2 (h1.imp (fun {a b} h => (le_neg a b).2 h))
+    simpa using h2
+  have hinvU : Inv (neg qL) (xs.map neg) (U.map neg) := by
+    have := inv_pass (neg qL) (xs.map neg) [] [neg qL] (inv_start _) (by simpa using hpw)
+    rw [show [neg qL] = [qL].map neg by simp, pass_neg] at this
+    simpa using this
+  obtain ⟨hUne, hUlast, hUmem, hUconv, hUedge, hUleft, _, _⟩ := hinvU
+  have hUne' : U ≠ [] := by intro h; rw [h] at hUne; simp at hUne
+  have hU2 : 2 ≤ U.length := pass_two true 2 xs [qL] hxsne (by simp)
+  have hUhead : U.head? = some q0 := by rw [hUdef, pass_head true 2 xs [qL] hxsne, hxslast]
+  have hUlast' : U.getLast? = some qL := by
+    rw [List.getLast?_map] at hUlast
+    cases e : U.getLast? with
+    | none => rw [e] at hUlast; simp at hUlast
+    | some v => rw [e] at hUlast; simp at hUlast; rw [neg_inj' v qL hUlast]
+  have hmemqs : ∀ v, v = qL ∨ v ∈ xs → v ∈ q0 :: rest := by
+    intro v hv
+    have : v ∈ (q0 :: rest).reverse := by rw [hrev]; rcases hv with rfl | hv; simp; simp [hv]
+    exact List.mem_reverse.1 this
+  have hqsmem : ∀ p ∈ q0 :: rest, p = qL ∨ p ∈ xs := by
+    intro p hp
+    have : p ∈ (q0 :: rest).reverse := List.mem_reverse.2 hp
+    rw [hrev] at this; exact List.mem_cons.1 this
+  have hUleft' : ∀ p ∈ q0 :: rest, LeftOf p U := by
+    intro p hp
+    rw [← left_neg]
+    apply hUleft
+    rcases hqsmem p hp with rfl | h
+    · left; rfl
+    · right; exact List.mem_map_of_mem h
+  refine ⟨L, U, ?_, ?_, ?_, ?_, ?_, hL2, hU2, hLconv, (convex_neg U).1 hUconv, ?_, ?_, ?_⟩
+  · unfold hullList
+    rw [hfull, hLt, List.reverse_append, List.dropLast_append_of_ne_nil (by simp [hUne'])]
+    simp
+  · rw [hLhead, List.getLast?_eq_some_getLast (by simp)]
+  · rw [hLlast]; rfl
+  · rw [hUhead]; rfl
+  · rw [hUlast', List.getLast?_eq_some_getLast (by simp)]
+  · intro v hv
+    rcases List.mem_append.1 hv with hv | hv
+    · rcases hLmem v hv with rfl | h
+      · simp
+      · simp [h]
+    · have : neg v ∈ U.map neg := List.mem_map_of_mem hv
+      rcases hUmem _ this with h | h
+      · exact hmemqs v (Or.inl (neg_inj' v qL h))
+      · obtain ⟨w, hw, hwv⟩ := List.mem_map.1 h
+        exact hmemqs v (Or.inr (by rw [← neg_inj' w v hwv]; exact hw))
+  · intro p hp
+    exact ⟨hLleft p (List.mem_cons.1 hp), hUleft' p hp⟩
+  · intro hnc
+    -- all points equal would make every triple collinear
+    have alleq : ∀ c0 : P, ¬ (∀ p ∈ q0 :: rest, p = c0) := by
+      intro c0 hall
+      obtain ⟨a, ha, b, hb, c, hc, hne⟩ := hnc
+      rw [hall a ha, hall b hb, hall c hc] at hne
+      exact hne (by unfold cr sub; ring)
+    have hLe : EdgesPos L := by
+      rcases hLedge with h | ⟨_, hall⟩
+      · exact h
+      · exfalso; apply alleq q0; intro p hp
+        rcases List.mem_cons.1 hp with h | h; exact h; exact hall p h
+    have hUe : EdgesPos (U.map neg) := by
+      rcases hUedge with h | ⟨_, hall⟩
+      · exact h
+      · exfalso; apply alleq qL; intro p hp
+        rcases hqsmem p hp with h | h
+        · exact h
+        · exact neg_inj' p qL (hall (neg p) (List.mem_map_of_mem h))
+    have hmemL : ∀ v ∈ L, v ∈ q0 :: rest := by
+      intro v hv; rcases hLmem v hv with rfl | h; simp; simp [h]
+    have hmemU : ∀ v ∈ U, v ∈ q0 :: rest := by
+      intro v hv
+      have : neg v ∈ U.map neg := List.mem_map_of_mem hv
+      rcases hUmem _ this with h | h
+      · exact hmemqs v (Or.inl (neg_inj' v qL h))
+      · obtain ⟨w, hw, hwv⟩ := List.mem_map.1 h
+        exact hmemqs v (Or.inr (by rw [← neg_inj' w v hwv]; exact hw))
+    have hULast : U[U.length - 1]! = qL := by
+      rw [List.getLast?_eq_getElem?] at hUlast'
+      rw [getElem!_pos U (U.length - 1) (by omega)]
+      rw [List.getElem?_eq_getElem (by omega)] at hUlast'
+      simpa using hUlast'
+    have hLLast : L[L.length - 1]! = q0 := by
+      rw [List.getLast?_eq_getElem?] at hLlast
+      rw [getElem!_pos L (L.length - 1) (by omega)]
+      rw [List.getElem?_eq_getElem (by omega)] at hLlast
+      simpa using hLlast
+    have hsplitU := split_last U hU2
+    have hsplitL := split_last L hL2
+    rw [hULast] at hsplitU
+    rw [hLLast] at hsplitL
+    obtain ⟨b, Lr, hLb⟩ : ∃ b Lr, Lt = b :: Lr := by
+      cases e : Lt with
+      | nil => rw [hLt, e] at hL2; simp at hL2
+      | cons b r => exact ⟨b, r, rfl⟩
+    obtain ⟨u, Ur, hUu⟩ : ∃ u Ur, U = q0 :: u :: Ur := by
+      cases e : U with
+      | nil => exact absurd e hUne'
+      | cons a r =>
+        rw [e] at hUhead; simp at hUhead; subst hUhead
+        cases r with
+        | nil => rw [e] at hU2; simp at hU2
+        | cons u r' => exact ⟨u, r', rfl⟩
+    have hL0 : L[0]! = qL := by rw [hLt]; rfl
+    have hL1 : L[1]! = b := by rw [hLt, hLb]; rfl
+    have hU0 : U[0]! = q0 := by rw [hUu]; rfl
+    have hU1 : U[1]! = u := by rw [hUu]; rfl
+    rw [hL0, hL1, hU0, hU1]
+    set c := U[U.length - 2]! with hc
+    set w := L[L.length - 2]! with hw
+    have hcq : c ∈ q0 :: rest := hmemU c (by rw [hsplitU]; simp)
+    have hwq : w ∈ q0 :: rest := hmemL w (by rw [hsplitL]; simp)
+    constructor
+    · -- the turn at the last point: lower edge b → qL, upper edge qL → c
+      have hx : lexPos (sub qL b) := by have := hLe; rw [hLt, hLb] at this; exact this.1
+      have hy : lexPos (neg (sub c qL)) := by
+        have := hUe; rw [hsplitU, List.map_append] at this
+        have := edges_last _ _ _ this; rwa [sub_neg] at this
+      have hleft : ∀ p ∈ q0 :: rest, 0 ≤ cr (sub qL b) (sub p qL) ∧ 0 ≤ cr (sub c qL) (sub p qL) := by
+        intro p hp
+        refine ⟨?_, ?_⟩
+        · have := (hLleft p (List.mem_cons.1 hp)); rw [hLt, hLb] at this; rw [← cr_shift]; exact this.1
+        · have := hUleft' p hp; rw [hsplitU] at this; exact left_last p _ _ _ this
+      have hxy0 : 0 ≤ cr (sub qL b) (sub c qL) := (hleft c hcq).1
+      rcases lt_or_eq_of_le hxy0 with h | h
+      · exact h
+      · exfalso
+        obtain ⟨a, ha, b', hb', c', hc', hne⟩ := hnc
+        exact hne (junction_zero _ qL _ _ hx hy hleft h.symm a ha b' hb' c' hc')
+    · -- the turn at the first point: upper edge u → q0, lower edge q0 → w
+      have hx : lexPos (sub w q0) := by
+        have := hLe; rw [hsplitL] at this; exact edges_last _ _ _ this
+      have hy : lexPos (neg (sub q0 u)) := by
+        have := hUe; rw [hUu] at this; have := this.1; rwa [sub_neg] at this
+      have hleft : ∀ p ∈ q0 :: rest, 0 ≤ cr (sub w q0) (sub p q0) ∧ 0 ≤ cr (sub q0 u) (sub p q0) := by
+        intro p hp
+        refine ⟨?_, ?_⟩
+        · have := (hLleft p (List.mem_cons.1 hp)); rw [hsplitL] at this; exact left_last p _ _ _ this
+        · have := hUleft' p hp; rw [hUu] at this; rw [← cr_shift]; exact this.1
+      have hyx0 : 0 ≤ cr (sub q0 u) (sub w q0) := (hleft w hwq).2
+      rcases lt_or_eq_of_le hyx0 with h | h
+      · exact h
+      · exfalso
+        have hxy : cr (sub w q0) (sub q0 u) = 0 := by
+          have : cr (sub w q0) (sub q0 u) = -cr (sub q0 u) (sub w q0) := by unfold cr; ring
+          rw [this, ← h]; simp
+        obtain ⟨a, ha, b', hb', c', hc', hne⟩ := hnc
+        exact hne (junction_zero _ q0 _ _ hx hy hleft hxy a ha b' hb' c' hc')
 
 end Proofs.ConvexHull
