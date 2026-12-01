@@ -150,6 +150,7 @@ import Proofs.Cpp.TreeOrder
 import Proofs.Cpp.TreePath
 import Proofs.Cpp.TreeRoot
 import Proofs.Cpp.Tree
+import Proofs.Cpp.Convolution
 import Proofs.Cpp.TreeSet
 import Proofs.Cpp.TreeSet.AVL
 import Proofs.Cpp.TreeSet.Copy
