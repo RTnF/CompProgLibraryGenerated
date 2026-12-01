@@ -685,7 +685,7 @@ class Harness:
             ty = lt.Ty("cls", info.name, tuple(lt.Ty("tparam", t) for t in info.tparams))
             fields = " ++ ".join(f"DiffTest.Pr.pr m.{lt.lean_name(f)}" for f, _, _ in info.fields) or '""'
             lty = self.lean_type_inst(ty)
-            out.append(f"instance : DiffTest.Pr {lty} where\n  pr m := {fields}")
+            out.append(f"instance : DiffTest.Pr {lty} where\n  pr {'m' if info.fields else '_'} := {fields}")
             names = [f"f{i}" for i in range(len(info.fields))]
             subst_ty = lambda t: self.lean_type_inst(lt.subst(t, list(info.tparams), list(ty.args)))
             body = "".join(f"    let ({n}, ts) ← (Rd.rd ts : Option ({subst_ty(fty)} × List String))\n"
