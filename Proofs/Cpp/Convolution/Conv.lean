@@ -381,7 +381,8 @@ theorem convolution_fft_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt 
     (hbc : Cpp.bitCeil (a.size + b.size - 1) = 2 ^ h) (hh : h ≤ countrZero 32 (m - 1).toNat) (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.convolution_fft a b
     ⦃⇓ r k => ⌜r.size = a.size + b.size - 1 ∧ (∀ i, i < r.size → V r[i]!) ∧
-      (∀ k', k' < r.size → z r[k']! = conv (fun i => z a[i]!) (fun j => z b[j]!) a.size b.size k')⌝⦄ := by
+      (∀ k', k' < r.size → z r[k']! = conv (fun i => z a[i]!) (fun j => z b[j]!) a.size b.size k') ∧
+      k ≤ t + 10000 + 4500 * m.toNat + 3 * ((4 * 2 ^ h + 4) * h) + 5 * 2 ^ h⌝⦄ := by
   have hp : m.toNat.Prime := hfp.out
   have h2m : 2 ≤ m.toNat := hp.two_le
   obtain ⟨hR30, hRd, hme⟩ := cz_facts hm31 h2m
@@ -399,13 +400,15 @@ theorem convolution_fft_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt 
   have hpb := resize_pad b (2 ^ h) (by omega)
   mvcgen [cp.convolution_fft, butterfly_triple, butterfly_inv_triple, inv_triple]
   case inv1 =>
-    rename_i _ _ _ _ _ _ ra _ _ _ rb _ _
+    rename_i _ _ _ _ _ _ ra _ _ _ rb k1 _
     exact ⇓⟨xs, arr⟩ k => ⌜arr.size = 2 ^ h ∧ (∀ i, i < 2 ^ h → V arr[i]!) ∧
-      ∀ i, i < 2 ^ h → z arr[i]! = if i < xs.prefix.length then z ra[i]! * z rb[i]! else z ra[i]!⌝
+      (∀ i, i < 2 ^ h → z arr[i]! = if i < xs.prefix.length then z ra[i]! * z rb[i]! else z ra[i]!) ∧
+      k ≤ k1 + xs.prefix.length⌝
   case inv2 =>
-    rename_i _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ t5 _ _ _ _ iz _ _
+    rename_i _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ t5 _ _ _ _ iz k2 _
     exact ⇓⟨xs, arr⟩ k => ⌜arr.size = a.size + b.size - 1 ∧ (∀ i, i < a.size + b.size - 1 → V arr[i]!) ∧
-      ∀ i, i < a.size + b.size - 1 → z arr[i]! = if i < xs.prefix.length then z t5[i]! * z iz else z t5[i]!⌝
+      (∀ i, i < a.size + b.size - 1 → z arr[i]! = if i < xs.prefix.length then z t5[i]! * z iz else z t5[i]!) ∧
+      k ≤ k2 + xs.prefix.length⌝
   case vc2.hn => simp +zetaDelta only [Cpp.size, hzval]; rw [hpa.1, hlog]
   case vc3.hh => simp +zetaDelta only [Cpp.size, hzval]; rw [hpa.1, hlog]; exact hh
   case vc4.hV =>
@@ -422,20 +425,21 @@ theorem convolution_fft_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt 
     · exact default_spec.1
   case vc9.step =>
     rename_i _ _ _ _ _ _ ra _ hra _ rb _ hrb pref cur _ hs arr k hinv _
-    obtain ⟨hsz, hV, hz⟩ := hinv
-    dsimp only at hsz hV hz ⊢
+    obtain ⟨hsz, hV, hz, hk⟩ := hinv
+    dsimp only at hsz hV hz hk ⊢
     have hc := range_cursor hs
     have hpl := range_prefix_length hs
     simp +zetaDelta only [Cpp.size, hzval, sub_zero, zero_add, Int.toNat_natCast] at hc hpl ⊢
     subst hc
     simp only [List.length_append, List.length_singleton]
-    exact mul_loop_step arr ra rb _ _ hpl hsz hV hz
+    obtain ⟨r1, r2, r3⟩ := mul_loop_step arr ra rb _ _ hpl hsz hV hz
+    exact ⟨r1, r2, r3, by omega⟩
   case vc10.post.success.post.success.pre =>
     rename_i _ _ _ _ _ _ ra _ hra _ rb _ hrb
     obtain ⟨hsa, hVa', _⟩ := hra
     simp +zetaDelta only [Cpp.size, hzval] at hsa hVa'
     rw [hpa.1] at hsa hVa'
-    refine ⟨hsa, hVa', fun i hi => by simp⟩
+    refine ⟨hsa, hVa', fun i hi => by simp, by simp⟩
   case vc12.hn =>
     rename_i _ _ _ _ _ _ ra _ hra _ rb _ hrb prod _ hprod
     rw [hprod.1, hlog]
@@ -449,7 +453,7 @@ theorem convolution_fft_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt 
     exact fun y => peval (fun i => z a[i]!) a.size y * peval (fun j => z b[j]!) b.size y
   case vc16.hin =>
     rename_i _ _ _ _ _ _ ra _ hra _ rb _ hrb prod _ hprod
-    obtain ⟨hsp, _, hzp⟩ := hprod
+    obtain ⟨hsp, _, hzp, _⟩ := hprod
     obtain ⟨hsa, _, ga, hga1, hga2, hgap, hgam, hra', _⟩ := hra
     obtain ⟨hsb, _, gb, hgb1, hgb2, hgbp, hgbm, hrb', _⟩ := hrb
     simp +zetaDelta only [Cpp.size, hzval, range_length, sub_zero, Int.toNat_natCast] at hsa hra' hsb hrb' hzp
@@ -474,15 +478,16 @@ theorem convolution_fft_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt 
     exact_mod_cast zmod_ne_zero m.toNat (2 ^ h) Nat.one_le_two_pow hZm
   case vc18.step =>
     rename_i _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ t5 _ _ _ _ iz _ _ pref cur _ hs arr k hinv _
-    obtain ⟨hsz, hV, hz⟩ := hinv
-    dsimp only at hsz hV hz ⊢
+    obtain ⟨hsz, hV, hz, hk⟩ := hinv
+    dsimp only at hsz hV hz hk ⊢
     have hc := range_cursor hs
     have hpl := range_prefix_length hs
     simp +zetaDelta only [Cpp.size, sub_zero, zero_add, Int.toNat_natCast] at hc hpl ⊢
     have hpl' : pref.length < a.size + b.size - 1 := by omega
     subst hc
     simp only [List.length_append, List.length_singleton]
-    exact scal_loop_step arr t5 iz _ _ hpl' hsz hV hz
+    obtain ⟨r1, r2, r3⟩ := scal_loop_step arr t5 iz _ _ hpl' hsz hV hz
+    exact ⟨r1, r2, r3, by omega⟩
   case vc19.post.success.post.success.post.success.post.success.post.success.pre =>
     rename_i _ _ _ _ _ _ ra _ hra _ rb _ hrb prod _ hprod t5 _ _ ht5 _ iz _ hiz
     obtain ⟨hs5, hV5, _⟩ := ht5
@@ -490,15 +495,18 @@ theorem convolution_fft_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt 
     simp +zetaDelta only [Cpp.size]
     rw [show (a.size : Int) + (b.size : Int) - 1 = ((a.size + b.size - 1 : Nat) : Int) by omega]
     have ht := resize_trunc t5 (a.size + b.size - 1) (by omega)
-    refine ⟨ht.1, fun i hi => by rw [ht.2 i hi]; exact hV5 i (by omega), fun i hi => by rw [ht.2 i hi]; simp⟩
+    refine ⟨ht.1, fun i hi => by rw [ht.2 i hi]; exact hV5 i (by omega), fun i hi => by rw [ht.2 i hi]; simp, by simp⟩
   case vc20.post.success.post.success.post.success.post.success.post.success.post.success =>
     rename_i _ _ _ _ _ _ ra _ hra _ rb _ hrb prod _ hprod t5 _ _ ht5 _ iz _ hiz res _ hres
-    obtain ⟨hs5, _, hev, _⟩ := ht5
+    obtain ⟨hs5, _, hev, hk5⟩ := ht5
     have hsp := hprod.1
-    obtain ⟨_, _, ga, hga1, hga2, hgap, _, _, _⟩ := hra
-    obtain ⟨hsr, hVr, hzr⟩ := hres
+    have hkp := hprod.2.2.2
+    obtain ⟨hsa, _, ga, hga1, hga2, hgap, _, _, hka⟩ := hra
+    obtain ⟨hsb, _, _, _, _, _, _, _, hkb⟩ := hrb
+    obtain ⟨hsr, hVr, hzr, hkr⟩ := hres
     dsimp only at hsr hVr hzr
     simp +zetaDelta only [Cpp.size, range_length, sub_zero] at hzr
+    have hiz' := hiz
     obtain ⟨_, hizx, _⟩ := hiz
     have hZz : ((2 ^ h : Nat) : ZMod m.toNat) ≠ 0 := zmod_ne_zero m.toNat (2 ^ h) Nat.one_le_two_pow hZm
     have hzc : z (((Cpp.toSigned 32 (UInt32.ofNat (Cpp.bitCeil (UInt32.ofInt ((a.size : Int) + (b.size : Int) - 1)).toNat)).toNat : Int)) : cp.ModInt m)
@@ -517,10 +525,19 @@ theorem convolution_fft_spec [hfp : Fact m.toNat.Prime] (a b : Array (cp.ModInt 
         rw [hev _ hy]
         congr 1
         exact peval_mul_conv _ _ _ _ _ (by omega) (by omega) _)
-    refine ⟨hsr, by rw [hsr]; exact hVr, fun k hk => ?_⟩
-    rw [hsr] at hk
-    rw [hzr k hk, if_pos (by omega), hizz, hcoef k (by omega)]
-    field_simp
+    refine ⟨hsr, by rw [hsr]; exact hVr, fun k hk => ?_, ?_⟩
+    · rw [hsr] at hk
+      rw [hzr k hk, if_pos (by omega), hizz, hcoef k (by omega)]
+      field_simp
+    · obtain ⟨_, _, hkiz⟩ := hiz'
+      simp +zetaDelta only [Cpp.size, hzval, range_length, sub_zero, Int.toNat_natCast] at hka hkb hkp hkiz hkr hsa hsb
+      rw [hpa.1, hlog] at hka
+      rw [hpb.1, hlog] at hkb
+      rw [hsp, hlog] at hk5
+      have hbw := bitWidth_le32 (m.toNat - 2) (by omega)
+      have e : ((a.size : Int) + (b.size : Int) - 1).toNat = a.size + b.size - 1 := by omega
+      rw [e] at hkiz hkr
+      omega
   all_goals trivial
 
 end Proofs.Cpp.Convolution
