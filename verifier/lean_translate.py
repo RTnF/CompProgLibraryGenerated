@@ -57,6 +57,9 @@ ORDERING = Ty("ordering")
 ISTREAM = Ty("istream")
 OSTREAM = Ty("ostream")
 VOID = Ty("void")
+# float, double and long double: exact rationals (Proofs/Cpp/Lib/Real.lean, docs/trust_policy.md section 2)
+REAL = Ty("real")
+REAL_NAMES = {"float", "double", "long double", "ld"}
 
 # Signed integers are mathematical integers (Int) under the stated precondition; the width only decides the
 # usual arithmetic conversions with unsigned operands. Unsigned 32/64 bit integers wrap around (UInt32/UInt64).
@@ -117,6 +120,8 @@ def parse_type(text: str, tparams: set[str], classes, value_params=None, aliases
         raise Unsupported(f"type {text!r}")
     if s == "bool":
         return BOOL
+    if s in REAL_NAMES:
+        return REAL
     if s in ("std::strong_ordering", "strong_ordering"):
         return ORDERING
     if s == "void":
@@ -252,6 +257,21 @@ def parse_type(text: str, tparams: set[str], classes, value_params=None, aliases
     raise Unsupported(f"type {text!r}")
 
 
+def float_literal(text):
+    """The exact rational value of a decimal floating literal (`1e-12L`, `0.5`, `2.`) as Lean source."""
+    m = re.fullmatch(r"(\d*)\.?(\d*)(?:[eE]([+-]?\d+))?[fFlL]?", text.strip())
+    if not m or not (m.group(1) or m.group(2)):
+        raise Unsupported(f"floating literal {text!r}")
+    digits = (m.group(1) or "") + (m.group(2) or "")
+    exponent = int(m.group(3) or 0) - len(m.group(2) or "")
+    num, den = int(digits or "0"), 1
+    if exponent >= 0:
+        num *= 10 ** exponent
+    else:
+        den = 10 ** (-exponent)
+    return f"({num} : Rat)" if den == 1 else f"(({num} : Rat) / {den})"
+
+
 def parse_value_arg(text, expected, values):
     if text in values:
         if values[text] != expected or values[text].width != expected.width:
@@ -338,6 +358,8 @@ def container_text(text: str, containers) -> str:
 def lean_type(ty: Ty) -> str:
     if ty.kind == "int":
         return "Int"
+    if ty.kind == "real":
+        return "Rat"
     if ty.kind == "u32":
         return "UInt32"
     if ty.kind == "u64":
@@ -1254,6 +1276,26 @@ class Fn:
             # the implicit conversion of a template parameter T to another one S (whatever C++ does for the instance)
             self.reqs.add(f"Cpp.Conv {ty.name} {expected.name}")
             return f"(Cpp.Conv.conv {text} : {expected.name})", expected
+        if expected.kind == "real":
+            if ty.kind == "int":
+                return f"(({text} : Int) : Rat)", REAL
+            if ty.kind in ("u32", "u64"):
+                return f"(({text}.toNat : Nat) : Rat)", REAL
+            if ty.kind == "bool":
+                return f"(if {text} then (1 : Rat) else 0)", REAL
+            if ty.kind == "tparam":
+                self.reqs.add(f"Cpp.ToReal {ty.name}")
+                return f"(Cpp.ToReal.toReal {text})", REAL
+            raise Unsupported(f"conversion of {ty} to a floating type")
+        if ty.kind == "real":
+            if expected.kind == "tparam":
+                self.reqs.add(f"Cpp.FromReal {expected.name}")
+                return f"(Cpp.FromReal.fromReal {text} : {expected.name})", expected
+            if expected.kind == "int":
+                return f"(Cpp.realTrunc {text})", expected
+            if expected.kind == "bool":
+                return f"(decide ({text} ≠ 0))", BOOL
+            raise Unsupported(f"conversion of a floating value to {expected}")
         lit = strip(node) if node is not None else None
         is_lit = lit is not None and lit.get("kind") == "IntegerLiteral"
         if expected.kind in ("u32", "u64"):
@@ -1368,6 +1410,8 @@ class Fn:
             if lty.kind in ("u32", "u64"):
                 return f"({n['value']} : {lean_type(lty)})", lty
             return n["value"], lty
+        if kind == "FloatingLiteral":
+            return float_literal(self.tr.span(n)), REAL
         if kind == "CXXBoolLiteralExpr":
             return ("true" if n["value"] else "false"), BOOL
         if kind == "CharacterLiteral":
@@ -1381,8 +1425,6 @@ class Fn:
             if cast == "IntegralToBoolean":
                 t, ty = self.expr(sub, pre)
                 return self.convert(t, ty, BOOL, sub)
-            if cast in ("FloatingToIntegral", "IntegralToFloating", "FloatingCast"):
-                raise Unsupported(f"floating point cast {cast}")
             target = self.tr.ty(n["type"]["qualType"], self)
             if kind == "CXXFunctionalCastExpr" and target.kind == "vec":
                 # `std::vector<T>(n)`: the functional cast is the construction itself (in a template the
@@ -1809,7 +1851,17 @@ class Fn:
             rpre = []
             bt, _ = self.expr(b, rpre, BOOL)
             if rpre:
-                raise Unsupported("a call on the right of && or ||")
+                # C++ evaluates the right operand only when the left one does not decide: the calls run in
+                # that branch. Only fresh bindings may occur there (a write-back would not leave the branch).
+                if any(not re.match(r"let t\d+ (?:←|:=) ", step) for step in rpre):
+                    raise Unsupported("a call with write-back on the right of && or ||")
+                branch = "(do " + "; ".join([*rpre, f"pure {bt}"]) + ")"
+                result = self.fresh()
+                if op == "&&":
+                    pre.append(f"let {result} ← if {at} then {branch} else pure false")
+                else:
+                    pre.append(f"let {result} ← if {at} then pure true else {branch}")
+                return result, BOOL
             return f"({at} {op} {bt})", BOOL
         at, aty = self.expr(a, pre)
         if aty.kind in ("istream", "ostream"):
@@ -1845,15 +1897,21 @@ class Fn:
             # With type parameters, argument-dependent lookup also searches their namespaces, but the hidden friend
             # below is a non-template exact match: a competing exact match there would make the call ambiguous (a
             # compile error), and templates lose to it, so the selection cannot change silently.
-            if any(s.cpp_name == name for s in info.methods):
-                raise Unsupported("unresolved binary operator has member candidates")
+            members = [s for s in info.methods if s.cpp_name == name]
             candidates = self.tr.functions.get(name, [])
-            if len(candidates) != 1:
-                raise Unsupported("unresolved binary operator has competing free candidates")
-            sig = candidates[0]
-            if (not sig.node.get("lean_hidden_friend") or len(sig.params) != 2
-                    or any(t.kind != "cls" or t.name != aty.name for _, t, _ in sig.params)):
-                raise Unsupported("unresolved binary operator is not the class hidden friend")
+            if members:
+                # a dependent `a op b` inside the class template on two operands of the class: its only member
+                # operator of that name, when no free function of the name exists in the translated sources
+                if len(members) != 1 or candidates or len(members[0].params) != 1:
+                    raise Unsupported("unresolved binary operator has competing member candidates or free candidates")
+                sig = members[0]
+            else:
+                if len(candidates) != 1:
+                    raise Unsupported("unresolved binary operator has competing free candidates")
+                sig = candidates[0]
+                if (not sig.node.get("lean_hidden_friend") or len(sig.params) != 2
+                        or any(t.kind != "cls" or t.name != aty.name for _, t, _ in sig.params)):
+                    raise Unsupported("unresolved binary operator is not the class hidden friend")
         if set(sig.tparams) - sig.value_params.keys() and not (
                 sig.node.get("lean_hidden_friend") and aty.kind == "cls" and aty == bty
                 and set(sig.tparams) <= set(self.sig.tparams) | set(self.cls.tparams if self.cls else [])
@@ -1865,9 +1923,7 @@ class Fn:
         if sig.owner:
             if aty.kind != "cls" or sig.owner != aty.name or not sig.is_const:
                 raise Unsupported("binary member operator needs a const receiver")
-            owner = self.tr.classes[sig.owner]
-            if set(owner.tparams) - owner.value_params.keys():
-                raise Unsupported("binary member operator with type template parameters")
+            # the class's template parameters are bound from the receiver's type (call_sig)
             return self.call_sig(sig, at, [b], pre, owner_ty=aty, evaluated_args=[(bt, bty)])
         return self.call_sig(sig, None, [a, b], pre, evaluated_args=[(at, aty), (bt, bty)])
 
@@ -1934,6 +1990,12 @@ class Fn:
 
     def common_type(self, aty, bty):
         """C++'s usual arithmetic conversions on the modelled types."""
+        if "real" in (aty.kind, bty.kind):
+            # an operand of a floating type: the other operand is converted to it (Cpp.ToReal for a parameter T)
+            for t in (aty, bty):
+                if t.kind not in ("real", "int", "u32", "u64", "bool", "tparam"):
+                    raise Unsupported(f"arithmetic on {t}")
+            return REAL
         if aty.kind == "tparam" or bty.kind == "tparam":
             if aty.kind == "tparam" and bty.kind == "tparam" and aty != bty:
                 raise Unsupported(f"operands {aty} and {bty}")
@@ -4712,6 +4774,16 @@ class Translator:
         self.constants[node["id"]] = (node.get("lean_cpp_name", node["name"]), ty, literal)
 
     def constant_literal(self, ty, value):
+        if ty.kind == "real":
+            # a floating literal of the constant's own type (no conversion between floating types)
+            negative = value.get("kind") == "UnaryOperator" and value.get("opcode") == "-"
+            literal = inner(value)[0] if negative else value
+            spelling = " ".join(re.sub(r"\bconst\b", "", type_of_decl(literal)).split())
+            if literal.get("kind") != "FloatingLiteral" or spelling != " ".join(
+                    re.sub(r"\bconst\b", "", type_of_decl(value)).split()):
+                raise Unsupported("floating global constant requires a literal of its type")
+            text = float_literal(self.span(literal))
+            return f"(-{text})" if negative else text
         if ty.kind not in ("int", "u32", "u64", "bool"):
             raise Unsupported("global constant requires a scalar literal")
         # Implicit conversions are deliberately excluded here. Their source
@@ -5942,6 +6014,8 @@ def translate_file(source: Path, imports: list[str], deps=(), standard=clang_ast
         imports = [*imports, "Proofs.Cpp.Lib.Optional"]
     if "Cpp.bitWidth " in body:
         imports = [*imports, "Proofs.Cpp.Lib.Basic"]
+    if re.search(r"Cpp\.(ToReal|FromReal|realTrunc)", body):
+        imports = [*imports, "Proofs.Cpp.Lib.Real"]
     if "Cpp.countrZero " in body:
         imports = [*imports, "Proofs.Cpp.Lib.BitOperations"]
     imp = "\n".join(f"import {m}" for m in ["Proofs.Cpp.Prelude", *imports])
