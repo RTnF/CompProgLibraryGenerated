@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Data.Nat.Prime.Defs
 import Proofs.Cpp.Lib.PrimeCertificate
 
 /-! # The three NTT moduli of `convolution_ll` are prime (balanced trial-division certificates) -/

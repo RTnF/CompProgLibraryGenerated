@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Tactic.NormNum.Prime
 
 /-! # Primitive roots modulo a prime (library/fps/convolution.hpp, `primitive_root_constexpr`)
 
