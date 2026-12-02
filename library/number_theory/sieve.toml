@@ -1,0 +1,18 @@
+name = "sieve"
+source = "number_theory/sieve.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Sieve"
+proof = "Proofs/Cpp/Sieve.lean"
+model = "Proofs/Cpp/Gen/Sieve.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/sieve.cpp"]
+sanitizers = true
+spec = "docs/sieve.md"
+standard = "c++23"
+source_sha256 = "9e72a720fdd91ca8a451f037c34f3ba5e9898bf8c6050bd3980394a741dbbc4c"
+public_declarations = ["CXXRecordDecl:Sieve"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/sieve.py"

@@ -9,6 +9,13 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-03 sieve（線形篩・最小素因数表）
+
+- crt は push e823714、CI 46990010475 成功（10 分）。
+- `library/number_theory/sieve.{hpp,toml}`（クラス `cp::Sieve`: size/spf/is_prime/primes/factorize）、`tests/sieve.cpp`、`tests/diff/sieve.py`、`docs/sieve.md`。承認仕様の O(N log log N) はメルテンスの定理が要るので、線形篩で O(N) を証明（仕様より速い）。
+- Lean（sorry なし）: `Proofs/Math/SieveMath.lean`（`Written`、`written_succ`、`minFac_mul`）、`Proofs/Cpp/SieveSteps.lean`（`Outer`/`Inner`/`phi` ポテンシャル/`FacInv`）、`Proofs/Cpp/Sieve.lean`（`init_spec` 3 + 5N 手、メソッド 5 本、`factorize_spec` 2 + 5 bitWidth x 手）。
+- mvcgen の小技: ループ変数 `cur` は `obtain ⟨i, hi⟩ : ∃ i : Nat, i = …` と `subst` で Nat に置き換えると `toNat` が消える。let で束縛された名前は `simp only [名前] at *` で展開。break のある `for` の done は全体の prefix で不変条件を要求されるので、break 後に残りの要素も条件を満たさないこと（素数表の単調性）を示す。
+
 ## 2026-12-03 crt（中国剰余定理）
 
 - `library/number_theory/crt.{hpp,toml}`（依存 inv_gcd・safe_mod、public_declarations に依存先の宣言も並べる）、`tests/crt.cpp`、`tests/diff/crt.py`、`docs/crt.md`。
