@@ -1,11 +1,11 @@
 # 作業引き継ぎ
 
-## 2026-12-02 geometry（vector/line/polygon）の移植（証明完了・登録済み・gate/push 待ち）
+## 2026-12-02 geometry（vector/line/polygon）の移植（push 61277bb、CI 46779727077 成功 12 分、80 部品）
 
 - 部品 `vector`・`line`・`polygon`（`library/geometry/*.{hpp,toml}`、名前はファイル名と一致させる規則のため。Lean は `Proofs.Cpp.{Vector,Line,Polygon}`、モデル `Gen/{Vector,Line,Polygon}.lean`）。公開定理 `Proofs/Cpp/{Vector,Line,Polygon}.lean`、証明 `Proofs/Cpp/Geometry/{Vector,Line,Polygon,Hull}.lean`、`Proofs/Math/ConvexHull.lean`、`Proofs/Cpp/Lib/{Real,SortBy}.lean`。support.toml と Proofs.lean に登録、原本比較を checks に追加、`docs/geometry_*.md`、`docs/translation.md` に新しい構文、experiments_status 更新。
 - 凸包: 実行の証明（`convex_hull_spec`、内外の while ループ、償却 tick `ticks + 8k ≤ base + 17i`）と数学（`hull_correct`: Plücker の推移律、鎖の不変条件 `Inv`、反転で上側の鎖、接続点の真の左折は非共線から）。strict/非strict（相異なる点）の両方。
 - 浮動小数は Rat。`long double` の誤差は未証明と明記。
-- 次: statements 再生成、Mathlib 監査（新しい import がないか）、全件 gate、push、CI。その後 library3 の一部。
+- 差分ハーネスの value_classes はスカラーか表示できるクラスのフィールドだけのクラスに限る（square_matrix の C 配列、tree_full_dp のフィールドなしクラスで壊れた）。次: library3 の一部の項目。
 
 ## 2026-12-01 fps/convolution.hpp（NTT）の移植（公開済み）
 
