@@ -417,6 +417,12 @@ theorem ch_exit (W : Nat → Nat → Int) (S : St) (N src dst : Nat) (hI : PInv 
       simp only [ww] at hb ⊢
       omega
 
+/-- Why `get_shortest_path` returned the empty path: a vertex `x ≠ src` on the parent chain from `dst` has parent `-1`,
+and the entry of `x` plus the walk `R` from `x` to `dst` is at most the entry of `dst`. -/
+def EmptyWit (W : Nat → Nat → Int) (S : St) (N src dst : Nat) : Prop :=
+  ∃ x : Nat, ∃ R : List Nat, x < N ∧ x ≠ src ∧ S.P src x = -1 ∧ R.head? = some x ∧ (∀ y ∈ R, y < N) ∧
+    R.length ≤ N + 1 ∧ S.D src x + ww W R ≤ S.D src dst
+
 theorem get_shortest_path_spec (g : cp.MatrixGraph Int) (W : Nat → Nat → Int) (S : St) (hn : 0 ≤ g.n)
     (hsmall : g.n < 2 ^ 31) (hP : Rep g.n.toNat g.shortest_path_parent S.P) (hI : PInv W g.n.toNat g.n.toNat S)
     (src dst : Nat) (hs : src < g.n.toNat) (hd : dst < g.n.toNat) (t0 : Nat) :
@@ -424,6 +430,7 @@ theorem get_shortest_path_spec (g : cp.MatrixGraph Int) (W : Nat → Nat → Int
     ⦃⇓ r c => ⌜r.2 = g ∧ (src = dst → r.1.toList = [(src : Int)]) ∧
       (src ≠ dst → r.1 = ([] : List Int).toArray ∨ ∃ R : List Nat, r.1.toList = (src :: R).map (fun v : Nat => (v : Int)) ∧
         R.getLast? = some dst ∧ (∀ y ∈ R, y < g.n.toNat) ∧ ww W (src :: R) ≤ S.D src dst) ∧
+      (src ≠ dst → r.1 = ([] : List Int).toArray → EmptyWit W S g.n.toNat src dst) ∧
       c ≤ t0 + 4 * g.n.toNat + 10⌝⦄ := by
   obtain ⟨r, hr⟩ := hI.rank src hs
   mvcgen [cp.MatrixGraph.get_shortest_path]
@@ -434,7 +441,8 @@ theorem get_shortest_path_spec (g : cp.MatrixGraph Int) (W : Nat → Nat → Int
            fun ⟨o, path, cur⟩ c => ⌜(o = none ∧ cur = src ∧ ∃ L : List Nat,
                path.toList = L.map (fun v : Nat => (v : Int)) ∧ Ch W S g.n.toNat src dst L cur ∧
                L.length ≤ g.n.toNat + 1 ∧ c = t0 + 2 + 2 * L.length) ∨
-             (o = some (([] : List Int).toArray, g) ∧ src ≠ dst ∧ c ≤ t0 + 2 * g.n.toNat + 6)⌝,
+             (o = some (([] : List Int).toArray, g) ∧ src ≠ dst ∧ c ≤ t0 + 2 * g.n.toNat + 6 ∧
+               EmptyWit W S g.n.toNat src dst)⌝,
            fun ⟨_, _, cur⟩ => meas r g.n.toNat src cur⟩
   all_goals simp +zetaDelta [fuel] at *
   case vc2.step.isTrue =>
@@ -444,14 +452,20 @@ theorem get_shortest_path_spec (g : cp.MatrixGraph Int) (W : Nat → Nat → Int
   case vc3.step.isFalse.isTrue =>
     rename_i s1 h3 n0 m0 mat0 sd0 sp0 nc0 path2 cur1 b0 us0 path1 cur0 s0 h2 path0 h1 h0
     obtain ⟨-, L, hp, ⟨hL, hc'⟩, hlen, hc⟩ := h2
-    rcases hc' with ⟨_, e⟩ | ⟨hh, _⟩
+    rcases hc' with ⟨_, e⟩ | ⟨hh, x, L', hLx, hcx, hb⟩
     · rw [h0] at e; omega
-    · refine ⟨fun e => ?_, by omega⟩
-      cases L with
-      | nil => simp at hh
-      | cons a l =>
-        simp at hh; subst hh
-        exact (hL a (by simp)).2 e.symm
+    · refine ⟨fun e => ?_, by omega, ?_⟩
+      · cases L with
+        | nil => simp at hh
+        | cons a l =>
+          simp at hh; subst hh
+          exact (hL a (by simp)).2 e.symm
+      · have hx := hL x (by rw [hLx]; simp)
+        refine ⟨x, L.reverse, hx.1, hx.2, by rw [← hcx]; exact h0, by rw [hLx]; simp,
+          fun y hy => (hL y (List.mem_reverse.1 hy)).1, ?_, hb⟩
+        have hm := hlen
+        simp only [List.length_reverse]
+        omega
   case vc4.step.isFalse.isFalse =>
     rename_i s1 h3 n0 m0 mat0 sd0 sp0 nc0 path2 cur2 b0 us0 path1 cur1 s0 h2 path0 cur0 h1 h0
     obtain ⟨-, L, hp, hch, hlen, hc⟩ := h2
@@ -477,7 +491,7 @@ theorem get_shortest_path_spec (g : cp.MatrixGraph Int) (W : Nat → Nat → Int
     rcases h0 with ⟨e, _⟩ | ⟨e, hne, hc⟩
     · rw [x0] at e; cases e
     · rw [x0] at e; cases e
-      exact ⟨rfl, fun e => absurd e hne, fun _ => Or.inl rfl, by omega⟩
+      exact ⟨rfl, fun e => absurd e hne, fun _ => Or.inl rfl, fun _ _ => hc.2, by omega⟩
   case vc7.post.success.h_2 =>
     rename_i s1 h1 n0 m0 mat0 sd0 sp0 nc0 path3 cur0 r0 ur0 us0 path2 x0 s0 h0 path1 path0
     rcases h0 with ⟨-, hcur, L, hp, hch, hlen, hc⟩ | ⟨e, _⟩
@@ -616,5 +630,38 @@ theorem distance_unreachable_iff (N : Nat) (W : Nat → Nat → Int) (hN : NoNeg
     have hgt : U / 2 < (FW N W).D i j := by
       unfold FW at *; rw [hh] at hCN ⊢; rw [hUv] at hge; linarith
     refine ⟨⟨fun _ => hr, fun _ => by unfold norm; rw [if_pos hgt]⟩, fun h => absurd h hr⟩
+
+theorem ww_ge (W : Nat → Nat → Int) (C : Int) (hC : ∀ p q, -C ≤ W p q) (hC0 : 0 ≤ C) :
+    ∀ R : List Nat, -(C * R.length) ≤ ww W R
+  | [] => by simp [ww]
+  | [_] => by simp [ww]; exact hC0
+  | a :: b :: R => by
+    have := ww_ge W C hC hC0 (b :: R)
+    have := hC a b
+    simp only [ww, List.length_cons] at *
+    push_cast at *; nlinarith
+
+/-- After `warshall_floyd` (no negative closed walk, real edge weights in `[-C, C]`, the other entries at least
+`UNREACHABLE`, `3 C n < UNREACHABLE`), `get_shortest_path(src, dst)` with `dst` reachable from `src ≠ dst` by real
+edges is not empty: an empty result would give a vertex with parent `-1` (`EmptyWit`, `get_shortest_path_spec`), whose
+pair is unreachable (`parent_unreach`) and so far too long. -/
+theorem shortest_path_nonempty (N : Nat) (W : Nat → Nat → Int) (C : Int) (hB : Bounds W N C U) (src dst : Nat)
+    (hs : src < N) (hd : dst < N) (hne : src ≠ dst) (hr : Reach W U N src dst) :
+    ¬ EmptyWit W (FW N W) N src dst := by
+  rintro ⟨x, R, hx, hxs, hP, -, -, hlen, hb⟩
+  have hP0 : ∀ p q, p ≠ q → P0 W p q = -1 → ¬ W p q < U := by
+    intro p q hpq h; unfold P0 at h; split at h
+    · rename_i hc; omega
+    · rename_i hc; intro hw; exact hc (Or.inl hw)
+  have hm := parent_unreach hB (P0 W) hP0 N le_rfl src x hs hx (Ne.symm hxs) hP
+  rw [lev_final] at hm
+  have h1 := unreach_ge W N (P0 W) hB.noNeg C U hB.ge hB.fake hB.c0 src x hs hx (Ne.symm hxs) hm
+  have h2 := reach_le W N (P0 W) hB.noNeg C U hB.le hB.c0 src dst hs hd hne hr
+  have h3 := ww_ge W C hB.ge hB.c0 R
+  have h4 : C * (R.length : Int) ≤ C * ((N : Int) + 1) := by
+    apply mul_le_mul_of_nonneg_left _ hB.c0; push_cast; omega
+  have := hB.small; have := hB.c0
+  unfold FW at hb
+  nlinarith
 
 end Proofs.Cpp.GraphMatrix

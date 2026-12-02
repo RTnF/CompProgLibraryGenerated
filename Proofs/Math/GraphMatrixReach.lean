@@ -263,7 +263,7 @@ theorem mstep (hB : Bounds W n C U) (k i j : Nat) (hk : k < n) (hi : i < n) (hj 
         have hl2 := entry_ge_unreach hB hk hV k q hk hq hkq hnk
         have := hB.small; have := hB.c0
         nlinarith
-      · exact hnk (reach_mono (k_le_lev k p j k q) h2)
+      · exact hnk (reach_mono (k_le_lev k p q k q) h2)
     · -- not updated: the parent stays -1
       rename_i hge
       have hnr := hM p q hp hq hpq hP
@@ -279,7 +279,7 @@ theorem mstep (hB : Bounds W n C U) (k i j : Nat) (hk : k < n) (hi : i < n) (hj 
         have hu2 := entry_le hB hk hV k q hk hq hkq k (k_le_lev k p q k q) h2
         have hl := entry_ge_unreach hB hk hV p q hp hq hpq (by rw [hlev]; exact hnr)
         have := hB.small; have := hB.c0
-        push_neg at hge
+        push Not at hge
         nlinarith
   · have hP' : s.P p q = -1 := by
       unfold step at hP; split at hP

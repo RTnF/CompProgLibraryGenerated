@@ -36,6 +36,8 @@
 
 - `distance_unreachable_iff`: 実在の辺（重み `< UNREACHABLE`）の重みが `[-C, C]`、それ以外の行列の成分が `UNREACHABLE` 以上（構築子と `add_edge` の結果）、負の閉路がなく `C n < UNREACHABLE / 2` のとき、`i ≠ j` について保存される距離が `UNREACHABLE` であることと `j` が `i` から実在の辺で到達できないことは同値で、到達できるときは成分そのもの（最短距離）。証明は閉じた部分歩道を取り除いて（`shorten`、負の閉路がないので重みは増えず、辺は元の歩道の辺）頂点の重複しない歩道に帰着し、到達できれば `C (n - 1)` 以下、できなければ `UNREACHABLE` の辺を含み `UNREACHABLE - C (n - 2)` 以上であることによる（`Proofs/Math/GraphMatrixReach.lean`）。
 
-到達できる組で `get_shortest_path` が空でないこと（親の連鎖が `-1` に当たらないこと）は証明していない。C++ のテスト（`tests/graph_matrix.cpp`、Bellman–Ford の素朴な実装との比較。経路が実在の辺をたどり重みが距離に等しいこと、負閉路の判定、`int` の具体化、出力）で確かめる。
+- `shortest_path_nonempty`: 同じ重みの条件（`Bounds`: 負の閉路がなく、実在の辺の重みが `[-C, C]`、それ以外が `UNREACHABLE` 以上、`3 C n < UNREACHABLE`）のもとで、`dst` が `src ≠ dst` から実在の辺で到達できれば `get_shortest_path` は空でない。`get_shortest_path_spec` は空の結果に対し、親の連鎖上で親が `-1` の頂点 `x` を与え（`EmptyWit`）、in-place の三重ループの不変条件 `MInv`（親が `-1` の組は、その時点で許される中間頂点で実在の辺では到達できない。`parent_unreach`）からその組は到達できず、距離が `UNREACHABLE - C (n - 2)` 以上になって矛盾する。
+
+C++ のテスト（`tests/graph_matrix.cpp`、Bellman–Ford の素朴な実装との比較。経路が実在の辺をたどり重みが距離に等しいこと、負閉路の判定、`int` の具体化、出力）でも確かめる。
 
 差分テスト（`tests/diff/graph_matrix.py`、負の辺を含む乱択のグラフ）で翻訳と実装を確かめる。
