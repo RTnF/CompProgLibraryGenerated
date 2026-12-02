@@ -1,0 +1,18 @@
+name = "lis"
+source = "array/lis.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Lis"
+proof = "Proofs/Cpp/Lis.lean"
+model = "Proofs/Cpp/Gen/Lis.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/lis.cpp"]
+sanitizers = true
+spec = "docs/lis.md"
+standard = "c++23"
+source_sha256 = "1db205d0f8d1aa04fade4121ed091ddf1bf4aa287869ae8724c99bb28a196941"
+public_declarations = ["FunctionTemplateDecl:lis<vector>"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+cases = "tests/diff/lis.py"

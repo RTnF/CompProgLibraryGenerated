@@ -1,5 +1,13 @@
 # 作業引き継ぎ
 
+## 2026-12-03 ライブラリ拡充: lis（最長狭義増加部分列）
+
+- ユーザーの goal 更新: (1) experiments をすべて verify（is_prime は現状で十分、segment_tree_beats の償却 O(log² n) は後回し）、(2) CI 30 分以内、(3) 既出でないライブラリを頻出順に追加。要求仕様はユーザーの承認が必要。
+- lis はユーザー指定の仕様（返り値は記事 https://miscalc.hatenablog.com/entry/2024/07/25/212618 の `cand`、N < 10^6 で最速）。`library/array/lis.{hpp,toml}`、`tests/lis.cpp`、`tests/diff/lis.py`、`docs/lis.md`。
+- 実装: 前進パスは末尾との比較 1 回の高速路と分岐なし二分探索（`std::lower_bound` 版より乱数 10^6 で約 2.5 倍速）。後退パスは `tail` を層ごとの最大値として再利用。行は個数を数えてからちょうどの大きさで確保し、後ろから詰める。
+- Lean（sorry なし）: `Proofs/Math/Lis.lean`（f・g・L、`mem_lis_iff`、`kept_iff`）、`Proofs/Cpp/LisSteps.lean`（`Fwd`/`Bwd`/`Rows`/`Fill`）、`Proofs/Cpp/Lis.lean`（`lis_run`: mvcgen の 20 ケースを `rename_i` で名前を付けて処理、`lis_spec`: LIS による特徴づけ）。証明は合計約 10 秒。
+- 次: 全件 gate、push、CI 確認。その後、頻出の未収録ライブラリの候補と要求仕様をユーザーに提示して承認を得る。
+
 ## 2026-12-02 geometry（vector/line/polygon）の移植（push 61277bb、CI 46779727077 成功 12 分、80 部品）
 
 - 部品 `vector`・`line`・`polygon`（`library/geometry/*.{hpp,toml}`、名前はファイル名と一致させる規則のため。Lean は `Proofs.Cpp.{Vector,Line,Polygon}`、モデル `Gen/{Vector,Line,Polygon}.lean`）。公開定理 `Proofs/Cpp/{Vector,Line,Polygon}.lean`、証明 `Proofs/Cpp/Geometry/{Vector,Line,Polygon,Hull}.lean`、`Proofs/Math/ConvexHull.lean`、`Proofs/Cpp/Lib/{Real,SortBy}.lean`。support.toml と Proofs.lean に登録、原本比較を checks に追加、`docs/geometry_*.md`、`docs/translation.md` に新しい構文、experiments_status 更新。

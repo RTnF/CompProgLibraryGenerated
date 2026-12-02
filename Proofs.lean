@@ -129,6 +129,9 @@ import Proofs.Cpp.RollingHash
 import Proofs.Cpp.RunLength
 import Proofs.Cpp.SafeMod
 import Proofs.Cpp.SearchUtil
+import Proofs.Cpp.Lis
+import Proofs.Cpp.LisSteps
+import Proofs.Math.Lis
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum

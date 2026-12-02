@@ -126,6 +126,8 @@ lean_modules = ["Proofs/Cpp/Prelude.lean", "Proofs/Cpp/SegmentTreeBeatsSumCore.l
   "Proofs/Cpp/Geometry/Polygon.lean",
   "Proofs/Cpp/Geometry/Hull.lean",
   "Proofs/Math/ConvexHull.lean",
+  "Proofs/Math/Lis.lean",
+  "Proofs/Cpp/LisSteps.lean",
   "Proofs/Cpp/Lib/Real.lean",
   "Proofs/Cpp/Lib/SortBy.lean",
   "Proofs/Cpp/Tree/Ancestor.lean",
