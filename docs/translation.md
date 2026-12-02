@@ -40,7 +40,7 @@
 - `std::reverse(v.begin(), v.end())` は `Array.reverse`（要素ごとに 1 手）に翻訳する。
 - `std::sort(v.begin(), v.end(), C<A>::f)`（翻訳したクラスの静的メンバー関数を比較関数にするもの）は `Cpp.sortByM`（`Proofs/Cpp/Lib/SortBy.lean`。比較関数の結果による安定なマージソートで、1 比較を 1 手、合計 `sortCost n` 手と数える。定数時間の比較関数を前提にする）に翻訳する。
 - 局所ラムダ `auto f = [&](引数) { return e; };`（既定の参照捕捉のみ、本体が1つの return、参照引数なし）は、呼び出し `f(args)` ごとに引数を束縛して `e` を展開する（参照捕捉なので呼び出し時点の値を読む）。呼び出しごとに 1 手。
-- 浮動小数 `float`/`double`/`long double` は有理数 `Rat` に翻訳する（`Proofs/Cpp/Lib/Real.lean`、`docs/trust_policy.md` 2章。丸め誤差は扱わない）。浮動小数リテラルはソースの十進表記の厳密な値、型の同じ浮動小数リテラルで初期化した大域定数を扱う。通常の算術変換で整数・テンプレート引数 `T` を浮動小数へ変換する式は `Cpp.ToReal`（整数は厳密な埋め込み）、浮動小数から `T`・整数への変換は `Cpp.FromReal`・`Cpp.realTrunc`（0 方向への切り捨て）。
+- `long double` は有理数 `Rat` に翻訳し、`+ - * /` の結果と浮動小数リテラル（大域定数の初期化子を含む）を `Cpp.roundLD`（64 ビットの仮数への最近接丸め、偶数丸め。`Proofs/Cpp/Lib/Real.lean`。指数の範囲は前提）で丸める。比較・符号反転・64 ビット整数からの変換は厳密。`float`・`double` は精度が違うので未対応（拒否）。通常の算術変換で整数・テンプレート引数 `T` を `long double` へ変換する式は `Cpp.ToReal`（整数は厳密な埋め込み）、`long double` から `T`・整数への変換は `Cpp.FromReal`・`Cpp.realTrunc`（0 方向への切り捨て）。テンプレート引数の `long double` は `Proofs/Cpp/Lib/LongDouble.lean` の型 `LD`（同じ丸めの演算）で、誤差は `Tracks`（式を正確な値と誤差上界の組 `AV` で評価した上界）で述べる。
 - `std::optional` の要素型に `pair` とクラス・浮動小数を許す。`std::nullopt`、値から optional への変換（`some`）、文脈上の bool 変換（`has_value`）、`o->m`（`Cpp.optionalValue` のあとメンバーを読む。空なら未定義動作として停止）。
 - クラステンプレート内の依存した `a op b`（両辺がそのクラス、または左辺がそのクラス）は、引数の型が右辺の型と一致するメンバー演算子がただ1つで、同名の自由関数がないときそのメンバー演算子を呼ぶ。`C<A...>::f(args)` は翻訳したクラステンプレート `C` の静的メンバー関数（パラメータを `A...` に束縛）。
 - エイリアステンプレート `template <class T> using A = target;`（型パラメータのみ）は使う場所で `target` に展開する。値初期化した要素の vector（`std::vector<C> v(n)`、`resize(n)`）の要素は、ユーザー定義の既定コンストラクタがあればその値（1回呼ぶ）。`C<T>{a, b}`（テンプレート内の波括弧初期化）はコンストラクタ呼び出し。

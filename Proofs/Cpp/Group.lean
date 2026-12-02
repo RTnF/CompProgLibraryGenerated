@@ -1,3 +1,4 @@
+import Proofs.Cpp.Lib.LongDouble
 import Proofs.Cpp.Gen.Group
 import Proofs.Cpp.Lib.GroupMath
 
@@ -159,5 +160,74 @@ theorem model_affine_integer_inverse_unit (a b : Int) (ha : a = 1 ∨ a = -1) :
 theorem model_all_operations_space {T : Type} (frame : Frame T) (calleeCells : Nat)
     (hc : calleeCells ≤ 8) : peakCells frame calleeCells ≤ 18 := by
   exact GroupMath.all_operations_space frame calleeCells hc
+
+end Proofs.Cpp.Group
+
+/-! # Floating types
+
+On a floating type with a `p`-bit significand (`Flt p`: `float` 24, `double` 53, `long double` 64; finite values, the
+exponent range is a precondition; `Proofs/Cpp/Lib/LongDouble.lean`) each `+ - * /` rounds to the nearest value
+(`roundP`, checked against the hardware by `tests/test_round_model.py`). The theorems above hold for `T = Flt p`;
+here: the rounding error of each operation and the deviation from the laws. -/
+
+open Proofs.Cpp
+
+namespace Proofs.Cpp.Group
+
+variable {p : Nat}
+
+/-! ## `GroupSum`, `GroupMul`, `MonoidMul`: one rounding per `op` -/
+
+theorem sum_op_err (hp : 1 ≤ p) (x y : Flt p) : Approx (x + y).v (x.v + y.v) (uP p * |x.v + y.v|) :=
+  Flt.add_err hp x y
+
+/-- Both bracketings of three `op`s on `GroupSum` are within `ε` of the exact sum, where
+`ε = u|x+y| + u(|x+y+z| + u|x+y|)` (resp. with `y+z`). -/
+theorem sum_assoc_err (hp : 1 ≤ p) (x y z : Flt p) :
+    Approx ((x + y) + z).v (x.v + y.v + z.v)
+      (uP p * |x.v + y.v| + 0 + uP p * (|x.v + y.v + z.v| + (uP p * |x.v + y.v| + 0))) ∧
+    Approx (x + (y + z)).v (x.v + (y.v + z.v))
+      (0 + uP p * |y.v + z.v| + uP p * (|x.v + (y.v + z.v)| + (0 + uP p * |y.v + z.v|))) :=
+  ⟨Flt.add_ap hp (Flt.add_err hp x y) (Approx.exact z.v), Flt.add_ap hp (Approx.exact x.v) (Flt.add_err hp y z)⟩
+
+/-- The inverse of `GroupSum` is the exact negation. -/
+theorem sum_inv_exact (x : Flt p) : (-x).v = -x.v := rfl
+
+theorem mul_op_err (hp : 1 ≤ p) (x y : Flt p) : Approx (x * y).v (x.v * y.v) (uP p * |x.v * y.v|) :=
+  Flt.mul_err hp x y
+
+theorem mul_assoc_err (hp : 1 ≤ p) (x y z : Flt p) :
+    Approx ((x * y) * z).v (x.v * y.v * z.v)
+      ((|x.v * y.v| * 0 + |z.v| * (uP p * |x.v * y.v|) + uP p * |x.v * y.v| * 0) +
+        uP p * (|x.v * y.v * z.v| + (|x.v * y.v| * 0 + |z.v| * (uP p * |x.v * y.v|) + uP p * |x.v * y.v| * 0))) ∧
+    Approx (x * (y * z)).v (x.v * (y.v * z.v))
+      ((|x.v| * (uP p * |y.v * z.v|) + |y.v * z.v| * 0 + 0 * (uP p * |y.v * z.v|)) +
+        uP p * (|x.v * (y.v * z.v)| + (|x.v| * (uP p * |y.v * z.v|) + |y.v * z.v| * 0 + 0 * (uP p * |y.v * z.v|)))) :=
+  ⟨Flt.mul_ap hp (Flt.mul_err hp x y) (Approx.exact z.v), Flt.mul_ap hp (Approx.exact x.v) (Flt.mul_err hp y z)⟩
+
+/-- The inverse `1 / x` of `GroupMul`: one rounding. -/
+theorem mul_inv_err (hp : 1 ≤ p) (x : Flt p) (hx : x.v ≠ 0) :
+    Approx ((1 : Flt p) / x).v (1 / x.v) (uP p * |1 / x.v|) := by
+  have := Flt.div_err hp 1 x hx; simpa using this
+
+/-! ## `GroupAffine` -/
+
+/-- `op(p, q)` of affine maps: `a = p.a q.a` (one rounding), `b = p.b q.a + q.b` (two). -/
+theorem affine_op_err (hp : 1 ≤ p) (pa pb qa qb : Flt p) :
+    Approx (pa * qa).v (pa.v * qa.v) (uP p * |pa.v * qa.v|) ∧
+    Approx (pb * qa + qb).v (pb.v * qa.v + qb.v)
+      (uP p * |pb.v * qa.v| + 0 + uP p * (|pb.v * qa.v + qb.v| + (uP p * |pb.v * qa.v| + 0))) :=
+  ⟨Flt.mul_err hp pa qa, Flt.add_ap hp (Flt.mul_err hp pb qa) (Approx.exact qb.v)⟩
+
+/-- `apply(x) = a x + b`: two roundings. -/
+theorem affine_apply_err (hp : 1 ≤ p) (a b x : Flt p) :
+    Approx (a * x + b).v (a.v * x.v + b.v)
+      (uP p * |a.v * x.v| + 0 + uP p * (|a.v * x.v + b.v| + (uP p * |a.v * x.v| + 0))) :=
+  Flt.add_ap hp (Flt.mul_err hp a x) (Approx.exact b.v)
+
+/-- `inv() = (1 / a, -b / a)`: one rounding each. -/
+theorem affine_inv_err (hp : 1 ≤ p) (a b : Flt p) (ha : a.v ≠ 0) :
+    Approx ((1 : Flt p) / a).v (1 / a.v) (uP p * |1 / a.v|) ∧ Approx (-b / a).v (-b.v / a.v) (uP p * |-b.v / a.v|) := by
+  refine ⟨by simpa using Flt.div_err hp 1 a ha, by simpa using Flt.div_err hp (-b) a ha⟩
 
 end Proofs.Cpp.Group

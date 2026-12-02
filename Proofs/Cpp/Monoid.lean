@@ -1,3 +1,5 @@
+import Mathlib.Order.WithBot
+import Proofs.Cpp.Lib.LongDouble
 import Proofs.Cpp.Gen.Monoid
 import Proofs.Cpp.Lib.MonoidMath
 
@@ -118,5 +120,50 @@ theorem model_frame_cells {T : Type} (frame : Frame T) : frame.values.length ≤
 theorem model_all_operations_space {T : Type} (frame : Frame T) (calleeCells : Nat)
     (hc : calleeCells ≤ 4) : peakCells frame calleeCells ≤ 8 := by
   exact MonoidMath.all_operations_space frame calleeCells hc
+
+end Proofs.Cpp.Monoid
+
+/-! # Floating types
+
+On a floating type with a `p`-bit significand (`Flt p`: `float` 24, `double` 53, `long double` 64; finite values, the
+exponent range is a precondition; `Proofs/Cpp/Lib/LongDouble.lean`) each `+ - * /` rounds to the nearest value
+(`roundP`, checked against the hardware by `tests/test_round_model.py`). The theorems above hold for `T = Flt p`;
+here: the rounding error of each operation and the deviation from the laws. -/
+
+open Proofs.Cpp
+
+namespace Proofs.Cpp.Monoid
+
+open MonoidMath
+
+variable {p : Nat}
+
+/-! ## `MonoidMax` / `MonoidMin` with infinities -/
+
+/-- A floating value without NaN: `-∞`, a finite value, or `+∞` (the finite values are the rationals of the
+format). `max`/`min` are exact. -/
+abbrev XF := WithBot (WithTop Rat)
+
+/-- `numeric_limits` of a floating type with infinities (`has_infinity`): the identity of `MonoidMax` is `-∞`, of
+`MonoidMin` `+∞`. The finite extremes are the format's largest value `big`. -/
+@[instance_reducible] def floatTraits (tag : String) (big : Rat) : NumericTraits tag XF where
+  isFloatingPoint := true
+  hasInfinity := true
+  minimum := ((((1 : Rat) / big : Rat) : WithTop Rat) : WithBot (WithTop Rat))
+  maximum := (((big : WithTop Rat)) : WithBot (WithTop Rat))
+  lowest := (((-big : Rat) : WithTop Rat) : WithBot (WithTop Rat))
+  infinity := ((⊤ : WithTop Rat) : WithBot (WithTop Rat))
+  negativeInfinity := ⊥
+
+/-- On a floating type with infinities `e()` of `MonoidMax` is `-∞` and an identity for every value (no NaN). -/
+theorem max_float_identity (big : Rat) (x : XF) :
+    maxOp (@maxIdentity XF (floatTraits "T" big)) x = x ∧ maxOp x (@maxIdentity XF (floatTraits "T" big)) = x := by
+  letI := floatTraits "T" big
+  exact MonoidMath.max_identity x (show (⊥ : XF) ≤ x from bot_le)
+
+theorem min_float_identity (big : Rat) (x : XF) :
+    minOp (@minIdentity XF (floatTraits "T" big)) x = x ∧ minOp x (@minIdentity XF (floatTraits "T" big)) = x := by
+  letI := floatTraits "T" big
+  exact MonoidMath.min_identity x (show x ≤ (⊤ : XF) from le_top)
 
 end Proofs.Cpp.Monoid

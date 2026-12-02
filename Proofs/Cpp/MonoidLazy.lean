@@ -1,3 +1,4 @@
+import Proofs.Cpp.Lib.LongDouble
 import Proofs.Cpp.Gen.MonoidLazy
 import Proofs.Cpp.Lib.Basic
 import Proofs.Cpp.Lib.MonoidMath
@@ -359,5 +360,57 @@ theorem numeric_set_sum_run {T : Type} [Ring T] (v x : T) (size : Int)
       ⟨v, noop⟩ ⟨x, size⟩).run clock =
       some ((⟨(setSum (if noop then none else some v) (x, size)).1, size⟩, ⟨v, noop⟩), clock + 1) := by
   cases noop <;> rfl
+
+end Proofs.Cpp.MonoidLazy
+
+/-! # Floating types
+
+On a floating type with a `p`-bit significand (`Flt p`: `float` 24, `double` 53, `long double` 64; finite values, the
+exponent range is a precondition; `Proofs/Cpp/Lib/LongDouble.lean`) each `+ - * /` rounds to the nearest value
+(`roundP`, checked against the hardware by `tests/test_round_model.py`). The theorems above hold for `T = Flt p`;
+here: the rounding error of each operation and the deviation from the laws. -/
+
+open Proofs.Cpp
+
+namespace Proofs.Cpp.MonoidLazy
+
+variable {p : Nat}
+
+/-! ## `monoid_lazy` on a floating type
+
+C++'s `size * v` with an integer `size` and a floating `v` converts `size` to the floating type (rounding when
+`|size| ≥ 2^p`) and multiplies (rounding); these are the instances of the dependent operations of the model. -/
+
+/-- `size * v` (and `v * size`) with an `int` size on `Flt p`. -/
+@[instance_reducible] def intMul (p : Nat) : MulResult Int (Flt p) where
+  Value := Flt p
+  mul n v := ⟨roundP p (roundP p n * v.v)⟩
+
+@[instance_reducible] def mulInt (p : Nat) : MulResult (Flt p) Int where
+  Value := Flt p
+  mul v n := ⟨roundP p (v.v * roundP p n)⟩
+
+theorem roundP_small (hp : 1 ≤ p) (n : Int) (hn : |n| < 2 ^ p) : roundP p (n : Rat) = n := roundP_int p hp n hn
+
+/-- The sum update `x + size · v` of `RangeAddRangeSum` (`|size| < 2^p`): two roundings. -/
+theorem add_sum_err (hp : 1 ≤ p) (x v : Flt p) (n : Int) (hn : |n| < 2 ^ p) :
+    Approx (x + (intMul p).mul n v).v (x.v + n * v.v)
+      (0 + uP p * |(n : Rat) * v.v| + uP p * (|x.v + n * v.v| + (0 + uP p * |(n : Rat) * v.v|))) := by
+  have hm : Approx ((intMul p).mul n v).v ((n : Rat) * v.v) (uP p * |(n : Rat) * v.v|) := by
+    show Approx (roundP p (roundP p n * v.v)) _ _
+    rw [roundP_small hp n hn]
+    have := (Approx.exact ((n : Rat) * v.v)).rndP hp; simpa using this
+  exact Flt.add_ap hp (Approx.exact x.v) hm
+
+/-- The set update `v · size` of `RangeSetRangeSum` (`|size| < 2^p`): one rounding. -/
+theorem set_sum_err (hp : 1 ≤ p) (v : Flt p) (n : Int) (hn : |n| < 2 ^ p) :
+    Approx ((mulInt p).mul v n).v (v.v * n) (uP p * |v.v * n|) := by
+  show Approx (roundP p (v.v * roundP p n)) _ _
+  rw [roundP_small hp n hn]
+  have := (Approx.exact (v.v * (n : Rat))).rndP hp; simpa using this
+
+/-- The extremum update `x + v` and the composition `f + g` of the add updates: one rounding. -/
+theorem add_update_err (hp : 1 ≤ p) (x v : Flt p) : Approx (x + v).v (x.v + v.v) (uP p * |x.v + v.v|) :=
+  Flt.add_err hp x v
 
 end Proofs.Cpp.MonoidLazy

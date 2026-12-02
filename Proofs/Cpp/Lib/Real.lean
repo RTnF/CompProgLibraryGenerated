@@ -2,13 +2,13 @@ import Proofs.Cpp.Prelude
 
 /-! # Floating-point values (docs/trust_policy.md, section 2)
 
-The translation models `float`, `double` and `long double` by exact rationals (`Rat`): the theorems state the
-results of exact arithmetic, and the rounding error of a floating-point instance is not part of them (the component's
-documentation records it as unproven). Comparisons and conversions that are exact in C++ — an integer of at most 64
-bits converted to `long double` (64-bit significand), a comparison of such values — are modelled exactly.
+The translation models `long double` (x87 extended precision, 64-bit significand) by rationals (`Rat`) with the
+hardware's rounding: every `+ - * /` on `long double` and every floating literal is rounded to the nearest value with
+64 significant bits, ties to even (`roundLD`; the exponent range is a precondition). Comparisons, negation and the
+conversion of a 64-bit integer to `long double` are exact. `float` and `double` are not translated yet.
 
-`Cpp.ToReal T` is C++'s conversion of an arithmetic `T` to the floating type of a mixed expression (`T x` compared
-with a `long double`, say), and `Cpp.FromReal T` the conversion back (to an integer: truncation toward zero). -/
+`Cpp.ToReal T` is C++'s conversion of an arithmetic `T` to `long double` in a mixed expression (`T x` compared with a
+`long double`, say), and `Cpp.FromReal T` the conversion back (to an integer: truncation toward zero). -/
 
 namespace Proofs.Cpp
 
@@ -30,5 +30,36 @@ instance : FromReal Rat := ⟨id⟩
 
 theorem realTrunc_intCast (n : Int) : realTrunc (n : Rat) = n := by
   simp [realTrunc]
+
+/-! ## Floating-point rounding
+
+An operation on a floating type with a `p`-bit significand returns the exact result rounded to the nearest value with
+`p` significant bits, ties to even (`long double`, x87 extended precision: `p = 64`). The exponent is unbounded here: that the values stay inside the
+exponent range (no overflow, no subnormals) is a stated precondition, as for the integer types. -/
+
+/-- `2 ^ z` for an integer `z`. -/
+def pow2 (z : Int) : Rat := if 0 ≤ z then ((2 ^ z.toNat : Nat) : Rat) else 1 / ((2 ^ (-z).toNat : Nat) : Rat)
+
+/-- `⌊log₂ a⌋` for `a > 0`. -/
+def log2Floor (a : Rat) : Int :=
+  let k := (a.num.toNat.log2 : Int) - (a.den.log2 : Int)
+  if pow2 k ≤ a then k else k - 1
+
+/-- Rounding to the nearest integer, ties to even. -/
+def roundEven (m : Rat) : Int :=
+  let f := m.floor
+  if m - f < 1 / 2 then f else if m - f > 1 / 2 then f + 1 else if f % 2 = 0 then f else f + 1
+
+/-- The value with `p` significant bits nearest to `q` (ties to even, unbounded exponent): `float` is `p = 24`,
+`double` `p = 53`, `long double` (x87) `p = 64`. -/
+def roundP (p : Nat) (q : Rat) : Rat :=
+  if q = 0 then 0 else
+    let a := if q < 0 then -q else q
+    let e := log2Floor a - ((p - 1 : Nat) : Int)
+    let n := roundEven (a / pow2 e)
+    (if q < 0 then -1 else 1) * ((n : Rat) * pow2 e)
+
+/-- The `long double` nearest to `q` (64 significant bits). -/
+def roundLD (q : Rat) : Rat := roundP 64 q
 
 end Proofs.Cpp

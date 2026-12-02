@@ -21,7 +21,7 @@
 C++ ソースを生成モデル `Proofs/Cpp/Gen/Vector.lean` に翻訳し、`Proofs/Cpp/Geometry/Vector.lean` で証明した。公開定理は `Proofs/Cpp/Vector.lean`（`Proofs.Cpp.Vector.Spec.*`）。
 
 - 各関数が表の式を返すことを任意の `T` で示した。`T = long long`（`Int`）では `sign` が符号そのもの（`sign_int`）、`==` が等しさ（`op_eq_int`）、`compare_x` が辞書式順序（`compare_x_int`）。
-- 浮動小数（`float`/`double`/`long double`）は有理数 `Rat` の厳密な演算としてモデル化した（`Proofs/Cpp/Lib/Real.lean`、`docs/trust_policy.md` 2章）。`long double` の丸め誤差は定理に含まれず、**誤差未証明**。`long long` の値を `long double` へ変換する比較（`sign` の `EPS` との比較）は 64 ビットの仮数で厳密なので、`long long` の場合は完全に証明済み。
+- `long double` は演算ごとに 64 ビットの仮数へ最近接丸めする（`roundLD`、`Proofs/Cpp/Lib/Real.lean`。相対誤差 `2^-64` 以下を `round_err` で、`2^64` 未満の整数は丸めで変わらないことを `round_int` で証明。`EPS` も最も近い `long double`、`eps_bounds`）。生成モデルの丸めはハードウェアの値と一致することを確かめた。`T = long double`（`LD`）では、各演算の結果が同じ式の厳密な値を誤差上界の範囲で追うこと（`*_ld`: `Tracks`、上界は式に沿って伝播。`cross_ld_err` は `3·2^-64(|a.x b.y| + |a.y b.x|)`）、`sign` を通した判定（`==`・`compare_arg`・`compare_x`）が厳密な値の判定と一致すること（厳密な値が `±EPS` から誤差上界より離れているとき、`sign_of_approx`）を証明した。指数の範囲（溢れ・非正規化数がないこと）は前提。
 - C++ では式と全区分の総当たり（`tests/geometry_vector.cpp`）、原本との比較（`tests/test_geometry_original.py`）、生成モデルとの差分（`tests/diff/geometry_vector.py`）を確かめる。
 
 ## 元のソースからの変更

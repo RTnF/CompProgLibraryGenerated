@@ -66,8 +66,8 @@ def cp.area {T : Type} [Inhabited T] [Add T] [Sub T] [Mul T] [Cpp.FromReal T] [C
   for i in (Cpp.range 0 n) do
     Cpp.tick
     let mut j : Int := (if (decide (i = (n - 1))) then 0 else (i + 1))
-    ret := (ret + (Cpp.ToReal.toReal (((Cpp.get s j).y + (Cpp.get s i).y) * ((Cpp.get s j).x - (Cpp.get s i).x))))
-  return (Cpp.FromReal.fromReal ((-ret) / ((2 : Int) : Rat)) : T)
+    ret := (Cpp.roundLD (ret + (Cpp.ToReal.toReal (((Cpp.get s j).y + (Cpp.get s i).y) * ((Cpp.get s j).x - (Cpp.get s i).x)))))
+  return (Cpp.FromReal.fromReal (Cpp.roundLD ((-ret) / ((2 : Int) : Rat))) : T)
 
 def cp.in_polygon {T : Type} [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [DecidableLT T] [Cpp.ToReal T] (p : (cp.Vec2 T)) (poly : (Array (cp.Vec2 T))) : Cpp.M Bool := do
   Cpp.tick
@@ -79,7 +79,7 @@ def cp.in_polygon {T : Type} [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T
     let t1 ← cp.sign ((Cpp.get poly i).x - (Cpp.get poly j).x)
     if (decide (t1 = 0)) then
       continue
-    let t4 ← if (((decide (((Cpp.ToReal.toReal (Cpp.get poly i).x) - cp.EPS) < (Cpp.ToReal.toReal p.x))) && (decide ((Cpp.ToReal.toReal p.x) < ((Cpp.ToReal.toReal (Cpp.get poly j).x) - cp.EPS)))) || ((decide (((Cpp.ToReal.toReal (Cpp.get poly j).x) - cp.EPS) < (Cpp.ToReal.toReal p.x))) && (decide ((Cpp.ToReal.toReal p.x) < ((Cpp.ToReal.toReal (Cpp.get poly i).x) - cp.EPS))))) then (do let t2 ← cp.Line.init (Cpp.get poly i) (Cpp.get poly j); let t3 ← cp.find_point t2 p.x; pure (decide (t3 < p.y))) else pure false
+    let t4 ← if (((decide ((Cpp.roundLD ((Cpp.ToReal.toReal (Cpp.get poly i).x) - cp.EPS)) < (Cpp.ToReal.toReal p.x))) && (decide ((Cpp.ToReal.toReal p.x) < (Cpp.roundLD ((Cpp.ToReal.toReal (Cpp.get poly j).x) - cp.EPS))))) || ((decide ((Cpp.roundLD ((Cpp.ToReal.toReal (Cpp.get poly j).x) - cp.EPS)) < (Cpp.ToReal.toReal p.x))) && (decide ((Cpp.ToReal.toReal p.x) < (Cpp.roundLD ((Cpp.ToReal.toReal (Cpp.get poly i).x) - cp.EPS)))))) then (do let t2 ← cp.Line.init (Cpp.get poly i) (Cpp.get poly j); let t3 ← cp.find_point t2 p.x; pure (decide (t3 < p.y))) else pure false
     if t4 then
       cnt := (cnt + 1)
   return (decide ((Cpp.land cnt 1) ≠ 0))

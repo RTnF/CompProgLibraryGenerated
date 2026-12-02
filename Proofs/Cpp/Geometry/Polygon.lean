@@ -1,7 +1,9 @@
 import Proofs.Cpp.Gen.Polygon
 import Proofs.Cpp.Lib.Basic
 import Proofs.Cpp.Geometry.Line
+import Proofs.Cpp.Lib.RoundLD
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! # `area`, `in_polygon` (library/geometry/polygon.hpp)
 
@@ -27,13 +29,18 @@ def areaTerm [Inhabited T] [Add T] [Sub T] [Mul T] [Cpp.ToReal T] (s : Array (cp
 def areaSum [Inhabited T] [Add T] [Sub T] [Mul T] [Cpp.ToReal T] (s : Array (cp.Vec2 T)) : Rat :=
   ∑ i ∈ Finset.range s.size, areaTerm s i
 
+/-- The `long double` accumulator after `k` terms: each `ret += term` is rounded. -/
+def areaAcc [Inhabited T] [Add T] [Sub T] [Mul T] [Cpp.ToReal T] (s : Array (cp.Vec2 T)) : Nat → Rat
+  | 0 => 0
+  | k + 1 => roundLD (areaAcc s k + areaTerm s k)
+
 theorem area_spec [Inhabited T] [Add T] [Sub T] [Mul T] [Cpp.FromReal T] [Cpp.ToReal T] (s : Array (cp.Vec2 T))
     (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.area s
-    ⦃⇓ r k => ⌜r = (Cpp.FromReal.fromReal (-(areaSum s) / 2) : T) ∧ k = t + 1 + s.size⌝⦄ := by
+    ⦃⇓ r k => ⌜r = (Cpp.FromReal.fromReal (roundLD (-(areaAcc s s.size) / 2)) : T) ∧ k = t + 1 + s.size⌝⦄ := by
   mvcgen [cp.area]
   case inv1 =>
-    exact ⇓⟨xs, ret⟩ k => ⌜ret = ∑ i ∈ Finset.range xs.prefix.length, areaTerm s i ∧ k = t + 1 + xs.prefix.length⌝
+    exact ⇓⟨xs, ret⟩ k => ⌜ret = areaAcc s xs.prefix.length ∧ k = t + 1 + xs.prefix.length⌝
   case vc1.step =>
     rename_i _ _ _ _ pref cur _ hs b k hinv _ _
     obtain ⟨hb, hk⟩ := hinv
@@ -44,23 +51,89 @@ theorem area_spec [Inhabited T] [Add T] [Sub T] [Mul T] [Cpp.FromReal T] [Cpp.To
     subst hc
     simp only [List.length_append, List.length_singleton]
     refine ⟨?_, by omega⟩
-    rw [Finset.sum_range_succ, ← hb]
-    congr 1
+    rw [areaAcc, ← hb]
+    congr 2
     unfold areaTerm nxt
     simp only [Cpp.get_eq, Int.toNat_natCast]
     by_cases h1 : pref.length = s.size - 1
     · rw [if_pos (by simp; omega), if_pos h1]; rfl
     · rw [if_neg (by simp; omega), if_neg h1]
       simp only [show ((pref.length : Int) + 1).toNat = pref.length + 1 by omega]
-  case vc2.pre => rename_i h _ _; exact ⟨by simp +zetaDelta, by simp; omega⟩
+  case vc2.pre => rename_i h _ _; exact ⟨by simp +zetaDelta [areaAcc], by simp; omega⟩
   case vc3.post.success =>
     rename_i _ _ _ _ r k hinv
     obtain ⟨hr, hk⟩ := hinv
     dsimp only at hr hk
     simp +zetaDelta only [Cpp.size, range_length, sub_zero, Int.toNat_natCast] at hr hk
     rw [hr]
-    exact ⟨by unfold areaSum; norm_num, hk⟩
+    exact ⟨by norm_num, hk⟩
   all_goals trivial
+
+/-- The rounding error of the accumulation: `|acc_k - Σ_{i<k} t_i| ≤ ((1 + 2^-64)^k - 1) Σ_{i<k} |t_i|`. -/
+theorem areaAcc_err [Inhabited T] [Add T] [Sub T] [Mul T] [Cpp.ToReal T] (s : Array (cp.Vec2 T)) (k : Nat) :
+    |areaAcc s k - ∑ i ∈ Finset.range k, areaTerm s i| ≤
+      ((1 + 1 / 2 ^ 64) ^ k - 1) * ∑ i ∈ Finset.range k, |areaTerm s i| := by
+  induction k with
+  | zero => simp [areaAcc]
+  | succ k ih =>
+    set u : Rat := 1 / 2 ^ 64
+    set M := ∑ i ∈ Finset.range k, |areaTerm s i|
+    set S := ∑ i ∈ Finset.range k, areaTerm s i
+    have hM0 : 0 ≤ M := Finset.sum_nonneg (fun _ _ => abs_nonneg _)
+    have hSM : |S| ≤ M := Finset.abs_sum_le_sum_abs _ _
+    have hu : 0 ≤ u := by positivity
+    have hpow : 1 ≤ (1 + u) ^ k := one_le_pow₀ (by linarith)
+    have hr := roundLD_err (areaAcc s k + areaTerm s k)
+    rw [show |areaAcc s k + areaTerm s k| / 2 ^ 64 = u * |areaAcc s k + areaTerm s k| by simp [u]; ring] at hr
+    simp only [areaAcc, Finset.sum_range_succ]
+    set t := areaTerm s k
+    set a := areaAcc s k
+    -- |a + t| ≤ |a - S| + |S + t| ≤ E + M + |t|
+    have h1 : |a + t| ≤ ((1 + u) ^ k - 1) * M + (M + |t|) := by
+      calc |a + t| = |(a - S) + (S + t)| := by ring_nf
+        _ ≤ |a - S| + |S + t| := abs_add_le _ _
+        _ ≤ ((1 + u) ^ k - 1) * M + (|S| + |t|) := add_le_add ih (abs_add_le _ _)
+        _ ≤ _ := by linarith
+    calc |roundLD (a + t) - (S + t)| = |(roundLD (a + t) - (a + t)) + (a - S)| := by ring_nf
+      _ ≤ |roundLD (a + t) - (a + t)| + |a - S| := abs_add_le _ _
+      _ ≤ u * (((1 + u) ^ k - 1) * M + (M + |t|)) + ((1 + u) ^ k - 1) * M := by
+          gcongr
+          exact le_trans hr (by gcongr)
+      _ ≤ ((1 + u) ^ (k + 1) - 1) * (M + |t|) := by
+          rw [pow_succ]
+          have ht := abs_nonneg t
+          nlinarith [mul_nonneg hu ht, mul_nonneg (sub_nonneg.2 hpow) ht, mul_nonneg hu (mul_nonneg (sub_nonneg.2 hpow) ht)]
+
+/-- The value `area` converts to `T`, against the exact `-½ Σ t_i`: within `((1 + 2^-64)^(n+1) - 1) · ½ Σ |t_i|`
+(the accumulation and the final halving). -/
+theorem area_err [Inhabited T] [Add T] [Sub T] [Mul T] [Cpp.ToReal T] (s : Array (cp.Vec2 T)) :
+    |roundLD (-(areaAcc s s.size) / 2) - (-(areaSum s) / 2)| ≤
+      ((1 + 1 / 2 ^ 64) ^ (s.size + 1) - 1) * ((∑ i ∈ Finset.range s.size, |areaTerm s i|) / 2) := by
+  set u : Rat := 1 / 2 ^ 64
+  set n := s.size
+  set M := ∑ i ∈ Finset.range n, |areaTerm s i|
+  have hu : 0 ≤ u := by positivity
+  have hM0 : 0 ≤ M := Finset.sum_nonneg (fun _ _ => abs_nonneg _)
+  have hpow : 1 ≤ (1 + u) ^ n := one_le_pow₀ (by linarith)
+  have he := areaAcc_err s n
+  have hS : |areaSum s| ≤ M := Finset.abs_sum_le_sum_abs _ _
+  set a := areaAcc s n
+  set S := areaSum s
+  have he' : |a - S| ≤ ((1 + u) ^ n - 1) * M := he
+  have hr := roundLD_err (-a / 2)
+  rw [show |-a / 2| / 2 ^ 64 = u * (|a| / 2) by rw [abs_div, abs_neg]; simp [u]; ring] at hr
+  have ha : |a| ≤ (1 + u) ^ n * M := by
+    calc |a| = |(a - S) + S| := by ring_nf
+      _ ≤ |a - S| + |S| := abs_add_le _ _
+      _ ≤ _ := by linarith
+  calc |roundLD (-a / 2) - -S / 2| = |(roundLD (-a / 2) - -a / 2) + (S - a) / 2| := by ring_nf
+    _ ≤ |roundLD (-a / 2) - -a / 2| + |(S - a) / 2| := abs_add_le _ _
+    _ ≤ u * ((1 + u) ^ n * M / 2) + ((1 + u) ^ n - 1) * M / 2 := by
+        gcongr
+        · exact le_trans hr (by gcongr)
+        · rw [abs_div, abs_sub_comm, abs_of_pos (by norm_num : (0 : Rat) < 2)]
+          exact div_le_div_of_nonneg_right he' (by norm_num)
+    _ = ((1 + u) ^ (n + 1) - 1) * (M / 2) := by rw [pow_succ]; ring
 
 /-- Summing a function of the next index around the polygon is summing it (a rotation of the indices). -/
 theorem sum_nxt (n : Nat) (f : Nat → Rat) : ∑ i ∈ Finset.range n, f (nxt n i) = ∑ i ∈ Finset.range n, f i := by
@@ -95,7 +168,7 @@ def crosses (p : cp.Vec2 Rat) (poly : Array (cp.Vec2 Rat)) (i : Nat) : Prop :=
   let a := poly[i]!
   let b := poly[nxt poly.size i]!
   signVal (a.x - b.x) ≠ 0 ∧
-    ((a.x - cp.EPS < p.x ∧ p.x < b.x - cp.EPS) ∨ (b.x - cp.EPS < p.x ∧ p.x < a.x - cp.EPS)) ∧
+    ((roundLD (a.x - cp.EPS) < p.x ∧ p.x < roundLD (b.x - cp.EPS)) ∨ (roundLD (b.x - cp.EPS) < p.x ∧ p.x < roundLD (a.x - cp.EPS))) ∧
     lineY ⟨a, b⟩ p.x < p.y
 
 instance (p : cp.Vec2 Rat) (poly : Array (cp.Vec2 Rat)) (i : Nat) : Decidable (crosses p poly i) := by
@@ -184,8 +257,8 @@ theorem in_polygon_spec (p : cp.Vec2 Rat) (poly : Array (cp.Vec2 Rat)) (t : Nat)
       Bool.and_eq_true, Bool.or_eq_true, decide_eq_false_iff_not, Bool.not_eq_true] at *
     simp only [List.length_append, List.length_singleton, crossCount_succ]
     refine ⟨?_, by omega⟩
-    have hr' : (poly[pref.length]!.x - cp.EPS < p.x ∧ p.x < poly[nxt poly.size pref.length]!.x - cp.EPS) ∨
-        (poly[nxt poly.size pref.length]!.x - cp.EPS < p.x ∧ p.x < poly[pref.length]!.x - cp.EPS) := by
+    have hr' : (roundLD (poly[pref.length]!.x - cp.EPS) < p.x ∧ p.x < roundLD (poly[nxt poly.size pref.length]!.x - cp.EPS)) ∨
+        (roundLD (poly[nxt poly.size pref.length]!.x - cp.EPS) < p.x ∧ p.x < roundLD (poly[pref.length]!.x - cp.EPS)) := by
       rcases hrange with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact Or.inl ⟨of_decide_eq_true h1, h2⟩
       · exact Or.inr ⟨h1, of_decide_eq_true h2⟩
@@ -246,8 +319,8 @@ def crossesT [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [Cpp.ToReal T]
   let a := poly[i]!
   let b := poly[nxt poly.size i]!
   signVal (a.x - b.x) ≠ 0 ∧
-    ((Cpp.ToReal.toReal a.x - cp.EPS < Cpp.ToReal.toReal p.x ∧ Cpp.ToReal.toReal p.x < Cpp.ToReal.toReal b.x - cp.EPS) ∨
-      (Cpp.ToReal.toReal b.x - cp.EPS < Cpp.ToReal.toReal p.x ∧ Cpp.ToReal.toReal p.x < Cpp.ToReal.toReal a.x - cp.EPS)) ∧
+    ((roundLD (Cpp.ToReal.toReal a.x - cp.EPS) < Cpp.ToReal.toReal p.x ∧ Cpp.ToReal.toReal p.x < roundLD (Cpp.ToReal.toReal b.x - cp.EPS)) ∨
+      (roundLD (Cpp.ToReal.toReal b.x - cp.EPS) < Cpp.ToReal.toReal p.x ∧ Cpp.ToReal.toReal p.x < roundLD (Cpp.ToReal.toReal a.x - cp.EPS))) ∧
     lineYT ⟨a, b⟩ p.x < p.y
 
 instance [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [DecidableLT T] [Cpp.ToReal T] (p : cp.Vec2 T)
@@ -323,10 +396,10 @@ theorem in_polygon_specT [Inhabited T] [Add T] [Sub T] [Mul T] [Div T] [LT T] [D
       Bool.and_eq_true, Bool.or_eq_true, decide_eq_false_iff_not, Bool.not_eq_true] at *
     simp only [List.length_append, List.length_singleton, crossCountT_succ]
     refine ⟨?_, by omega⟩
-    have hr' : (Cpp.ToReal.toReal poly[pref.length]!.x - cp.EPS < Cpp.ToReal.toReal p.x ∧
-          Cpp.ToReal.toReal p.x < Cpp.ToReal.toReal poly[nxt poly.size pref.length]!.x - cp.EPS) ∨
-        (Cpp.ToReal.toReal poly[nxt poly.size pref.length]!.x - cp.EPS < Cpp.ToReal.toReal p.x ∧
-          Cpp.ToReal.toReal p.x < Cpp.ToReal.toReal poly[pref.length]!.x - cp.EPS) := by
+    have hr' : (roundLD (Cpp.ToReal.toReal poly[pref.length]!.x - cp.EPS) < Cpp.ToReal.toReal p.x ∧
+          Cpp.ToReal.toReal p.x < roundLD (Cpp.ToReal.toReal poly[nxt poly.size pref.length]!.x - cp.EPS)) ∨
+        (roundLD (Cpp.ToReal.toReal poly[nxt poly.size pref.length]!.x - cp.EPS) < Cpp.ToReal.toReal p.x ∧
+          Cpp.ToReal.toReal p.x < roundLD (Cpp.ToReal.toReal poly[pref.length]!.x - cp.EPS)) := by
       rcases hrange with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact Or.inl ⟨of_decide_eq_true h1, h2⟩
       · exact Or.inr ⟨h1, of_decide_eq_true h2⟩

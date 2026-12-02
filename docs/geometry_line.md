@@ -17,7 +17,7 @@
 生成モデル `Proofs/Cpp/Gen/Line.lean`、証明 `Proofs/Cpp/Geometry/Line.lean`、公開定理 `Proofs/Cpp/Line.lean`（`Proofs.Cpp.Line.Spec.*`）。
 
 - 任意の `T` で各関数が C++ の式（Cramer の公式と同じ計算）を返すことを示した（整数の `T` では切り捨ての割り算）。
-- 厳密な有理数（`long double` の丸め誤差なし、**誤差未証明**）では、外積が 0 でなければ返す `(s, u)` が実際に共有点の媒介変数で（`params_meet`）、`line_intersection` の点が両方の直線上にあり（`meet_on_both`）、`find_point` の点が直線上にある（`find_point_on_line`）。
+- 厳密な有理数では、外積が 0 でなければ返す `(s, u)` が実際に共有点の媒介変数で（`params_meet`）、`line_intersection` の点が両方の直線上にあり（`meet_on_both`）、`find_point` の点が直線上にある（`find_point_on_line`）。`long double`（丸めあり）では、平行判定が厳密な判定と一致し（方向の外積が `±EPS` から誤差上界より離れているとき、`parallel_ld`）、計算した `(s, u)`・交点・`find_point` の値が厳密な値を伝播した誤差上界の範囲で追う（`vector_intersection_ld`・`line_intersection_ld`・`find_point_ld`。除数の誤差がその厳密な値より小さいとき）。
 - C++ では `long double` の厳密な値と `long long` の式（`tests/geometry_line.cpp`）、原本との比較、生成モデルとの差分（`tests/diff/geometry_line.py`）を確かめる。
 
 ## 元のソースからの変更

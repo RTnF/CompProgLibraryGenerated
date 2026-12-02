@@ -1,5 +1,6 @@
 import Proofs.Cpp.Gen.Polygon
 import Proofs.Cpp.Geometry.Hull
+import Proofs.Cpp.Geometry.FloatHull
 
 /-! # `convex_hull`, `area`, `in_polygon` (library/geometry/polygon.hpp)
 
@@ -17,5 +18,14 @@ alias area := Proofs.Cpp.Polygon.area_spec
 alias area_shoelace := Proofs.Cpp.Polygon.shoelace
 alias in_polygon := Proofs.Cpp.Polygon.in_polygon_specT
 alias in_polygon_rat := Proofs.Cpp.Polygon.in_polygon_spec
+
+alias convex_hull_generic := Proofs.Cpp.GeometryHullT.convex_hull_spec
+alias area_acc_err := Proofs.Cpp.Polygon.areaAcc_err
+alias area_err := Proofs.Cpp.Polygon.area_err
+-- long double
+alias convex_hull_ld := Proofs.Cpp.GeometryFloatHull.convex_hull_ld_spec
+alias area_ld_err := Proofs.Cpp.GeometryFloat.area_ld_err
+alias in_polygon_ld_edge := Proofs.Cpp.GeometryFloat.crosses_ld
+alias in_polygon_ld := Proofs.Cpp.GeometryFloat.crossCount_ld
 
 end Proofs.Cpp.Polygon.Spec

@@ -6,7 +6,7 @@ set_option linter.unusedVariables false
 
 namespace Proofs.Cpp.Gen
 
-def cp.EPS : Rat := ((1 : Rat) / 1000000000000)
+def cp.EPS : Rat := (Cpp.roundLD ((1 : Rat) / 1000000000000))
 
 structure cp.Vec2 (T : Type) where
   x : T

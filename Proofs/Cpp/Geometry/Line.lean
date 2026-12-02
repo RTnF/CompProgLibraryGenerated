@@ -69,7 +69,9 @@ theorem params_meet (l m : cp.Line Rat) (h : dirCross l m ≠ 0) :
   constructor <;> linarith
 
 theorem signVal_ne (x : Rat) (h : signVal x ≠ 0) : x ≠ 0 := by
-  intro h0; subst h0; apply h; unfold signVal cp.EPS; norm_num [Cpp.ToReal.toReal]
+  intro h0; subst h0; apply h; unfold signVal
+  have := eps_bounds.1
+  simp [Cpp.ToReal.toReal, show ¬ cp.EPS < 0 by linarith]
 
 /-- The common point `l.p + s (l.q - l.p)` of the parameters. -/
 def meet (l m : cp.Line Rat) : cp.Vec2 Rat :=

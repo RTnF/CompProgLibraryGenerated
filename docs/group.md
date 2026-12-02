@@ -17,7 +17,7 @@
 
 純粋モデルで、加法/乗法の結合律・単位元・逆元、アフィン写像の合成・結合律・単位元・逆元を証明する。必要な代数構造を各定理に明示し、整数や浮動小数を体と仮定しない。アフィン合成の適用との一致はCommSemiring、一般の逆元はFieldかつ非ゼロ傾きが条件。整数では別の `affineIntInv` をInt.tdivで定義し、傾き±1の逆元法則と、任意の有効な入力について生成関数が返す切捨て値を区別する。
 
-例えば整数の `GroupAffine(2,3).inv()` は係数 `(0,-1)` を返し、真の逆写像とはしない。GroupMulの整数逆演算が正常終了する値は±1。浮動小数の丸め誤差は未証明で、doubleのC++回帰成功をFieldの法則の証明として扱わない。
+例えば整数の `GroupAffine(2,3).inv()` は係数 `(0,-1)` を返し、真の逆写像とはしない。GroupMulの整数逆演算が正常終了する値は±1。浮動小数（`Flt p`: float 24・double 53・long double 64 ビットの仮数、演算ごとの最近接丸め。ハードウェアとの一致は `tests/test_round_model.py`）では、上の定理を `T = Flt p` に適用した値に対し、各演算の丸め誤差（`sum_op_err`・`mul_op_err`・`mul_inv_err`・`affine_op_err`・`affine_apply_err`・`affine_inv_err`、相対誤差 `2^-p`）と、法則からのずれ（結合の両側が厳密な値から誤差上界以内、`sum_assoc_err`・`mul_assoc_err`）を証明した。`GroupSum` の逆元は厳密な符号反転。浮動小数は体ではないので Field の法則そのものは主張しない。
 
 ## 論理領域
 

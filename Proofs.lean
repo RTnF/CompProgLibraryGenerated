@@ -389,3 +389,8 @@ import Proofs.Cpp.Geometry.Point
 import Proofs.Cpp.Library3.Group
 import Proofs.Cpp.Library3.Mapping
 import Proofs.Cpp.Library3.Monoid
+import Proofs.Cpp.Geometry.HullT
+import Proofs.Cpp.Geometry.Float
+import Proofs.Cpp.Geometry.FloatHull
+import Proofs.Cpp.Lib.RoundLD
+import Proofs.Cpp.Lib.LongDouble

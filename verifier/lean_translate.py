@@ -63,7 +63,7 @@ REAL = Ty("real")
 # Child namespaces of cp that hold a whole older library (experiments/library3): their declarations are translated as
 # if they were in cp, into the Lean namespace Proofs.Cpp.Gen.<name> (so that equal class names do not clash).
 TRANSPARENT_NAMESPACES = ("library3",)
-REAL_NAMES = {"float", "double", "long double", "ld"}
+REAL_NAMES = {"long double", "ld"}   # float and double (other precisions) are not translated yet
 
 # Signed integers are mathematical integers (Int) under the stated precondition; the width only decides the
 # usual arithmetic conversions with unsigned operands. Unsigned 32/64 bit integers wrap around (UInt32/UInt64).
@@ -1437,7 +1437,8 @@ class Fn:
                 return f"({n['value']} : {lean_type(lty)})", lty
             return n["value"], lty
         if kind == "FloatingLiteral":
-            return float_literal(self.tr.span(n)), REAL
+            # the long double nearest to the decimal literal
+            return f"(Cpp.roundLD {float_literal(self.tr.span(n))})", REAL
         if kind == "CXXBoolLiteralExpr":
             return ("true" if n["value"] else "false"), BOOL
         if kind == "CharacterLiteral":
@@ -2104,6 +2105,9 @@ class Fn:
             self.need("DecidableLT", ty)
             return f"(if {at} < {bt} then Ordering.lt else if {bt} < {at} then Ordering.gt else Ordering.eq)", ORDERING
         arith = {"+": "Add", "-": "Sub", "*": "Mul"}
+        if ty.kind == "real" and op in ("+", "-", "*", "/"):
+            # long double: the exact result rounded to 64 significant bits (Proofs/Cpp/Lib/Real.lean)
+            return f"(Cpp.roundLD ({at} {op} {bt}))", ty
         if op in arith:
             if ty.kind == "tparam":
                 self.need(arith[op], ty)
@@ -4961,7 +4965,7 @@ class Translator:
             if literal.get("kind") != "FloatingLiteral" or spelling != " ".join(
                     re.sub(r"\bconst\b", "", type_of_decl(value)).split()):
                 raise Unsupported("floating global constant requires a literal of its type")
-            text = float_literal(self.span(literal))
+            text = f"(Cpp.roundLD {float_literal(self.span(literal))})"   # the nearest long double
             return f"(-{text})" if negative else text
         if ty.kind not in ("int", "u32", "u64", "bool"):
             raise Unsupported("global constant requires a scalar literal")

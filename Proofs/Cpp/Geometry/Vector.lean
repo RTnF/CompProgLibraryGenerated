@@ -1,4 +1,5 @@
 import Proofs.Cpp.Gen.Vector
+import Proofs.Cpp.Lib.RoundLD
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -23,17 +24,24 @@ theorem sign_spec [Cpp.ToReal T] (x : T) (t : Nat) :
   mvcgen [cp.sign]
   simp_all [signVal]
 
+/-- `EPS` is the `long double` nearest to `10^-12`: positive and far below 1. -/
+theorem eps_bounds : 0 < cp.EPS ∧ cp.EPS < 1 / 1000000000 := by
+  unfold cp.EPS
+  refine ⟨roundLD_pos _ (by norm_num), ?_⟩
+  have := (roundLD_bounds_nonneg ((1 : Rat) / 1000000000000) (by norm_num)).2
+  linarith [show (1 : Rat) / 1000000000000 + 1 / 1000000000000 / 2 ^ 64 < 1 / 1000000000 by norm_num]
+
 /-- On integers the tolerance does not matter: `sign` is the sign. -/
 theorem signVal_int (x : Int) : signVal x = Int.sign x := by
-  unfold signVal cp.EPS
+  unfold signVal
   simp only [Cpp.ToReal.toReal]
+  obtain ⟨e0, e1⟩ := eps_bounds
   rcases lt_trichotomy x 0 with h | h | h
   · have h1 : (x : Rat) ≤ -1 := by exact_mod_cast (show x ≤ -1 by omega)
-    rw [if_neg (by intro h2; have : (0 : Rat) < x := lt_trans (by norm_num) h2; exact absurd (by exact_mod_cast this : 0 < x) (by omega)),
-      if_pos (by linarith [show (1 : Rat) / 1000000000000 ≤ 1 by norm_num]), Int.sign_eq_neg_one_of_neg h]
-  · subst h; norm_num
+    rw [if_neg (by intro h2; linarith), if_pos (by linarith), Int.sign_eq_neg_one_of_neg h]
+  · subst h; simp [show ¬ cp.EPS < 0 by linarith]
   · have h1 : (1 : Rat) ≤ x := by exact_mod_cast (show 1 ≤ x by omega)
-    rw [if_pos (by linarith [show (1 : Rat) / 1000000000000 < 1 by norm_num]), Int.sign_eq_one_of_pos h]
+    rw [if_pos (by linarith), Int.sign_eq_one_of_pos h]
 
 theorem init_0_spec [Zero T] (t : Nat) :
     ⦃fun k => ⌜k = t⌝⦄ cp.Vec2.init_0 (T := T) ⦃⇓ r k => ⌜r = ⟨0, 0⟩ ∧ k = t + 1⌝⦄ := by

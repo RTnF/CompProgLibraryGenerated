@@ -21,3 +21,6 @@ Mathlib.Tactic.FieldSimp
 Mathlib.Tactic.LinearCombination
 Mathlib.Algebra.Polynomial.Roots
 Mathlib.FieldTheory.Finite.Basic
+Mathlib.Algebra.Order.Field.Power
+Mathlib.Data.Rat.Floor
+Mathlib.Algebra.Order.BigOperators.Group.Finset

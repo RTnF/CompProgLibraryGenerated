@@ -17,7 +17,7 @@
 - `convex_hull`（`long long` の点）: 生成モデルが純粋な単調鎖 `hullList`（下側の鎖のあと、下側の鎖より下へは戻らない上側の鎖）を計算し（`convex_hull_chain`、任意の `T`）、結果が点集合の凸包 `HullOf` であることを示した（`convex_hull`）: 下側の鎖と上側の鎖は端で接し、どちらも凸（`strict` では真に左へ曲がり、`!strict` では左へ曲がるか直進）、頂点は入力の点、すべての入力点がすべての辺の左側か辺上にあり、`strict` で全点が一直線上でなければ接続点でも真に左へ曲がる。鍵は右半平面のベクトルでの外積の推移律（Plücker の恒等式）。手数は `sortCost n + 60 n + 20`。比較関数つきの `std::sort` は 1 比較を 1 手と数える（`Proofs/Cpp/Lib/SortBy.lean`）。
 - `area`: 任意の `T` で上の式（の `T` への変換）を返し、厳密な有理数では靴紐公式 `½ Σ cross(s_i, s_{i+1})` に等しい（`area_shoelace`）。
 - `in_polygon`: 任意の `T` で交差数の偶奇を返す（`in_polygon`。整数の `T` では傾きの割り算が切り捨て）。
-- 浮動小数は厳密な有理数としてモデル化し、`long double` の丸め誤差は**誤差未証明**（`docs/trust_policy.md`）。`long long` の `convex_hull` は外積と比較がすべて厳密なので完全に証明済み。
+- `long double`: `convex_hull` は座標が絶対値 `2^30` 以下の整数なら全演算が厳密で、結果は整数点の凸包（`convex_hull_ld`）。任意の `T` で、点の整数点への写像と、その下で C++ の向きの判定が整数の判定に一致する点の条件を与えれば単調鎖を計算する（`convex_hull_generic`）。`area` は累積の丸めを含め、`((1 + 2^-64)^(n+1) - 1)·½Σ|t_i|`（`area_err`）と各項の誤差上界の和の半分以内で厳密な靴紐公式の値に一致する（`area_ld_err`）。`in_polygon` は各辺の判定の余裕（x の差と `±EPS`、辺の高さと `p.y`）が誤差上界を超えるとき厳密な値の偶奇と一致する（`in_polygon_ld`）。整数でない座標で余裕のない入力の `convex_hull` の凸性は保証されない（丸めた向きの判定の本質的な性質）。`long long` の `convex_hull` は外積と比較がすべて厳密なので完全に証明済み。
 - C++ では総当たりの凸包・靴紐公式・交差数（`tests/geometry_polygon.cpp`）、原本との比較、生成モデルとの差分（`tests/diff/geometry_polygon.py`）を確かめる。
 
 ## 元のソースからの変更
