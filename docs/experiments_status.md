@@ -65,15 +65,15 @@
 | Array/CumulativeSum.hpp | `library/array/cumulative_sum.hpp` | 統合済み（`CumulativeSum2D` を含む） |
 | Array/SortUtil.hpp | `library/array/sort_util.hpp`, `search_util.hpp` | 統合済み（`arg_sort` 系も 2026-11-23 に公開） |
 | Geometry/Point.hpp | `library/geometry/point.hpp`（部品 `point`） | 済（新方式、2026-12-02）。`Point<T>` 全メンバー・`operator<`・`Point3`。任意の `T` で値、`long long` で `operator<` が強い全順序（偏角順、半直線上は辞書式）。`docs/geometry_point.md` |
-| Graph/BellmanFord.hpp | `library/graph/bellman_ford.hpp` | 一部（辺の平行配列。親配列と負閉路の印は `-inf`） |
-| Graph/Dijkstra.hpp | `library/graph/dijkstra.hpp` | 一部（CSR、O(n²+m)、親あり） |
-| Graph/TopologicalSort.hpp | `library/graph/topological_sort.hpp` | 一部（辞書順最小版なし） |
+| Graph/BellmanFord.hpp | `library/graph/graph_list.hpp` の `ListGraph::bellman_ford` | 統合済み（library3 の `GraphL::bellmanFord` と同じ本体。名前は library の命名規則。負閉路から届く頂点の印・親の連鎖・手数を証明） |
+| Graph/Dijkstra.hpp | `library/graph/graph_list.hpp` の `ListGraph::dijkstra` | 統合済み（library3 の `GraphL::dijkstra` と同じ `priority_queue` の遅延削除版、親あり） |
+| Graph/TopologicalSort.hpp | `library/graph/graph_list.hpp` の `ListGraph::topological_sort`・`topological_sort_minimum` | 統合済み（辞書順最小版を含む） |
 | Graph/GraphM.hpp, WarshallFloyd.hpp | `library/graph/graph_matrix.hpp` | 統合済み（旧版の `GraphM`。名前が `addEdge`/`warshallFloyd`/`getDist`/`getShortestPath`/`hasNegativeCycle` で、`UNREACHABLE` がクラス内初期化。機能は `MatrixGraph` と同じで、親の初期化の不具合も同じ） |
 | Graph/UnionFind.hpp | `library/union_find/disjoint_set.hpp` | 公開済み（CI 確認済み）。暗黙構築、`unite`、`same`、`root`、`size`、`getNum` を維持。生成モデルで成分の代表と要素数、経路圧縮、停止と最悪時対数手数を証明。原本と公開版を同じ独立モデルで検査。 |
-| Graph/GraphL.hpp, Lowlink.hpp, Prim.hpp | なし | 未（追記 47 の機能待ち） |
+| Graph/GraphL.hpp, Lowlink.hpp, Prim.hpp | `library/graph/graph_list.hpp`（`ListGraph`・`Edge`、`lowlink`・`prim`） | 統合済み（`addEdge` などは library の命名 `add_edge`。`lowlink` は原本の平行辺の誤判定を修正済み、`docs/agent/fixes.md`） |
 | ModInt/ModInt.hpp | `library/modint/modint.hpp` | 新方式のlibrary側ではIOと型template構築も復元。library3原本との差分確認は別途必要 |
-| NumberTheory/Factorize.hpp, IsPrime.hpp | なし | 未（`__uint128_t`、ミラー–ラビン） |
-| SegmentTree/SegmentTree.hpp | `library/segment_tree/segtree_sum.hpp` | 一部（和のみ。任意のモノイドは構造体の要素が要る） |
+| NumberTheory/Factorize.hpp, IsPrime.hpp | `library/number_theory/factorize.hpp`・`is_prime.hpp` | 統合済み（同じ Pollard の rho と Miller–Rabin。`__uint128_t` は 2 倍法、`isPrime` は `is_prime`） |
+| SegmentTree/SegmentTree.hpp | `library/segment_tree/segment_tree.hpp` | 統合済み（任意のモノイドの `SegmentTree<M>`、2026-11-19） |
 | Template/*（MMTemplate.cpp, Template.cpp, SmallTemplate.hpp） | 対象外 | テンプレート（マクロ・`using`）で、ライブラリではない。`tests/` はこの中の `small_template.hpp` を先に include する |
 | Verify/*.test.cpp, VerifyIgnored/, VerifyManually/ | 対象外 | 外部のジャッジの問題を使う確認用で、テストはコンテストサイトと通信しない規則（AGENTS.md）により公開側のテストには使わない。対応する手元のテストは `tests/*.cpp` |
 
