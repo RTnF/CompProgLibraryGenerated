@@ -290,3 +290,13 @@ const/mutableの両targetで旧scalar memory/binding/slotと既存scalar読取�
 ## 2026-12-01: geometry の `convex_hull(p, false)` と重複点（前提に含める、未修正）
 
 `experiments/library/cpp/geometry/polygon.hpp` の `convex_hull(p, strict = false)`（同一直線上の境界点を残す版）は、入力に同じ点が2回以上あると内部の点を残す。例: `(-2,-2) (-1,0) (0,-3) (0,4) (1,-5) (5,-2) (5,-1) (5,-1) (6,-6) (6,6)` で結果に内部の `(5,-2)`・`(5,-1)` が入る（`strict = true` では正しい凸包 `(-2,-2) (1,-5) (6,-6) (6,6) (0,4)`）。重複点では外積が 0 になり、`sign(...) <= -1` の判定で取り除かれないため。公開版 `library/geometry/polygon.hpp` は動作を変えず、`strict = false` では点が相異なることを前提として `docs/geometry_polygon.md` に書いた。C++ テスト `tests/geometry_polygon.cpp` は非厳密版を相異なる点で確かめる。
+
+## 2026-12-02: library3 の GraphL・GraphM・SegmentTree・CumulativeSum2D（旧版、公開版で回避）
+
+`experiments/library3/cpp` の旧版を公開部品と比べた（`tests/test_library3_rest_original.py`）。旧版のソースは変えず、公開版（新版の原本の移植）が次を回避している。
+
+- `Graph/GraphL.hpp` の `NEGATIVE_CYCLE = numeric_limits<Cost>::min()`: `bellmanFord` の 2 段目で負閉路から届く頂点を `min()` にした後、その頂点から出る負の辺の緩和 `dist[e.from] + e.cost` が符号付き整数の溢れ（未定義動作）になる。例: 辺 `0→1 (-1)`, `1→0 (-1)`, `1→2 (-1)` で `bellmanFord(0)`（UBSan が報告）。公開版 `ListGraph` は新版と同じく `min() >> 2`、`UNREACHABLE` も `max() >> 2` を使う（値が違うので、比較テストは名前を対応させる）。
+- `Graph/GraphL.hpp`・`Graph/GraphM.hpp` の `static const Cost UNREACHABLE = ...;`（クラス内の初期化子だけで定義がない）: `vector<Cost>(n, UNREACHABLE)` などの ODR 使用でリンクに失敗する（`-O1` の g++ で `undefined reference to GraphM<long>::UNREACHABLE`）。公開版はクラス外で定義する。
+- `Graph/GraphM.hpp`・`WarshallFloyd.hpp` の親の行列は対角だけ初期化され、元の辺の親が `-1` のままなので、最後の一歩が元の辺の最短路を `getShortestPath` が空で返す（新版にもあった不具合で、公開版 `MatrixGraph` で修正済み、`docs/agent/fixes.md` 2026-11-25）。
+- `Graph/Lowlink.hpp` は新版と同じく平行辺の橋を誤判定する（公開版で修正済み、`docs/agent/fixes.md`）。
+- `SegmentTree/SegmentTree.hpp` の `allProduct()` は `n = 0` で範囲外を読む（新版・公開版も同じで、公開版は `n ≥ 1` を前提に書く）。`Array/CumulativeSum.hpp` の `CumulativeSum2D` は空の行列を `assert` で拒む（公開版は空も受け付ける）。
