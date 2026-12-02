@@ -1003,3 +1003,9 @@ L=`experiments/library/cpp/`、L3=`experiments/library3/cpp/`。公開部分あ�
 - TreeSet の生成モデルで挿入・削除後の平衡と整列、空き枠の再利用、順位・k番目・上下検索を検証し、公開ヘッダと証明に組み込んだ。最小値・最大値は両端の添字を保持して定数時間。追加領域は探索が定数、更新が高さに比例するスタックを使う。格納枠は削除後も再利用のために保持する。公開部品の C++ サニタイザ・テンプレート先行 include、生成一致、原本台帳137ファイル、配布ZIPの結合検査が成功。Lean のビルド増分と全件ゲートのログは `benchmarks/local/tree-set-avl/` に保存。全件ゲート、コミットと push 後の確認を進めている。
 - TreeSet の公開入口15件をすべて差分検査し、`int`・`long long`・`std::int64_t` 各3,250出力が一致。旧順序付き集合の変換器回帰は専用の試験用ヘッダに移した。修正後の全件ゲートは70部品・201検査が成功し、Lean の再生21モジュールと独立カーネル31,233宣言を確認した。ローカル結果は `benchmarks/local/tree-set-avl/gate-final.log`。
 - C++23 移行を含む作業ツリーでも、TreeSet の C++／Lean 差分テストと独立カーネルによる31,198宣言の検査が成功した。
+
+## 2026-12-02 library3 Geometry/Point.hpp → `point`（作業中・未push）
+
+- `library/geometry/point.hpp`/`.toml`、生成モデル `Gen/Point.lean`、証明 `Proofs/Cpp/Geometry/Point.lean`（全メンバーの値、Int で強い全順序）、公開定理 `Proofs/Cpp/Point.lean`、`docs/geometry_point.md`、テスト（`tests/geometry_point.cpp`、`tests/test_point_original.py`、`tests/diff/geometry_point.py`）。C++ テストと原本比較は成功。
+- 変換器: `int8_t`/`int16_t` を追加、bool の左シフトで整数昇格（他 80 モデル不変）。
+- 残り: 差分ドライバが自由関数テンプレート `operator<` を `cp::operator<<long long>` と出力して壊れる（diff_harness で `operator<` の明示テンプレート引数の前に空白を入れるか `(a < b)` 形にする）。そのあと support.toml（Geometry/Point.lean、checks に test_point_original.py）、Proofs.lean、experiments_status、statements、全件 gate、push。

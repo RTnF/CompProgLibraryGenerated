@@ -65,6 +65,8 @@ REAL_NAMES = {"float", "double", "long double", "ld"}
 # usual arithmetic conversions with unsigned operands. Unsigned 32/64 bit integers wrap around (UInt32/UInt64).
 SIGNED_WIDTHS = {
     "int": 32, "short": 32, "signed char": 32, "char": 32, "short int": 32, "std::int32_t": 32, "int32_t": 32,
+    # int8_t and int16_t are promoted to int in arithmetic (their range is a stated precondition)
+    "std::int8_t": 32, "int8_t": 32, "std::int16_t": 32, "int16_t": 32,
     "long": 64, "long long": 64, "long int": 64, "long long int": 64, "difference_type": 64, "std::int64_t": 64,
     "int64_t": 64, "ll": 64, "size_type": 64, "wchar_t": 32, "__int128": 128, "__int128_t": 128,
     # Unsigned 128-bit values use mathematical integers without intermediate
@@ -2063,6 +2065,8 @@ class Fn:
     def arith(self, op, at, aty, a, bt, bty, b):
         if op in ("<<", ">>"):
             ty = INT32 if aty.kind == "bool" else aty
+            if aty.kind == "bool":   # integer promotion of the left operand
+                at, _ = self.convert(at, aty, INT32, a)
             if ty.kind in ("u32", "u64"):
                 bt, _ = self.convert(bt, bty, ty, b)
                 return f"({at} {'<<<' if op == '<<' else '>>>'} {bt})", ty

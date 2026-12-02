@@ -1,0 +1,19 @@
+name = "point"
+source = "geometry/point.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Point"
+proof = "Proofs/Cpp/Point.lean"
+model = "Proofs/Cpp/Gen/Point.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/geometry_point.cpp"]
+sanitizers = true
+spec = "docs/geometry_point.md"
+standard = "c++23"
+source_sha256 = "cb25d79b92a76ddff492027080a08048fdcd272e5ebe6d98087cf9449716113b"
+public_declarations = ["ClassTemplateDecl:Point", "ClassTemplateDecl:Point3", "FunctionTemplateDecl:operator<<<ostream>", "FunctionTemplateDecl:operator<<Point>"]
+unverified_functions = ["operator<<"]
+
+[diff]
+instances = [{ T = "long long" }]
+cases = "tests/diff/geometry_point.py"
