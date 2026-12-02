@@ -64,7 +64,7 @@
 | AlgebraicStructure/Monoid.hpp | `library/algebraic_structure/monoid.hpp` | 一部。原本MonoidMulのLL具体化4モデルを生成し、既定構築の一般callerと他3モデルの一致を独立kernelで確認。原本hidden friendの暗黙変換は公開C++で復元。公開版の全件gateは成功。任意T・完全object/lifetimeは未完了 |
 | Array/CumulativeSum.hpp | `library/array/cumulative_sum.hpp` | 統合済み（`CumulativeSum2D` を含む） |
 | Array/SortUtil.hpp | `library/array/sort_util.hpp`, `search_util.hpp` | 統合済み（`arg_sort` 系も 2026-11-23 に公開） |
-| Geometry/Point.hpp | なし | 未（`double`、`atan2` 系の偏角ソート） |
+| Geometry/Point.hpp | `library/geometry/point.hpp`（部品 `point`） | 済（新方式、2026-12-02）。`Point<T>` 全メンバー・`operator<`・`Point3`。任意の `T` で値、`long long` で `operator<` が強い全順序（偏角順、半直線上は辞書式）。`docs/geometry_point.md` |
 | Graph/BellmanFord.hpp | `library/graph/bellman_ford.hpp` | 一部（辺の平行配列。親配列と負閉路の印は `-inf`） |
 | Graph/Dijkstra.hpp | `library/graph/dijkstra.hpp` | 一部（CSR、O(n²+m)、親あり） |
 | Graph/TopologicalSort.hpp | `library/graph/topological_sort.hpp` | 一部（辞書順最小版なし） |

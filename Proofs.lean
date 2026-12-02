@@ -154,6 +154,7 @@ import Proofs.Cpp.Convolution
 import Proofs.Cpp.Vector
 import Proofs.Cpp.Line
 import Proofs.Cpp.Polygon
+import Proofs.Cpp.Point
 import Proofs.Cpp.TreeSet
 import Proofs.Cpp.TreeSet.AVL
 import Proofs.Cpp.TreeSet.Copy
@@ -381,3 +382,4 @@ import Proofs.Cpp.Geometry.Hull
 import Proofs.Math.ConvexHull
 import Proofs.Cpp.Lib.Real
 import Proofs.Cpp.Lib.SortBy
+import Proofs.Cpp.Geometry.Point

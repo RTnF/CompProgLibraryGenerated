@@ -785,7 +785,9 @@ class Harness:
                 if hidden_friend:
                     # Class template parameters do not make its friend a function template.
                     targs = []
-                callee = ("" if hidden_friend else "cp::") + sig.cpp_name + (f"<{', '.join(targs)}>" if targs else "")
+                # `operator< <T>`: a space keeps the template argument list apart from the operator's name
+                sep = " " if sig.cpp_name.startswith("operator") else ""
+                callee = ("" if hidden_friend else "cp::") + sig.cpp_name + (f"{sep}<{', '.join(targs)}>" if targs else "")
                 key = f"call {label}"
                 call = f"{callee}({', '.join(names)})"
             elif sig.is_ctor:
