@@ -10,8 +10,9 @@ tests = ["tests/interval.cpp"]
 sanitizers = true
 spec = "docs/interval.md"
 standard = "c++23"
-source_sha256 = "599f474c1f45b1d47b1228eb31ac5f31a6f0521a6502f9a1815658e6fb177614"
+source_sha256 = "c628bd3488fa23a03a432a42142b4e4ee79749af00dda568dc51d9f72b79cfcb"
 public_declarations = ["ClassTemplateDecl:Interval", "ClassTemplateSpecializationDecl:Interval<long long>"]
+unverified_functions = ["operator<<", "operator>>"]
 
 [diff]
 instances = [{ T = "long long" }, { T = "int" }]

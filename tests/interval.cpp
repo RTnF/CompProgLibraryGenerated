@@ -1,6 +1,7 @@
 #include "../experiments/library/cpp/template/small_template.hpp"
 #include "../library/interval/interval.hpp"
 #include <climits>
+#include <sstream>
 
 int main() {
     using Interval = cp::Interval<long long>;
@@ -37,5 +38,18 @@ int main() {
                     assert(w.start() == z.start() && w.end() == z.end() && w.is_null() == z.is_null());
                 }
         }
+    // constexpr (as in the original) and the stream operators
+    {
+        constexpr cp::Interval<long long> c(2, 9);
+        static_assert(c.length() == 7 && !c.is_null() && c.start() == 2 && c.end() == 9);
+        static_assert(cp::Interval<long long>() < c && cp::Interval<long long>().is_null());
+        std::istringstream in("-3 4");
+        cp::Interval<long long> r;
+        in >> r;
+        assert(r.start() == -3 && r.end() == 4);
+        std::ostringstream out;
+        out << r;
+        assert(out.str() == "[-3, 4)");
+    }
     return 0;
 }
