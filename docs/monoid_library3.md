@@ -14,6 +14,8 @@
 
 生成モデル `Proofs/Cpp/Gen/MonoidLibrary3.lean`、証明 `Proofs/Cpp/Library3/Monoid.lean`、公開定理 `Proofs/Cpp/MonoidLibrary3.lean`。任意の `T` で表の値を定数手で返し、可換環で `op` が結合的で `e` が単位元。C++ では値と法則（`tests/monoid_library3.cpp`）、原本との比較（`tests/test_library3_original.py`）、生成モデルとの差分（`tests/diff/monoid_library3.py`）を確かめる。
 
+浮動小数（`Flt p`）では `op` が厳密な積の相対 `2^-p` 以内（`op_float`）。
+
 ## 元のソースからの変更
 
 - 名前空間 `cp::library3` に置いた。API・フィールド・式は元のまま。

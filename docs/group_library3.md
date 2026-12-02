@@ -19,8 +19,10 @@
 生成モデル `Proofs/Cpp/Gen/GroupLibrary3.lean`（Lean の名前空間 `Proofs.Cpp.Gen.library3`）、証明 `Proofs/Cpp/Library3/Group.lean`、公開定理 `Proofs/Cpp/GroupLibrary3.lean`。
 
 - 任意の `T` で各関数が表の値を定数手で返す。
-- 可換環（`long long` を `Int` として）で `GroupSum` が群（結合律・単位元・逆元）、体（浮動小数を厳密な有理数として、丸め誤差は未証明）で `GroupAffine` の `op` が写像の合成で、結合律・単位元 `e`、`a ≠ 0` での逆元 `inv`。
+- 可換環（`long long` を `Int` として）で `GroupSum` が群（結合律・単位元・逆元）、体で `GroupAffine` の `op` が写像の合成で、結合律・単位元 `e`、`a ≠ 0` での逆元 `inv`。
 - C++ では表の値と群の法則（`tests/group_library3.cpp`）、原本との比較（`tests/test_library3_original.py`）、生成モデルとの差分（`tests/diff/group_library3.py`）を確かめる。
+
+- 浮動小数（`Flt p`: float 24・double 53・long double 64 ビットの仮数、演算ごとの最近接丸め）では、各演算が厳密な値の相対 `2^-p` 以内（`sum_op_float`・`sum_inv_float`・`affine_op_float`・`affine_inv_float`）。浮動小数は体でないので群の法則そのものは主張しない。
 
 ## 元のソースからの変更
 

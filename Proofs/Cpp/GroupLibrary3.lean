@@ -21,4 +21,9 @@ alias affine_op := Proofs.Cpp.GroupLibrary3.affine_op_spec
 alias affine_inv := Proofs.Cpp.GroupLibrary3.affine_inv_spec
 alias affine_group := Proofs.Cpp.GroupLibrary3.affine_group
 
+alias sum_op_float := Proofs.Cpp.GroupLibrary3.sum_op_float
+alias sum_inv_float := Proofs.Cpp.GroupLibrary3.sum_inv_float
+alias affine_op_float := Proofs.Cpp.GroupLibrary3.affine_op_float
+alias affine_inv_float := Proofs.Cpp.GroupLibrary3.affine_inv_float
+
 end Proofs.Cpp.GroupLibrary3.Spec

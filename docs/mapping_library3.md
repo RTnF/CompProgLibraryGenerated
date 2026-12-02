@@ -17,8 +17,10 @@
 生成モデル `Proofs/Cpp/Gen/MappingLibrary3.lean`、証明 `Proofs/Cpp/Library3/Mapping.lean`、公開定理 `Proofs/Cpp/MappingLibrary3.lean`。
 
 - 任意の `T`（`apply` は任意の `U`。インスタンスの積・和・変換 `Cpp.MulResult`・`Cpp.AddResult`・`Cpp.Conv`）で各関数が表の値を定数手で返す。`T = U` が可換環なら `apply` は `a x + b`（`apply_ring`）。
-- 体で `apply (compose p q) x = apply q (apply p x)`、`compose` の結合律、単位元 `ide`、`a ≠ 0` での逆元 `inv`（`affine_laws`。浮動小数は厳密な有理数として、丸め誤差は未証明）。
+- 体で `apply (compose p q) x = apply q (apply p x)`、`compose` の結合律、単位元 `ide`、`a ≠ 0` での逆元 `inv`（`affine_laws`）。
 - C++ では表の値と法則（`tests/mapping_library3.cpp`）、原本との比較（`tests/test_library3_original.py`）、生成モデルとの差分（`tests/diff/mapping_library3.py`）を確かめる。
+
+- 浮動小数（`Flt p`）では、`apply` が `a x + b` の 2 回の丸めの誤差上界以内（`apply_float`）、`compose` の各成分も同様（`compose_float`）。
 
 ## 元のソースからの変更
 

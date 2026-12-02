@@ -14,4 +14,6 @@ alias e := Proofs.Cpp.MonoidLibrary3.e_spec
 alias op := Proofs.Cpp.MonoidLibrary3.op_spec
 alias laws := Proofs.Cpp.MonoidLibrary3.monoid_laws
 
+alias op_float := Proofs.Cpp.MonoidLibrary3.op_float
+
 end Proofs.Cpp.MonoidLibrary3.Spec

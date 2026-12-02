@@ -1,3 +1,4 @@
+import Proofs.Cpp.Lib.LongDouble
 import Proofs.Cpp.Gen.GroupLibrary3
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
@@ -81,5 +82,26 @@ theorem affine_group [_root_.Field T] (p q r : T × T) (x : T) (hp : p.1 ≠ 0) 
   simp only [opA, invA, Prod.mk.injEq]
   refine ⟨by ring, ⟨by ring, by ring⟩, ⟨by ring, by ring⟩, ⟨by ring, by ring⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
     field_simp <;> ring
+
+/-! ## Floating types (`Flt p`: `float` 24, `double` 53, `long double` 64 bits; finite values)
+
+The theorems above hold for `T = Flt p`, whose `+ - * /` round to `p` significant bits. Each operation is within a
+relative `2^-p` of the exact one; `inv` of `GroupSum` is `e().x - x`, the rounded `0 - x`. -/
+
+theorem sum_op_float {p : Nat} (hp : 1 ≤ p) (x y : Flt p) : Approx (x + y).v (x.v + y.v) (uP p * |x.v + y.v|) :=
+  Flt.add_err hp x y
+
+theorem sum_inv_float {p : Nat} (hp : 1 ≤ p) (x : Flt p) : Approx ((0 : Flt p) - x).v (0 - x.v) (uP p * |0 - x.v|) := by
+  simpa using Flt.sub_err hp 0 x
+
+theorem affine_op_float {p : Nat} (hp : 1 ≤ p) (pa pb qa qb : Flt p) :
+    Approx (pa * qa).v (pa.v * qa.v) (uP p * |pa.v * qa.v|) ∧
+    Approx (pb * qa + qb).v (pb.v * qa.v + qb.v)
+      (uP p * |pb.v * qa.v| + 0 + uP p * (|pb.v * qa.v + qb.v| + (uP p * |pb.v * qa.v| + 0))) :=
+  ⟨Flt.mul_err hp pa qa, Flt.add_ap hp (Flt.mul_err hp pb qa) (Approx.exact qb.v)⟩
+
+theorem affine_inv_float {p : Nat} (hp : 1 ≤ p) (a b : Flt p) (ha : a.v ≠ 0) :
+    Approx ((1 : Flt p) / a).v (1 / a.v) (uP p * |1 / a.v|) ∧ Approx (-b / a).v (-b.v / a.v) (uP p * |-b.v / a.v|) :=
+  ⟨by simpa using Flt.div_err hp 1 a ha, by simpa using Flt.div_err hp (-b) a ha⟩
 
 end Proofs.Cpp.GroupLibrary3

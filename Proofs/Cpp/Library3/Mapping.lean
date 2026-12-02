@@ -1,3 +1,4 @@
+import Proofs.Cpp.Lib.LongDouble
 import Proofs.Cpp.Gen.MappingLibrary3
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
@@ -68,5 +69,32 @@ theorem affine_laws [_root_.Field T] (a b c d e f x : T) (ha : a ≠ 0) :
   simp only [Prod.mk.injEq]
   refine ⟨by ring, ⟨by ring, by ring⟩, ⟨by ring, by ring⟩, ⟨by ring, by ring⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
     field_simp <;> ring
+
+/-! ## Floating types (`Flt p`) -/
+
+/-- `apply(x) = a x + b` with `T = U = Flt p` (the instances of C++'s arithmetic on one floating type): two
+roundings. -/
+@[instance_reducible] def fltMul (p : Nat) : Cpp.MulResult (Flt p) (Flt p) where
+  Value := Flt p
+  mul := (· * ·)
+
+@[instance_reducible] def fltAdd (p : Nat) : Cpp.AddResult (@Cpp.MulResult.Value (Flt p) (Flt p) (fltMul p)) (Flt p) where
+  Value := Flt p
+  add a b := (show Flt p from a) + b
+
+theorem apply_float {p : Nat} (hp : 1 ≤ p) (f : cp.Affine (Flt p)) (x : Flt p) (t : Nat) :
+    ⦃fun k => ⌜k = t⌝⦄ @cp.Affine.apply (Flt p) (Flt p) (fltMul p) (fltAdd p) (inferInstanceAs (Cpp.Conv (Flt p) (Flt p))) f x
+    ⦃⇓ r k => ⌜Approx r.v (f.a.v * x.v + f.b.v)
+        (uP p * |f.a.v * x.v| + 0 + uP p * (|f.a.v * x.v + f.b.v| + (uP p * |f.a.v * x.v| + 0))) ∧ k = t + 1⌝⦄ := by
+  mvcgen [cp.Affine.apply]
+  rename_i h
+  refine ⟨?_, by omega⟩
+  exact Flt.add_ap hp (Flt.mul_err hp f.a x) (Approx.exact f.b.v)
+
+theorem compose_float {p : Nat} (hp : 1 ≤ p) (pa pb qa qb : Flt p) :
+    Approx (pa * qa).v (pa.v * qa.v) (uP p * |pa.v * qa.v|) ∧
+    Approx (pb * qa + qb).v (pb.v * qa.v + qb.v)
+      (uP p * |pb.v * qa.v| + 0 + uP p * (|pb.v * qa.v + qb.v| + (uP p * |pb.v * qa.v| + 0))) :=
+  ⟨Flt.mul_err hp pa qa, Flt.add_ap hp (Flt.mul_err hp pb qa) (Approx.exact qb.v)⟩
 
 end Proofs.Cpp.MappingLibrary3

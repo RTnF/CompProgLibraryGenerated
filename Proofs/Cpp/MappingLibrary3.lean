@@ -17,4 +17,7 @@ alias apply := Proofs.Cpp.MappingLibrary3.apply_spec
 alias apply_ring := Proofs.Cpp.MappingLibrary3.apply_ring
 alias laws := Proofs.Cpp.MappingLibrary3.affine_laws
 
+alias apply_float := Proofs.Cpp.MappingLibrary3.apply_float
+alias compose_float := Proofs.Cpp.MappingLibrary3.compose_float
+
 end Proofs.Cpp.MappingLibrary3.Spec

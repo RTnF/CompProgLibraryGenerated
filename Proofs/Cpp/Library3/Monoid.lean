@@ -1,3 +1,4 @@
+import Proofs.Cpp.Lib.LongDouble
 import Proofs.Cpp.Gen.MonoidLibrary3
 import Mathlib.Tactic.Ring
 
@@ -31,5 +32,9 @@ theorem op_spec [Mul T] (a b : cp.MonoidMul T) (t : Nat) :
 
 theorem monoid_laws [CommRing T] (a b c : T) : (a * b) * c = a * (b * c) ∧ 1 * a = a ∧ a * 1 = a := by
   refine ⟨?_, ?_, ?_⟩ <;> ring
+
+/-- On a floating type `op` is the rounded product: within a relative `2^-p`. -/
+theorem op_float {p : Nat} (hp : 1 ≤ p) (x y : Flt p) : Approx (x * y).v (x.v * y.v) (uP p * |x.v * y.v|) :=
+  Flt.mul_err hp x y
 
 end Proofs.Cpp.MonoidLibrary3
