@@ -113,6 +113,7 @@ lean_modules = ["Proofs/Cpp/Prelude.lean", "Proofs/Cpp/SegmentTreeBeatsSumCore.l
   "Proofs/Math/PrimitiveRootSearch.lean",
   "Proofs/Cpp/Geometry/Vector.lean",
   "Proofs/Cpp/Geometry/Point.lean",
+  "Proofs/Math/GraphMatrixReach.lean",
   "Proofs/Cpp/Geometry/HullT.lean",
   "Proofs/Cpp/Geometry/Float.lean",
   "Proofs/Cpp/Geometry/FloatHull.lean",

@@ -1,6 +1,7 @@
 import Proofs.Cpp.Gen.GraphMatrix
 import Proofs.Cpp.Lib.Basic
 import Proofs.Math.GraphMatrixMath
+import Proofs.Math.GraphMatrixReach
 
 /-! # `MatrixGraph<Cost>` (library/graph/graph_matrix.hpp)
 
@@ -591,5 +592,29 @@ theorem shortest_path_weight (N : Nat) (W : Nat → Nat → Int) (hN : NoNeg W N
   have hl : Below N l := fun y hy => hb y (by simp [hy])
   rw [ww_wt] at hw
   exact ⟨l, rfl, hl, le_antisymm hw (fw_le W N _ hN src dst hs hd l hl)⟩
+
+/-- The stored distance (`norm` of the Warshall–Floyd entry, as `warshall_floyd_spec` states) marks exactly the
+unreachable pairs: with real edges (weight `< UNREACHABLE`) of weight in `[-C, C]`, the other matrix entries at
+least `UNREACHABLE` (as `add_edge` and the constructor leave them), no negative closed walk and `C n < UNREACHABLE / 2`,
+for `i ≠ j` the distance is `UNREACHABLE` iff `j` is not reachable from `i` by real edges, and otherwise it is the
+entry itself (the shortest distance, `fw_correct`). -/
+theorem distance_unreachable_iff (N : Nat) (W : Nat → Nat → Int) (hN : NoNeg W N) (C : Int) (hC0 : 0 ≤ C)
+    (hCle : ∀ p q, W p q < U → W p q ≤ C) (hCge : ∀ p q, -C ≤ W p q) (hU : ∀ p q, ¬ W p q < U → U ≤ W p q)
+    (hCN : C * N < U / 2) (i j : Nat) (hi : i < N) (hj : j < N) (hij : i ≠ j) :
+    (norm ((FW N W).D i j) = U ↔ ¬ ∃ l, Below N l ∧ allE (fun p q => W p q < U) i l j) ∧
+    ((∃ l, Below N l ∧ allE (fun p q => W p q < U) i l j) → norm ((FW N W).D i j) = (FW N W).D i j) := by
+  have hUv : U = 2 ^ 61 - 1 := rfl
+  have hh : U / 2 = 2 ^ 60 - 1 := by rw [hUv]; norm_num
+  by_cases hr : ∃ l, Below N l ∧ allE (fun p q => W p q < U) i l j
+  · have hle := reach_le W N (P0 W) hN C U hCle hC0 i j hi hj hij hr
+    have h1 : C * ((N : Int) - 1) ≤ C * N := by nlinarith
+    have hlt : (FW N W).D i j ≤ U / 2 := by unfold FW; linarith
+    have hn : norm ((FW N W).D i j) = (FW N W).D i j := by unfold norm; rw [if_neg (by omega)]
+    refine ⟨⟨fun h => absurd (h ▸ hn.symm ▸ hlt) (by rw [hh, hUv]; norm_num), fun h => absurd hr h⟩, fun _ => hn⟩
+  · have hge := unreach_ge W N (P0 W) hN C U hCge hU hC0 i j hi hj hij hr
+    have h1 : C * ((N : Int) - 2) ≤ C * N := by nlinarith
+    have hgt : U / 2 < (FW N W).D i j := by
+      unfold FW at *; rw [hh] at hCN ⊢; rw [hUv] at hge; linarith
+    refine ⟨⟨fun _ => hr, fun _ => by unfold norm; rw [if_pos hgt]⟩, fun h => absurd h hr⟩
 
 end Proofs.Cpp.GraphMatrix
