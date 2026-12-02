@@ -24,6 +24,7 @@ alias area_acc_err := Proofs.Cpp.Polygon.areaAcc_err
 alias area_err := Proofs.Cpp.Polygon.area_err
 -- long double
 alias convex_hull_ld := Proofs.Cpp.GeometryFloatHull.convex_hull_ld_spec
+alias convex_hull_ld_margin := Proofs.Cpp.GeometryFloatHull.convex_hull_margin_spec
 alias area_ld_err := Proofs.Cpp.GeometryFloat.area_ld_err
 alias in_polygon_ld_edge := Proofs.Cpp.GeometryFloat.crosses_ld
 alias in_polygon_ld := Proofs.Cpp.GeometryFloat.crossCount_ld
