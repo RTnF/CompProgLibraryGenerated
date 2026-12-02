@@ -48,7 +48,7 @@ structure Fwd (a : Array T) (i : Nat) (tail : Array T) (layer : Array Int) : Pro
   wit : ∀ k < tail.size, ∃ j < i, f (V a) j = k + 1 ∧ V a j = tail[k]!
   low : ∀ k < tail.size, ∀ j < i, f (V a) j = k + 1 → tail[k]! ≤ V a j
 
-theorem fwd_init (a : Array T) : Fwd a 0 #[] (Array.replicate a.size 0) :=
+theorem fwd_init (a : Array T) : Fwd a 0 (List.toArray []) (Array.replicate a.size 0) :=
   ⟨by simp, by simp [L, best], fun j hj => by omega, fun k hk => by simp at hk, fun k hk => by simp at hk⟩
 
 theorem Fwd.adj {a : Array T} {i : Nat} {tail : Array T} {layer : Array Int} (h : Fwd a i tail layer) {k : Nat}
@@ -333,7 +333,7 @@ theorem resize_size {α : Type} (v : Array α) (t : Int) (x : α) : (resize v t 
 def Rows (a : Array T) (m : Nat) (cand : Array (Array Int)) : Prop :=
   cand.size = L (V a) a.size ∧ ∀ k < L (V a) a.size, cand[k]!.size = if k < m then (S a k).length else 0
 
-theorem rows_init (a : Array T) : Rows a 0 (Array.replicate (L (V a) a.size) #[]) := by
+theorem rows_init (a : Array T) : Rows a 0 (Array.replicate (L (V a) a.size) (List.toArray [])) := by
   refine ⟨by simp, fun k hk => ?_⟩
   rw [getElem!_pos _ k (by simpa using hk)]; simp
 
