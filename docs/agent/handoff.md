@@ -1011,3 +1011,11 @@ L=`experiments/library/cpp/`、L3=`experiments/library3/cpp/`。公開部分あ�
 - library3 の他の行（グラフ・数論・セグ木・ModInt）は公開部品に統合済みと台帳を更新。
 - push ed413f4（CI 46814535280 成功）、1108bcd（`interval` の `constexpr`・入出力演算子を復元、CI 46816436518 成功。shard 12 の crates.io 接続失敗は再実行で成功）。84 部品。
 - 台帳 `docs/experiments_status.md`: experiments/library と library3 の全ヘッダーに行があり「未」はない。規則違反一覧の項目はすべて解消済みと確認した。
+
+## 2026-12-02 浮動小数の丸め誤差と graph_matrix の経路（push 待ち）
+
+- `long double` を演算ごとの最近接丸め `roundLD = roundP 64`（`Proofs/Cpp/Lib/Real.lean`）でモデル化。翻訳は `long double` の `+ - * /`・リテラルに丸めを入れる（`float`/`double` は拒否）。`tests/test_round_model.py` で float/double/long double の 3600 演算がハードウェアと一致。誤差 `roundP_err`（相対 `2^-p`）、整数の厳密性 `roundP_int`（`Proofs/Cpp/Lib/RoundLD.lean`）。
+- テンプレート引数の浮動小数は `Flt p`（`Real.lean`、Mathlib なし: Monoid の既存の文の型を変えないため）、誤差の伝播は `Approx`/`AV`/`Tracks`（`Lib/LongDouble.lean`）。幾何の誤差定理 `Geometry/Float.lean`、整数座標の long double 凸包 `Geometry/FloatHull.lean`、任意の `T` の凸包の実行定理 `Geometry/HullT.lean`。group/monoid/monoid_lazy と library3 版の浮動小数の誤差定理。Max/Min は無限大つきの `XF`。
+- Mathlib 監査に Order.Field.Power、Data.Rat.Floor、Order.BigOperators.Group.Finset を追加（監査成功）。
+- graph_matrix: 距離が `UNREACHABLE` ⇔ 到達不能（`distance_unreachable_iff`、閉路除去 `shorten`）、到達可能なら経路は空でない（`shortest_path_nonempty`、in-place ループの不変条件 `MInv`/`parent_unreach`、`get_shortest_path_spec` に `EmptyWit` を追加）。`Proofs/Math/GraphMatrixReach.lean`。
+- 残り: segment_tree_beats の償却 O(log² n)（現状は各操作 O(n) を証明）、is_prime の `MRWitnessSet` は公表された計算結果を仮説として明示（Lean では証明不能な規模）。
