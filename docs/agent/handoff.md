@@ -1009,3 +1009,5 @@ L=`experiments/library/cpp/`、L3=`experiments/library3/cpp/`。公開部分あ�
 - `point`（Geometry/Point.hpp）: push a6a0c23、CI 46806395119 成功 10 分（81 部品）。
 - `group_library3`・`mapping_library3`・`monoid_library3`（AlgebraicStructure/*.hpp）: 元の API のまま名前空間 `cp::library3`。変換器は `cp::library3` を透過的に扱い Lean 名前空間 `Proofs.Cpp.Gen.library3` に出す（`TRANSPARENT_NAMESPACES`）。異なるテンプレート引数の積は `Cpp.MulResult`。差分ハーネスは `cp::library3::` 修飾、整数の MulResult/AddResult インスタンスを生成。`tools/public.py` は `ClassTemplateDecl:ns::Name` を許す。
 - library3 の他の行（グラフ・数論・セグ木・ModInt）は公開部品に統合済みと台帳を更新。
+- push ed413f4（CI 46814535280 成功）、1108bcd（`interval` の `constexpr`・入出力演算子を復元、CI 46816436518 成功。shard 12 の crates.io 接続失敗は再実行で成功）。84 部品。
+- 台帳 `docs/experiments_status.md`: experiments/library と library3 の全ヘッダーに行があり「未」はない。規則違反一覧の項目はすべて解消済みと確認した。
