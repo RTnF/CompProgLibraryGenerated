@@ -1,0 +1,18 @@
+name = "group_library3"
+source = "algebraic_structure/group_library3.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.GroupLibrary3"
+proof = "Proofs/Cpp/GroupLibrary3.lean"
+model = "Proofs/Cpp/Gen/GroupLibrary3.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/group_library3.cpp"]
+sanitizers = true
+spec = "docs/group_library3.md"
+standard = "c++23"
+source_sha256 = "3b23e0b3287ccb968af270417f8a88af27c072ea0611a1ff50da829d8470c1dd"
+public_declarations = ["ClassTemplateDecl:library3::GroupAffine", "ClassTemplateDecl:library3::GroupSum"]
+
+[diff]
+instances = [{ T = "long long" }]
+cases = "tests/diff/group_library3.py"

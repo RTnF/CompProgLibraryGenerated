@@ -1,0 +1,18 @@
+name = "mapping_library3"
+source = "algebraic_structure/mapping_library3.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.MappingLibrary3"
+proof = "Proofs/Cpp/MappingLibrary3.lean"
+model = "Proofs/Cpp/Gen/MappingLibrary3.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/mapping_library3.cpp"]
+sanitizers = true
+spec = "docs/mapping_library3.md"
+standard = "c++23"
+source_sha256 = "2defd45b01d90b21815ca044c3923fe71bd9f517014db1fc75958694c229be17"
+public_declarations = ["ClassTemplateDecl:library3::Affine"]
+
+[diff]
+instances = [{ T = "long long", U = "long long" }]
+cases = "tests/diff/mapping_library3.py"

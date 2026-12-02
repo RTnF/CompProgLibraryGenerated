@@ -155,6 +155,9 @@ import Proofs.Cpp.Vector
 import Proofs.Cpp.Line
 import Proofs.Cpp.Polygon
 import Proofs.Cpp.Point
+import Proofs.Cpp.GroupLibrary3
+import Proofs.Cpp.MappingLibrary3
+import Proofs.Cpp.MonoidLibrary3
 import Proofs.Cpp.TreeSet
 import Proofs.Cpp.TreeSet.AVL
 import Proofs.Cpp.TreeSet.Copy
@@ -383,3 +386,6 @@ import Proofs.Math.ConvexHull
 import Proofs.Cpp.Lib.Real
 import Proofs.Cpp.Lib.SortBy
 import Proofs.Cpp.Geometry.Point
+import Proofs.Cpp.Library3.Group
+import Proofs.Cpp.Library3.Mapping
+import Proofs.Cpp.Library3.Monoid

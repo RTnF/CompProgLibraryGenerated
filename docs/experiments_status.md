@@ -59,9 +59,9 @@
 
 | library3 のファイル | 対応 | 状況 |
 | --- | --- | --- |
-| AlgebraicStructure/Group.hpp | `library/algebraic_structure/group.hpp` | 統合済み（library の新版 `experiments/library/cpp/algebraic_structure/group.hpp` を採用。`GroupSum`・`GroupAffine` の `e`・`op`・`inv` は同じ式で証明済み。旧版の public field `x`/`a`/`b` は新版ではアクセサ `x()`/`a()`/`b()`。`GroupSum<double>::inv` は旧版 `e().x - x`、新版 `-x` で、`x = +0.0` の結果の 0 の符号だけが違う） |
-| AlgebraicStructure/Mapping.hpp（`Affine<T>`） | `library/algebraic_structure/group.hpp` の `GroupAffine` | 統合済み（新版を採用。`ide` は `e`、`compose` は `op`、`inv` は同じ式。旧版の `template<class U> U apply(U)` は新版で `T apply(const T &)`） |
-| AlgebraicStructure/Monoid.hpp | `library/algebraic_structure/monoid.hpp` | 統合済み（新版の `MonoidMul` を採用。`e`・`op` は同じ式で証明済み。旧版の public field `x` は新版でアクセサ） |
+| AlgebraicStructure/Group.hpp | `library/algebraic_structure/group_library3.hpp`（部品 `group_library3`、`cp::library3::GroupSum`・`GroupAffine`） | 済（新方式、2026-12-02）。元の public field・`e().x - x` の `inv` のまま、名前空間 `cp::library3`。任意の `T` で値、可換環で `GroupSum` の群の法則、体で `GroupAffine` の合成・群の法則。`docs/group_library3.md` |
+| AlgebraicStructure/Mapping.hpp（`Affine<T>`） | `library/algebraic_structure/mapping_library3.hpp`（部品 `mapping_library3`） | 済（新方式、2026-12-02）。`ide`・`apply<U>`・`compose`・`inv` を元のまま。任意の `T`・`U` で値、環で `apply = a x + b`、体で合成の法則と逆元。`docs/mapping_library3.md` |
+| AlgebraicStructure/Monoid.hpp | `library/algebraic_structure/monoid_library3.hpp`（部品 `monoid_library3`） | 済（新方式、2026-12-02）。元の public field のまま。任意の `T` で値、可換環でモノイドの法則。`docs/monoid_library3.md` |
 | Array/CumulativeSum.hpp | `library/array/cumulative_sum.hpp` | 統合済み（`CumulativeSum2D` を含む） |
 | Array/SortUtil.hpp | `library/array/sort_util.hpp`, `search_util.hpp` | 統合済み（`arg_sort` 系も 2026-11-23 に公開） |
 | Geometry/Point.hpp | `library/geometry/point.hpp`（部品 `point`） | 済（新方式、2026-12-02）。`Point<T>` 全メンバー・`operator<`・`Point3`。任意の `T` で値、`long long` で `operator<` が強い全順序（偏角順、半直線上は辞書式）。`docs/geometry_point.md` |
@@ -98,7 +98,7 @@
 
 ### 2. 元の汎用性を狭めている変更
 
-- 旧`library3`の`Group`/`Mapping`のAPI・意味を縮小している: public field `x/a/b`、`ide/compose`、`template<class U> U apply(U)` の値渡しを現行公開版は保持していない。逆元の演算の定義も異なり、doubleの0の符号が変わる。上の旧版対応表と `docs/experiments_findings.md` に実比較を記録した。元APIを持つクラスとして全機能を検証するまで未解消。
+- （解消済み 2026-12-02）旧`library3`の`Group`/`Mapping`/`Monoid`の元のAPI（public field、`ide`/`compose`、`apply<U>`、`e().x - x`）を `cp::library3` の部品 `group_library3`・`mapping_library3`・`monoid_library3` として元のまま検証・公開した。
 
 - 型 `T` を `long long` に固定: なし（`run_length`・`bellman_ford`・`dijkstra` も 2026-10-12 にテンプレート化済み。`monoid_lazy` もテンプレート化済み。入れ子の構造体の平らな形は下の「構造を変えている」に残る）。
 - 機能を落としている、または構造を変えている: `tree_root`/`tree_ancestor`（`Tree` の高さ・直径・全方位木 DP とコンストラクタ類を含めず、隣接リストを CSR、`stack<tuple>` を呼び出し側の `stk` に変えている。解消は残りの `Tree` の機能を同じ枠組みで足す）、`interval`（`<=>` と入出力演算子なし）、`bellman_ford`（負閉路の印は元の `NEGATIVE_CYCLE` 値でなく `-inf`。負閉路から届く頂点が必ず `-inf` になることは未証明でテストのみ）、`dijkstra`（`priority_queue` でなく O(n²)）、`floyd_warshall`（負の辺と親なし）、`mat_mul`（積のみ）、`segtree_sum`（和のみ）、`monoid_lazy`（平らなAPIは簡便APIとして残す。元の入れ子APIは公開済みで、`T` は変換器の整数4種のみ検証、`short`/`char`/浮動小数は未）。

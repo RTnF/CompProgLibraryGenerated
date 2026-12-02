@@ -1,0 +1,18 @@
+name = "monoid_library3"
+source = "algebraic_structure/monoid_library3.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.MonoidLibrary3"
+proof = "Proofs/Cpp/MonoidLibrary3.lean"
+model = "Proofs/Cpp/Gen/MonoidLibrary3.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/monoid_library3.cpp"]
+sanitizers = true
+spec = "docs/monoid_library3.md"
+standard = "c++23"
+source_sha256 = "b1a280f6c7d0d0ba02edc40f8e1048fd209ea67137f80bba35cce1150c7b1af3"
+public_declarations = ["ClassTemplateDecl:library3::MonoidMul"]
+
+[diff]
+instances = [{ T = "long long" }]
+cases = "tests/diff/monoid_library3.py"

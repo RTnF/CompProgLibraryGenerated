@@ -396,9 +396,13 @@ class Harness:
         self.source = source
         self.instance = instance             # template parameter -> C++ type
         self.lean_module = lean_module
-        tr = lt.Translator(lt.drop_unverified(lt.source_decls(source, standard), unverified), source.read_bytes(),
+        source_decls = lt.source_decls(source, standard)
+        tr = lt.Translator(lt.drop_unverified(source_decls, unverified), source.read_bytes(),
                            [(lt.source_decls(Path(d), standard), Path(d).read_bytes()) for d in deps])
         tr.dependent_members = dict(dependent_members or {})
+        # a library3 source in cp::library3: C++ names are qualified with it, the Lean model is in Gen.library3
+        self.cpp_ns = lt.transparent_namespace(source_decls)
+        self.cpp_prefix = f"cp::{self.cpp_ns}::" if self.cpp_ns else "cp::"
         translated = tr.translate()
         self.numeric_trait_parameters = sorted(set(re.findall(r'Cpp\.NumericTraits "(\w+)"', translated)))
         self.tr = tr
@@ -584,6 +588,19 @@ class Harness:
                                f'Proofs.Cpp.intNumericTraits "{tp}" {signed_bits[arg.strip()]} true')
         done = set()
         for r in requirements:
+            # a dependent product or sum of the source's own functions on integer parameters (Affine<T>::apply<U>
+            # with T = U = long long): the integer operations, as in dependent_int_instances
+            m = re.fullmatch(r"Cpp\.(AddResult|MulResult) (.*)", r)
+            if m:
+                text = re.sub(r"\b[A-Za-z_]\w*\b", lambda w: self.lean_instance.get(w[0], w[0]), r)
+                atoms = re.sub(r"Cpp\.\w+(\.\w+)?|\((Left|Right) :=", " ", text.split(" ", 1)[1])
+                if not re.search(r"\b(?!Int\b)[A-Za-z_]\w*", atoms):
+                    text = text.replace("Cpp.", "Proofs.Cpp.")
+                    if text not in done:
+                        done.add(text)
+                        op = "+" if m.group(1) == "AddResult" else "*"
+                        out.append(f"instance : {text} := ⟨Int, fun a b => (show Int from a) {op} (show Int from b)⟩")
+                continue
             m = re.fullmatch(r'Cpp\.StaticCall "(\w+)" (\w+) (\w+)', r)
             if m and m.group(2) in self.record_bindings and m.group(3) == m.group(2) and r not in done:
                 done.add(r)
@@ -698,7 +715,7 @@ class Harness:
         if info.name in self.tr.nested_record_names:
             family, member = self.tr.nested_record_names[info.name]
             return f"cp::{family}<{', '.join(args)}>::{member}"
-        return f"cp::{info.name}" + (f"<{', '.join(args)}>" if args else "")
+        return f"{self.cpp_prefix}{info.name}" + (f"<{', '.join(args)}>" if args else "")
 
     def cpp_driver(self) -> str:
         include = os.path.relpath(self.source.resolve(), (ROOT / "tests/diff").resolve())
@@ -787,7 +804,7 @@ class Harness:
                     targs = []
                 # `operator< <T>`: a space keeps the template argument list apart from the operator's name
                 sep = " " if sig.cpp_name.startswith("operator") else ""
-                callee = ("" if hidden_friend else "cp::") + sig.cpp_name + (f"{sep}<{', '.join(targs)}>" if targs else "")
+                callee = ("" if hidden_friend else self.cpp_prefix) + sig.cpp_name + (f"{sep}<{', '.join(targs)}>" if targs else "")
                 key = f"call {label}"
                 call = f"{callee}({', '.join(names)})"
             elif sig.is_ctor:
@@ -959,7 +976,7 @@ class Harness:
             remainder_bindings.append(f'local instance cppModToUInt32_{parameter} : '
                                       f'Proofs.Cpp.ModToUInt32 "{parameter}" {self.lean_instance[parameter]} := {value}')
         lines = [f"import {self.lean_module}", *(f"import {mod}" for _, mod in self.bindings),
-                 *(f"import {mod}" for mod in self.lean_imports), LEAN_PRELUDE, streams, integer_ops, *numeric_traits, *type_traits, *remainder_bindings, "open Proofs.Cpp.Gen", *facts,
+                 *(f"import {mod}" for mod in self.lean_imports), LEAN_PRELUDE, streams, integer_ops, *numeric_traits, *type_traits, *remainder_bindings, "open Proofs.Cpp.Gen" + (f" Proofs.Cpp.Gen.{self.cpp_ns}" if self.cpp_ns else ""), *facts,
                  "namespace DiffTest", *self.lean_record_instances(requirements),
                  *self.lean_value_class_printers(), "end DiffTest", "",
                  "structure Objects where"]

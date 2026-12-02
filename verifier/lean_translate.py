@@ -59,6 +59,10 @@ OSTREAM = Ty("ostream")
 VOID = Ty("void")
 # float, double and long double: exact rationals (Proofs/Cpp/Lib/Real.lean, docs/trust_policy.md section 2)
 REAL = Ty("real")
+
+# Child namespaces of cp that hold a whole older library (experiments/library3): their declarations are translated as
+# if they were in cp, into the Lean namespace Proofs.Cpp.Gen.<name> (so that equal class names do not clash).
+TRANSPARENT_NAMESPACES = ("library3",)
 REAL_NAMES = {"float", "double", "long double", "ld"}
 
 # Signed integers are mathematical integers (Int) under the stated precondition; the width only decides the
@@ -112,6 +116,7 @@ def parse_type(text: str, tparams: set[str], classes, value_params=None, aliases
     s = s.replace("&", " ").strip()
     s = re.sub(r"\s+", " ", s)
     s = re.sub(r"^cp::", "", s)
+    s = re.sub(rf"^(?:{'|'.join(TRANSPARENT_NAMESPACES)})::", "", s)
     if s not in tparams and aliases and s in aliases:
         return aliases[s]
     template_alias = re.fullmatch(r"(\w+)<(.*)>", s)
@@ -1906,8 +1911,13 @@ class Fn:
             if strip(count).get("kind") == "CXXDependentScopeMemberExpr":
                 self.reqs.add(f"Cpp.MulResult {lean_type(aty)} {lean_type(bty)}")
                 return f"(Cpp.MulResult.mul {at} {bt})", Ty("mul_result", args=(aty, bty))
+        if op == "*" and aty.kind == bty.kind == "tparam" and aty != bty:
+            # `a * x` with different template parameters (Affine<T>::apply<U>): the instance's product
+            self.reqs.add(f"Cpp.MulResult {lean_type(aty)} {lean_type(bty)}")
+            return f"(Cpp.MulResult.mul {at} {bt})", Ty("mul_result", args=(aty, bty))
         if op == "+" and ((aty.kind == "field_value" and bty.kind == "tparam")
-                          or (aty.kind == "tparam" and bty.kind == "mul_result")):
+                          or (aty.kind == "tparam" and bty.kind == "mul_result")
+                          or (aty.kind == "mul_result" and bty.kind == "tparam")):
             self.reqs.add(f"Cpp.AddResult {lean_type(aty)} {lean_type(bty)}")
             return f"(Cpp.AddResult.add {at} {bt})", Ty("add_result", args=(aty, bty))
         if aty.kind == "cls" or bty.kind == "cls":
@@ -6173,6 +6183,10 @@ def source_decls(source: Path, standard=clang_ast.DEFAULT_STANDARD):
         if kind == "NamespaceDecl":
             if namespace_depth == 0 and name == "cp":
                 child_namespace = ()
+            elif namespace == () and name in TRANSPARENT_NAMESPACES and not node.get("isInline"):
+                child_namespace = ()
+                if here is not None and Path(here).resolve() == resolved:
+                    state["transparent"] = name
             elif namespace == () and name and not node.get("isInline"):
                 child_namespace = (name,)
         if namespace is not None and here is not None and Path(here).resolve() == resolved:
@@ -6189,6 +6203,9 @@ def source_decls(source: Path, standard=clang_ast.DEFAULT_STANDARD):
             walk(c, child_namespace, namespace_depth + (kind == "NamespaceDecl"))
 
     walk(ast)
+    if state.get("transparent"):
+        for d in decls:
+            d["lean_cpp_ns"] = state["transparent"]
     return decls
 
 
@@ -6257,7 +6274,16 @@ def translate_file(source: Path, imports: list[str], deps=(), standard=clang_ast
         imports = [*imports, "Proofs.Cpp.Lib.BitOperations"]
     imp = "\n".join(f"import {m}" for m in ["Proofs.Cpp.Prelude", *imports])
     rel = source.resolve().relative_to(ROOT).as_posix() if source.resolve().is_relative_to(ROOT) else source.name
-    return HEADER.format(source=rel, imports=imp) + "\n" + body + "\nend Proofs.Cpp.Gen\n"
+    ns = transparent_namespace(decls)
+    header = HEADER.format(source=rel, imports=imp)
+    if ns:
+        return header.replace("namespace Proofs.Cpp.Gen", f"namespace Proofs.Cpp.Gen.{ns}") + "\n" + body + f"\nend Proofs.Cpp.Gen.{ns}\n"
+    return header + "\n" + body + "\nend Proofs.Cpp.Gen\n"
+
+
+def transparent_namespace(decls):
+    """The child namespace of cp that holds the declarations of a library3 source, or None."""
+    return next((d["lean_cpp_ns"] for d in decls if d.get("lean_cpp_ns")), None)
 
 
 def main():

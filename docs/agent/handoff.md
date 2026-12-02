@@ -1004,8 +1004,8 @@ L=`experiments/library/cpp/`、L3=`experiments/library3/cpp/`。公開部分あ�
 - TreeSet の公開入口15件をすべて差分検査し、`int`・`long long`・`std::int64_t` 各3,250出力が一致。旧順序付き集合の変換器回帰は専用の試験用ヘッダに移した。修正後の全件ゲートは70部品・201検査が成功し、Lean の再生21モジュールと独立カーネル31,233宣言を確認した。ローカル結果は `benchmarks/local/tree-set-avl/gate-final.log`。
 - C++23 移行を含む作業ツリーでも、TreeSet の C++／Lean 差分テストと独立カーネルによる31,198宣言の検査が成功した。
 
-## 2026-12-02 library3 Geometry/Point.hpp → `point`（作業中・未push）
+## 2026-12-02 library3 の移植
 
-- `library/geometry/point.hpp`/`.toml`、生成モデル `Gen/Point.lean`、証明 `Proofs/Cpp/Geometry/Point.lean`（全メンバーの値、Int で強い全順序）、公開定理 `Proofs/Cpp/Point.lean`、`docs/geometry_point.md`、テスト（`tests/geometry_point.cpp`、`tests/test_point_original.py`、`tests/diff/geometry_point.py`）。C++ テストと原本比較は成功。
-- 変換器: `int8_t`/`int16_t` を追加、bool の左シフトで整数昇格（他 80 モデル不変）。
-- 残り: 差分ドライバが自由関数テンプレート `operator<` を `cp::operator<<long long>` と出力して壊れる（diff_harness で `operator<` の明示テンプレート引数の前に空白を入れるか `(a < b)` 形にする）。そのあと support.toml（Geometry/Point.lean、checks に test_point_original.py）、Proofs.lean、experiments_status、statements、全件 gate、push。
+- `point`（Geometry/Point.hpp）: push a6a0c23、CI 46806395119 成功 10 分（81 部品）。
+- `group_library3`・`mapping_library3`・`monoid_library3`（AlgebraicStructure/*.hpp）: 元の API のまま名前空間 `cp::library3`。変換器は `cp::library3` を透過的に扱い Lean 名前空間 `Proofs.Cpp.Gen.library3` に出す（`TRANSPARENT_NAMESPACES`）。異なるテンプレート引数の積は `Cpp.MulResult`。差分ハーネスは `cp::library3::` 修飾、整数の MulResult/AddResult インスタンスを生成。`tools/public.py` は `ClassTemplateDecl:ns::Name` を許す。
+- library3 の他の行（グラフ・数論・セグ木・ModInt）は公開部品に統合済みと台帳を更新。
