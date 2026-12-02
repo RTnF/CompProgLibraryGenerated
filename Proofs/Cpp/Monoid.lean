@@ -173,7 +173,7 @@ instance decLe (a b : XF) : Decidable (a ≤ b) := by
 instance : LinearOrder XF where
   le := le
   le_refl a := by cases a <;> simp [le]
-  le_trans a b c := by cases a <;> cases b <;> cases c <;> simp [le] <;> exact Rat.le_trans
+  le_trans a b c := by cases a <;> cases b <;> cases c <;> simp [le]; exact Rat.le_trans
   le_antisymm a b := by
     cases a <;> cases b <;> simp [le]
     intro h1 h2; exact Rat.le_antisymm h1 h2

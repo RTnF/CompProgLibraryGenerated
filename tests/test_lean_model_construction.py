@@ -19,7 +19,7 @@ class ConstructionTranslationTests(unittest.TestCase):
         source = ROOT / 'library/algebraic_structure/monoid.hpp'
         model = lean_translate.translate_file(source, [])
         model = model.replace('import Proofs.Cpp.Prelude',
-                              'import Proofs.Cpp.Prelude\nimport Proofs.Cpp.Lib.MonoidMath', 1)
+                              'import Proofs.Cpp.Prelude\nimport Proofs.Cpp.Lib.MonoidMath\nimport Proofs.Cpp.Lib.Real', 1)
         contract = (ROOT / 'Proofs/Cpp/Monoid.lean').read_text().split('namespace Proofs.Cpp.Monoid', 1)[1]
         with tempfile.TemporaryDirectory() as directory:
             proof = Path(directory) / 'Monoid.lean'
