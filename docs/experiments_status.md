@@ -88,21 +88,15 @@
 
 ### 1. 同じクラスなのにファイルを分けている、またはクラスにしていない
 
-
-
-| 元のクラス | 現在の公開部品 | 目標 |
-| --- | --- | --- |
-| `ModInt` / `DynamicModInt` 周辺 | `modint`, `mod61`, `pow_mod`, `dynamic_modint` | 元のヘッダーごとに 1 つ（`mod61`・`mul61` は `string/rolling_hash.hpp` の `rh_in`、`pow_mod` の元を確認する） |
-| `RollingHash` | `rolling_hash`（両クラスと文字列・整数列API） | 元の基数表とヘルパーを `cp::rh_in` へ配置。複数基数の表は連続領域を使用 |
-| `SortUtil` 周辺 | `sort_util`（`inv_perm`・`arg_sort`・`inv_arg_sort`・`compress`・`sort_vector`・`dedup_vector` を統合済み）、`search_util`（`count`・`lower_bound_index` を統合済み）、`element_count`（2026-11-11 に元の形で公開） | 元のヘッダー（`array/sort_util.hpp`、`search_util.hpp`）ごとに 1 つ |
+なし（2026-12-02 に確認）。元のヘッダーごとにクラスの部品が 1 つある: `modint`・`dynamic_modint`（`modint/*.hpp`）、`rolling_hash`（基数表とヘルパーは同じファイルの `cp::rh_in`）、`sort_util`・`search_util`・`element_count`（`array/` の 3 つのヘッダー）。`mod61`・`pow_mod` は元のクラスを分けたものでなく、追加の補助部品として残す（公開 API の削除は依頼されていない）。
 
 ### 2. 元の汎用性を狭めている変更
 
 - （解消済み 2026-12-02）旧`library3`の`Group`/`Mapping`/`Monoid`の元のAPI（public field、`ide`/`compose`、`apply<U>`、`e().x - x`）を `cp::library3` の部品 `group_library3`・`mapping_library3`・`monoid_library3` として元のまま検証・公開した。
 
 - 型 `T` を `long long` に固定: なし（`run_length`・`bellman_ford`・`dijkstra` も 2026-10-12 にテンプレート化済み。`monoid_lazy` もテンプレート化済み。入れ子の構造体の平らな形は下の「構造を変えている」に残る）。
-- 機能を落としている、または構造を変えている: `tree_root`/`tree_ancestor`（`Tree` の高さ・直径・全方位木 DP とコンストラクタ類を含めず、隣接リストを CSR、`stack<tuple>` を呼び出し側の `stk` に変えている。解消は残りの `Tree` の機能を同じ枠組みで足す）、`interval`（`<=>` と入出力演算子なし）、`bellman_ford`（負閉路の印は元の `NEGATIVE_CYCLE` 値でなく `-inf`。負閉路から届く頂点が必ず `-inf` になることは未証明でテストのみ）、`dijkstra`（`priority_queue` でなく O(n²)）、`floyd_warshall`（負の辺と親なし）、`mat_mul`（積のみ）、`segtree_sum`（和のみ）、`monoid_lazy`（平らなAPIは簡便APIとして残す。元の入れ子APIは公開済みで、`T` は変換器の整数4種のみ検証、`short`/`char`/浮動小数は未）。
-- 機能を落としている（`segment_tree`）: 元の `SegmentTree<M>` は任意のモノイド `M` のオブジェクトの木だが、公開版は値（`vector<value_type>`）の木で、モノイドは `value_type`・静的 `e()`・静的 `apply` を持つ方針として与える（1 つの値だけのモノイドに限る）。`search_prod_right`/`search_prod_left`（述語を取る二分探索）と `assert` は含めない。検証した具体化は `long long` の最大値と最小値のみ。解消は、構造体のオブジェクトのベクトルを扱う変換器の拡張、述語 `F` の扱い、`MonoidMin/Mul` などの具体化を足すこと。
+- 機能を落としている、または構造を変えている: `interval`（元の `constexpr` と入出力演算子 `operator>>`/`operator<<` がない。2026-12-02 に復元中）。解消済み（2026-12-02 に確認）: `Tree`（`tree.hpp` がクラス全体を公開、`tree_root` などの CSR 版は追加の部品）、`bellman_ford`・`dijkstra`（`ListGraph` のメンバーとして元の本体・`NEGATIVE_CYCLE`・`priority_queue` のまま公開、CSR 版は追加の部品）、`floyd_warshall`（`MatrixGraph` が負の辺と親を持つ）、`mat_mul`（`square_matrix` がクラス全体）、`segtree_sum`（`segment_tree` が任意のモノイドのクラス全体）、`monoid_lazy`（証明は任意の `T` で、元の入れ子 API を公開）。
+- （解消済み 2026-11-19）`segment_tree`: 元の `SegmentTree<M>` のクラス全体（構築子 3 種・`set`・`get`・`product`・`product_all`・`search_prod_right`・`search_prod_left`、任意のモノイド `M`）を新方式で公開した。
 
 - （解消済み 2026-11-11）入力範囲を狭めていた `segment_tree_beats` の公開版（`4*n` を `8*n+8` に変え、長さと子添字を32-bit intのまま計算）は公開を取り下げた。新方式で再公開するときは元の範囲を保つ。
 
