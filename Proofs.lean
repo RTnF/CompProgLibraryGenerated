@@ -132,6 +132,8 @@ import Proofs.Cpp.SearchUtil
 import Proofs.Cpp.Lis
 import Proofs.Cpp.LisSteps
 import Proofs.Math.Lis
+import Proofs.Cpp.Crt
+import Proofs.Math.CrtMath
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum

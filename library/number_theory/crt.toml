@@ -1,0 +1,18 @@
+name = "crt"
+source = "number_theory/crt.hpp"
+dependencies = ["inv_gcd", "safe_mod"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Crt"
+proof = "Proofs/Cpp/Crt.lean"
+model = "Proofs/Cpp/Gen/Crt.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/crt.cpp"]
+sanitizers = true
+spec = "docs/crt.md"
+standard = "c++23"
+source_sha256 = "3a9683a79204955228b9103c6c9d5d4e65d65c177f1e16365924218177e1bf6e"
+public_declarations = ["FunctionDecl:safe_mod", "FunctionDecl:inv_gcd", "FunctionDecl:crt"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/crt.py"
