@@ -49,6 +49,7 @@
 | string/char_count.hpp | 済（新方式、2026-11-23） | `library/string/char_count.hpp`（元の `char_count(const string &)` の本体のまま）。結果が `rle s` に等しいことと `3n+2` 手以下を `Proofs/Cpp/CharCount.lean` で証明（前提 `s.size() < 2^31`）。任意コンテナ版は `element_count` |
 | string/rolling_hash.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | `rolling_hash` に両クラス、全基数、文字列・整数列の公開操作を復元。旧公開 `cp::RollingHash<T>` を維持。ローカル全件検証済み |
 | tree/tree.hpp | 済（新方式、2026-11-30） | `library/tree/tree.hpp`（クラス `Tree<Cost, E>` 全体: 構築子4種・`operator[]`・`diameter`・`height`・`path`・`build_ancestor`・`ancestor`・`lowest_common_ancestor`・`distance`・`depth`・`cost_depth`・`full_tree_dp`。木の上で各結果と計算量を証明し、`full_tree_dp` は任意の可換モノイドと任意の `sum_up` について根に依存しない意味づけまで示した。`docs/tree.md`）。旧来の部分移植（`tree_root`・`tree_ancestor`・`tree_path`・`tree_full_dp` など）は別部品として残る |
+| template/small_template.hpp | 対象外 | テンプレート（マクロ・`using`・入出力の設定）で、ライブラリではない。公開部品のテストはこれを先に include して使えることを確かめる（AGENTS.md） |
 | union_find/disjoint_set_union.hpp, union_find.hpp | 済（新方式、2026-11-23） | `library/union_find/union_find.hpp`（2 ファイルは同一。元の `UnionFind` そのまま: フィールド `_ps`/`_num_groups`/`_n`、全メソッドで再帰の経路圧縮をする `root`、大きさによる結合）。`root_rec` を燃料の帰納法で、圧縮が根・根の値・各要素の根を保つこと（`Comp`）、`unite`/`same`/`size`/`num_groups`/構成子の仕様を `Proofs/Cpp/UnionFind.lean` で証明。償却の逆アッカーマン上界は主張しない |
 
 ## experiments/library3/cpp（旧版）
