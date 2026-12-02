@@ -8,9 +8,9 @@
 
 | 元ヘッダー | 状況 | 公開部品／残りの理由 |
 | --- | --- | --- |
-| algebraic_structure/group.hpp | 移植済（新方式、未push） | 原本3クラスとqualified opを維持。全23入口の生成・値/停止/定数仕事量、群の法則・論理セル上界を証明。単体cpp/10型bridge、公開全体監査・全56部品gate成功。浮動小数の丸め誤差は未証明 |
-| algebraic_structure/monoid.hpp | 新方式・ローカル全件gate成功（2026-11-16） | `monoid`。Mul/Max/Min全3クラス、public x・値/default/e・hidden/qualified opと元のstd::int64_t既定型・任意Tを保持。純粋モデルの結合則・範囲条件付き単位元・停止・O(1)仕事量/追加領域、型ごとの数値traitsと機械翻訳を用意。旧専用証明を撤去し共有補題とテスト参照を分離。浮動小数の一般演算誤差は未証明。全56部品・313検査と固定仕様・Lean再生126module・独立kernel44069宣言が成功。実push後のCI/配布更新は未確認。詳細はdocs/monoid.md |
-| algebraic_structure/monoid_lazy.hpp | 新方式へ切替中 | 元の4ファミリー・汎用 `apply<M>` と旧公開の平坦な API を維持。構築・更新・合成の値と停止を生成モデルで検証。全件検証とpush後のCIは未確認 |
+| algebraic_structure/group.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | 原本3クラスとqualified opを維持。全23入口の生成・値/停止/定数仕事量、群の法則・論理セル上界を証明。単体cpp/10型bridge、公開全体監査・全56部品gate成功。浮動小数の丸め誤差は未証明 |
+| algebraic_structure/monoid.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | `monoid`。Mul/Max/Min全3クラス、public x・値/default/e・hidden/qualified opと元のstd::int64_t既定型・任意Tを保持。純粋モデルの結合則・範囲条件付き単位元・停止・O(1)仕事量/追加領域、型ごとの数値traitsと機械翻訳を用意。旧専用証明を撤去し共有補題とテスト参照を分離。浮動小数の一般演算誤差は未証明。全56部品・313検査と固定仕様・Lean再生126module・独立kernel44069宣言が成功。実|
+| algebraic_structure/monoid_lazy.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | 元の4ファミリー・汎用 `apply<M>` と旧公開の平坦な API を維持。構築・更新・合成の値と停止を生成モデルで検証 |
 | array/cumulative_sum.hpp | 済（整数型の具体化セット `long long`・`int`。2026-11-11、他の整数型・浮動小数の `T` はC++回帰のみでLeanは基盤整備後） | `cumulative_sum`（クラス `CumulativeSum<T>` と `CumulativeSum2D<T>`）。変換器は同じテンプレート本体位置の型probeを具体化の型の論理和にまとめ、`int` 具体化を生成。`int` 版の全定理（構成子・`sum` 2種ずつ、資源上界を含む）を `long long` 版と同じ形で証明 |
 | array/doubling.hpp | 済 | `doubling`, `bit_width_u64`。2026-11-10に「元のソースからの変更」を文書化し、元の関数の逐語コピーとの差分テストを追加 |
 | array/element_count.hpp | 済（具体化 `std::vector<long long>`・`std::vector<int>`。2026-11-11、他のコンテナ・要素型はC++回帰のみ） | `element_count`（元の `const T &v` と戻り値 `vector<pair<value_type, int>>` のまま。元は要素型に `T` を使う不具合で標準コンテナに具体化できなかったため `typename T::value_type` に修正、`docs/agent/fixes.md`）。結果の `pair` の vector は 2 行の入れ子 vector として変換（`pair<long long, int>` は広い型の行）。連の値と長さ・`v` の不変・線形の時間と追加領域を証明（`docs/element_count.md`）。以前の置き換え `run_length`（呼び出し側の 2 本の vector に書く形）は `search_util` の `counts`・`char_count` の分として残る |
@@ -31,9 +31,9 @@
 | graph/prim.hpp | 済（新方式、2026-11-25） | `library/graph/graph_list.hpp` の `ListGraph::prim`（元の本体、ラムダ `span` を非公開メンバー `prim_span` に、`Cost v` を `int v` に）。無向グラフで返り値が最小全域森の重みであること、`O((n+m) log(n+m))` の手数を証明（`Cost = long long`、`docs/graph_list.md`）。旧部品 `prim`（CSR 配列・O(n²)）は残している |
 | interval/interval.hpp | 済 | `interval`。原本の既定 `operator<=>` を使用し、等値と辞書式順序を Lean で検証。入出力演算子は方針（2026-10-12）により対象外 |
 | interval/interval_union.hpp | 済（新方式） | `interval_union`（元の `interval_union_inclusive` の本体のまま。244b2ec。`docs/interval_union.md`） |
-| modint/dynamic_modint.hpp | 公開 | `dynamic_modint` に元のクラスAPI、静的な法、負指数、入出力、両階乗表、二項係数を復元。動的版の二項係数は `cp::dynamic_modint::C`。ローカル全件gate済み。push後のCIは未確認 |
-| modint/modint.hpp | 移植済（新方式、未push） | `modint`へ元のクラス全API、型template、負指数、IO、mint/mint17、fac/C/initとMAX_FAC=20000003を復元。新方式の生成と一般証明、公開C++/include・差分検査が成功。全件gate・独立kernel成功。push後のCIと配布更新は未確認 |
-| number/ratio.hpp | 移植済（新方式、未push） | 作業ツリーで `Ratio<T>` 全APIへ復元。全28入口の対応点検、全件gate・公開全体監査成功。push/release更新は未了 |
+| modint/dynamic_modint.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | `dynamic_modint` に元のクラスAPI、静的な法、負指数、入出力、両階乗表、二項係数を復元。動的版の二項係数は `cp::dynamic_modint::C`。ローカル全件gate済み |
+| modint/modint.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | `modint`へ元のクラス全API、型template、負指数、IO、mint/mint17、fac/C/initとMAX_FAC=20000003を復元。新方式の生成と一般証明、公開C++/include・差分検査が成功。全件gate・独立kernel成功|
+| number/ratio.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | 作業ツリーで `Ratio<T>` 全APIへ復元。全28入口の対応点検、全件gate・公開全体監査成功 |
 | number/square_matrix.hpp | 済（新方式、2026-11-23） | `square_matrix`（元の `SquareMatrix<T, n>` をそのまま: `O`・`I`・`operator[]`・`+=`/`-=`/`*=`・二項と単項の演算子・`==`/`!=`・`pow`）。成分の値、積（`mulF`）、環での `pow` が行列の冪であることと計算量を証明 |
 | number_theory/enumerate_quotients.hpp | 済 | `enumerate_quotients`。2026-11-10に「元のソースからの変更」を文書化し、元の関数の逐語コピーとの差分テスト（n≤3000全件・n<2^44の乱択）を追加 |
 | number_theory/is_prime.hpp | 済 | `library/number_theory/is_prime.hpp`（`mul_mod_u64`・`pow_mod_u64`・`mr_base`・`mr_witness`・`is_prime`）。`__uint128_t` は 2 倍法で置き換えた。素数は常に `true`（無条件）、`true` なら素数は仮説 `MRWitnessSet`（公表済みの計算。未証明）の下で証明 |
@@ -47,7 +47,7 @@
 | set/set.hpp | 移植・AVL 版公開済（CI 確認済） | `library/set/tree_set.hpp`。重複・不在削除・節点の寿命・コピーを修正。非 const 比較とコピーのキー型を維持。部分木サイズ付き AVL 木で順位・k番目・上下検索を追加。生成モデルで挿入・削除後の平衡、各問い合わせの正しさ、最悪時対数手数を証明 |
 | set/multiset.hpp | 移植・公開済（CI 確認済） | `library/set/tree_multiset.hpp`。treap の個数、順位、列挙の親キー、閉区間の出力、コピーとムーブを保持。生成モデルの仕様をLeanで証明し、3型の差分と原本のサニタイザ回帰を確認。詳細は `docs/tree_multiset.md` |
 | string/char_count.hpp | 済（新方式、2026-11-23） | `library/string/char_count.hpp`（元の `char_count(const string &)` の本体のまま）。結果が `rle s` に等しいことと `3n+2` 手以下を `Proofs/Cpp/CharCount.lean` で証明（前提 `s.size() < 2^31`）。任意コンテナ版は `element_count` |
-| string/rolling_hash.hpp | 済 | `rolling_hash` に両クラス、全基数、文字列・整数列の公開操作を復元。旧公開 `cp::RollingHash<T>` を維持。ローカル全件検証済み。push後のCIは未確認 |
+| string/rolling_hash.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | `rolling_hash` に両クラス、全基数、文字列・整数列の公開操作を復元。旧公開 `cp::RollingHash<T>` を維持。ローカル全件検証済み |
 | tree/tree.hpp | 済（新方式、2026-11-30） | `library/tree/tree.hpp`（クラス `Tree<Cost, E>` 全体: 構築子4種・`operator[]`・`diameter`・`height`・`path`・`build_ancestor`・`ancestor`・`lowest_common_ancestor`・`distance`・`depth`・`cost_depth`・`full_tree_dp`。木の上で各結果と計算量を証明し、`full_tree_dp` は任意の可換モノイドと任意の `sum_up` について根に依存しない意味づけまで示した。`docs/tree.md`）。旧来の部分移植（`tree_root`・`tree_ancestor`・`tree_path`・`tree_full_dp` など）は別部品として残る |
 | union_find/disjoint_set_union.hpp, union_find.hpp | 済（新方式、2026-11-23） | `library/union_find/union_find.hpp`（2 ファイルは同一。元の `UnionFind` そのまま: フィールド `_ps`/`_num_groups`/`_n`、全メソッドで再帰の経路圧縮をする `root`、大きさによる結合）。`root_rec` を燃料の帰納法で、圧縮が根・根の値・各要素の根を保つこと（`Comp`）、`unite`/`same`/`size`/`num_groups`/構成子の仕様を `Proofs/Cpp/UnionFind.lean` で証明。償却の逆アッカーマン上界は主張しない |
 
