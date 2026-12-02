@@ -8,38 +8,6 @@ calculus `Approx x' x e` (`|x' - x| ≤ e`) bounds the result of a rounded expre
 
 namespace Proofs.Cpp
 
-/-- A floating type with a `p`-bit significand (`float` 24, `double` 53, `long double` 64), finite values. -/
-structure Flt (p : Nat) where
-  v : Rat
-  deriving DecidableEq, Inhabited
-
-namespace Flt
-
-variable {p : Nat}
-
-instance : Zero (Flt p) := ⟨⟨0⟩⟩
-instance : One (Flt p) := ⟨⟨1⟩⟩
-instance : Add (Flt p) := ⟨fun a b => ⟨roundP p (a.v + b.v)⟩⟩
-instance : Sub (Flt p) := ⟨fun a b => ⟨roundP p (a.v - b.v)⟩⟩
-instance : Mul (Flt p) := ⟨fun a b => ⟨roundP p (a.v * b.v)⟩⟩
-instance : Div (Flt p) := ⟨fun a b => ⟨roundP p (a.v / b.v)⟩⟩
-instance : Neg (Flt p) := ⟨fun a => ⟨-a.v⟩⟩
-instance : LT (Flt p) := ⟨fun a b => a.v < b.v⟩
-instance : LE (Flt p) := ⟨fun a b => a.v ≤ b.v⟩
-instance (a b : Flt p) : Decidable (a < b) := inferInstanceAs (Decidable (a.v < b.v))
-instance (a b : Flt p) : Decidable (a ≤ b) := inferInstanceAs (Decidable (a.v ≤ b.v))
-
-@[simp] theorem zero_v : (0 : Flt p).v = 0 := rfl
-@[simp] theorem one_v : (1 : Flt p).v = 1 := rfl
-@[simp] theorem add_v (a b : Flt p) : (a + b).v = roundP p (a.v + b.v) := rfl
-@[simp] theorem sub_v (a b : Flt p) : (a - b).v = roundP p (a.v - b.v) := rfl
-@[simp] theorem mul_v (a b : Flt p) : (a * b).v = roundP p (a.v * b.v) := rfl
-@[simp] theorem div_v (a b : Flt p) : (a / b).v = roundP p (a.v / b.v) := rfl
-@[simp] theorem neg_v (a : Flt p) : (-a).v = -a.v := rfl
-@[simp] theorem lt_iff (a b : Flt p) : a < b ↔ a.v < b.v := Iff.rfl
-
-end Flt
-
 /-- `long double` (x87: 64-bit significand); its conversion to `long double` is the identity. -/
 abbrev LD := Flt 64
 

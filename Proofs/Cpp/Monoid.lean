@@ -1,5 +1,4 @@
-import Mathlib.Order.WithBot
-import Proofs.Cpp.Lib.LongDouble
+import Proofs.Cpp.Lib.Real
 import Proofs.Cpp.Gen.Monoid
 import Proofs.Cpp.Lib.MonoidMath
 
@@ -138,32 +137,71 @@ open MonoidMath
 
 variable {p : Nat}
 
+/-! ## `MonoidMul` on a floating type
+
+`op` is the floating multiplication: the product rounded to `p` significant bits; its relative error is at most
+`2^-p` (`Proofs.Cpp.roundP_err`), and the deviation from associativity is bounded as for `GroupMul`
+(`Proofs.Cpp.Group.mul_assoc_err`). -/
+
+theorem mul_float_op (x y : Flt p) : (x * y).v = roundP p (x.v * y.v) := rfl
+
 /-! ## `MonoidMax` / `MonoidMin` with infinities -/
 
 /-- A floating value without NaN: `-∞`, a finite value, or `+∞` (the finite values are the rationals of the
 format). `max`/`min` are exact. -/
-abbrev XF := WithBot (WithTop Rat)
+inductive XF where
+  | negInf
+  | fin (q : Rat)
+  | posInf
+  deriving DecidableEq
+
+namespace XF
+
+def le : XF → XF → Prop
+  | negInf, _ => True
+  | fin _, negInf => False
+  | fin a, fin b => a ≤ b
+  | fin _, posInf => True
+  | posInf, posInf => True
+  | posInf, _ => False
+
+instance : LE XF := ⟨le⟩
+
+instance decLe (a b : XF) : Decidable (a ≤ b) := by
+  cases a <;> cases b <;> simp only [LE.le, le] <;> infer_instance
+
+instance : LinearOrder XF where
+  le := le
+  le_refl a := by cases a <;> simp [le]
+  le_trans a b c := by cases a <;> cases b <;> cases c <;> simp [le] <;> exact Rat.le_trans
+  le_antisymm a b := by
+    cases a <;> cases b <;> simp [le]
+    intro h1 h2; exact Rat.le_antisymm h1 h2
+  le_total a b := by cases a <;> cases b <;> simp [le]; exact Rat.le_total
+  toDecidableLE := decLe
+
+end XF
 
 /-- `numeric_limits` of a floating type with infinities (`has_infinity`): the identity of `MonoidMax` is `-∞`, of
 `MonoidMin` `+∞`. The finite extremes are the format's largest value `big`. -/
 @[instance_reducible] def floatTraits (tag : String) (big : Rat) : NumericTraits tag XF where
   isFloatingPoint := true
   hasInfinity := true
-  minimum := ((((1 : Rat) / big : Rat) : WithTop Rat) : WithBot (WithTop Rat))
-  maximum := (((big : WithTop Rat)) : WithBot (WithTop Rat))
-  lowest := (((-big : Rat) : WithTop Rat) : WithBot (WithTop Rat))
-  infinity := ((⊤ : WithTop Rat) : WithBot (WithTop Rat))
-  negativeInfinity := ⊥
+  minimum := XF.fin (1 / big)
+  maximum := XF.fin big
+  lowest := XF.fin (-big)
+  infinity := XF.posInf
+  negativeInfinity := XF.negInf
 
 /-- On a floating type with infinities `e()` of `MonoidMax` is `-∞` and an identity for every value (no NaN). -/
 theorem max_float_identity (big : Rat) (x : XF) :
     maxOp (@maxIdentity XF (floatTraits "T" big)) x = x ∧ maxOp x (@maxIdentity XF (floatTraits "T" big)) = x := by
-  letI := floatTraits "T" big
-  exact MonoidMath.max_identity x (show (⊥ : XF) ≤ x from bot_le)
+  let _ := floatTraits "T" big
+  exact MonoidMath.max_identity x (show XF.negInf ≤ x by cases x <;> trivial)
 
 theorem min_float_identity (big : Rat) (x : XF) :
     minOp (@minIdentity XF (floatTraits "T" big)) x = x ∧ minOp x (@minIdentity XF (floatTraits "T" big)) = x := by
-  letI := floatTraits "T" big
-  exact MonoidMath.min_identity x (show x ≤ (⊤ : XF) from le_top)
+  let _ := floatTraits "T" big
+  exact MonoidMath.min_identity x (show x ≤ XF.posInf by cases x <;> trivial)
 
 end Proofs.Cpp.Monoid
