@@ -59,9 +59,9 @@
 
 | library3 のファイル | 対応 | 状況 |
 | --- | --- | --- |
-| AlgebraicStructure/Group.hpp | `library/algebraic_structure/group.hpp` | 一部。旧版のpublic field `x/a/b` は公開版へ未復元。原本を変更せずLLの15モデルを生成する共通入口と独立kernel回帰を追加した（[有限具体化](original_template_classes.md)）。任意Tと完全object/lifetimeは未完了。`GroupSum<double>::inv` は旧版の `e().x-x` と公開版の単項minusで正の0の符号が異なる |
-| AlgebraicStructure/Mapping.hpp（`Affine<T>`） | `library/algebraic_structure/group.hpp` の `GroupAffine` | 一部。原本のpublic field・ide/compose・値渡しapplyを保持し、LLの12モデルとapplyのLL/intに一般callerの証明・独立kernel回帰を追加した（[有限具体化](original_template_classes.md)）。元APIの公開版への統合、任意T/U、完全object/lifetimeは未完了。`Affine<long long>(2,1).apply(0.5)` は旧版2・公開版1で、doubleはC++回帰のみ |
-| AlgebraicStructure/Monoid.hpp | `library/algebraic_structure/monoid.hpp` | 一部。原本MonoidMulのLL具体化4モデルを生成し、既定構築の一般callerと他3モデルの一致を独立kernelで確認。原本hidden friendの暗黙変換は公開C++で復元。公開版の全件gateは成功。任意T・完全object/lifetimeは未完了 |
+| AlgebraicStructure/Group.hpp | `library/algebraic_structure/group.hpp` | 統合済み（library の新版 `experiments/library/cpp/algebraic_structure/group.hpp` を採用。`GroupSum`・`GroupAffine` の `e`・`op`・`inv` は同じ式で証明済み。旧版の public field `x`/`a`/`b` は新版ではアクセサ `x()`/`a()`/`b()`。`GroupSum<double>::inv` は旧版 `e().x - x`、新版 `-x` で、`x = +0.0` の結果の 0 の符号だけが違う） |
+| AlgebraicStructure/Mapping.hpp（`Affine<T>`） | `library/algebraic_structure/group.hpp` の `GroupAffine` | 統合済み（新版を採用。`ide` は `e`、`compose` は `op`、`inv` は同じ式。旧版の `template<class U> U apply(U)` は新版で `T apply(const T &)`） |
+| AlgebraicStructure/Monoid.hpp | `library/algebraic_structure/monoid.hpp` | 統合済み（新版の `MonoidMul` を採用。`e`・`op` は同じ式で証明済み。旧版の public field `x` は新版でアクセサ） |
 | Array/CumulativeSum.hpp | `library/array/cumulative_sum.hpp` | 統合済み（`CumulativeSum2D` を含む） |
 | Array/SortUtil.hpp | `library/array/sort_util.hpp`, `search_util.hpp` | 統合済み（`arg_sort` 系も 2026-11-23 に公開） |
 | Geometry/Point.hpp | `library/geometry/point.hpp`（部品 `point`） | 済（新方式、2026-12-02）。`Point<T>` 全メンバー・`operator<`・`Point3`。任意の `T` で値、`long long` で `operator<` が強い全順序（偏角順、半直線上は辞書式）。`docs/geometry_point.md` |
@@ -71,7 +71,7 @@
 | Graph/GraphM.hpp, WarshallFloyd.hpp | `library/graph/graph_matrix.hpp` | 統合済み（旧版の `GraphM`。名前が `addEdge`/`warshallFloyd`/`getDist`/`getShortestPath`/`hasNegativeCycle` で、`UNREACHABLE` がクラス内初期化。機能は `MatrixGraph` と同じで、親の初期化の不具合も同じ） |
 | Graph/UnionFind.hpp | `library/union_find/disjoint_set.hpp` | 公開済み（CI 確認済み）。暗黙構築、`unite`、`same`、`root`、`size`、`getNum` を維持。生成モデルで成分の代表と要素数、経路圧縮、停止と最悪時対数手数を証明。原本と公開版を同じ独立モデルで検査。 |
 | Graph/GraphL.hpp, Lowlink.hpp, Prim.hpp | `library/graph/graph_list.hpp`（`ListGraph`・`Edge`、`lowlink`・`prim`） | 統合済み（`addEdge` などは library の命名 `add_edge`。`lowlink` は原本の平行辺の誤判定を修正済み、`docs/agent/fixes.md`） |
-| ModInt/ModInt.hpp | `library/modint/modint.hpp` | 新方式のlibrary側ではIOと型template構築も復元。library3原本との差分確認は別途必要 |
+| ModInt/ModInt.hpp | `library/modint/modint.hpp` | 統合済み（新版を採用。`get`・`set`（符号付き/なし）・`++`/`--`・四則・負指数の `pow`・`inv`・`==`/`!=`・入出力は新版にもあり証明済み） |
 | NumberTheory/Factorize.hpp, IsPrime.hpp | `library/number_theory/factorize.hpp`・`is_prime.hpp` | 統合済み（同じ Pollard の rho と Miller–Rabin。`__uint128_t` は 2 倍法、`isPrime` は `is_prime`） |
 | SegmentTree/SegmentTree.hpp | `library/segment_tree/segment_tree.hpp` | 統合済み（任意のモノイドの `SegmentTree<M>`、2026-11-19） |
 | Template/*（MMTemplate.cpp, Template.cpp, SmallTemplate.hpp） | 対象外 | テンプレート（マクロ・`using`）で、ライブラリではない。`tests/` はこの中の `small_template.hpp` を先に include する |
