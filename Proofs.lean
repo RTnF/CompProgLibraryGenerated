@@ -142,6 +142,8 @@ import Proofs.Cpp.SccInv
 import Proofs.Cpp.SccSteps
 import Proofs.Cpp.SccCsr
 import Proofs.Cpp.SccPot
+import Proofs.Cpp.TwoSat
+import Proofs.Math.TwoSatMath
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum

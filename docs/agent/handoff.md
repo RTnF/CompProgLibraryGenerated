@@ -9,6 +9,13 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-03 two_sat（2-SAT）
+
+- scc は push cb782fe、CI 47035156090 成功（9 分）。
+- `library/graph/two_sat.{hpp,toml}`（クラス `cp::TwoSat`、依存 scc・csr_build、ACL two_sat 契約）、`tests/two_sat.cpp`、`tests/diff/two_sat.py`、`docs/two_sat.md`。
+- Lean（sorry なし）: `Proofs/Math/TwoSatMath.lean`（`path_sound`、`unsat_of_scc`、`sat_of_order`）、`Proofs/Cpp/TwoSat.lean`（`Valid`、init/add_clause/answer、`satisfiable_spec`。scc の呼び出しは Int 引数版 `scc_spec_int`）。
+- これで承認済みの拡充候補（SCC・篩・CRT/2-SAT、座標圧縮は既出）がすべて完了。次は新しい候補をユーザーに提示して承認を得る。
+
 ## 2026-12-03 scc（強連結成分、Tarjan 法）
 
 - sieve は push ec0de63、CI 46998170001 成功（11 分）。

@@ -1,0 +1,18 @@
+name = "two_sat"
+source = "graph/two_sat.hpp"
+dependencies = ["scc", "csr_build"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.TwoSat"
+proof = "Proofs/Cpp/TwoSat.lean"
+model = "Proofs/Cpp/Gen/TwoSat.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/two_sat.cpp"]
+sanitizers = true
+spec = "docs/two_sat.md"
+standard = "c++23"
+source_sha256 = "7d14bd115c99d918c337c5e202de7fe16aed96544347764390d23e4e74f25fe3"
+public_declarations = ["FunctionDecl:csr_build", "FunctionDecl:scc", "CXXRecordDecl:TwoSat"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/two_sat.py"

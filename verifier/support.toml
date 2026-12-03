@@ -134,6 +134,7 @@ lean_modules = ["Proofs/Cpp/Prelude.lean", "Proofs/Cpp/SegmentTreeBeatsSumCore.l
   "Proofs/Cpp/SccSteps.lean",
   "Proofs/Cpp/SccCsr.lean",
   "Proofs/Cpp/SccPot.lean",
+  "Proofs/Math/TwoSatMath.lean",
   "Proofs/Cpp/LisSteps.lean",
   "Proofs/Cpp/Lib/Real.lean",
   "Proofs/Cpp/Lib/SortBy.lean",
