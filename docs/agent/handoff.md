@@ -9,6 +9,15 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-03 kruskal（最小全域森）
+
+- prefix_function は push fae8a9c（91 部品）。
+- `library/graph/kruskal.{hpp,toml}`（依存 disjoint_set、`std::tuple<int,int,T>` の辺リスト、戻り値 `(total, chosen)`）。
+- 翻訳器: 依存部品の非テンプレートクラス（DisjointSet）の呼び出しに対応。差分ハーネス: C++ 側の `std::tuple` の読み込み。
+- Lean: `Proofs/Math/KruskalMath.lean`（Conn・Forest・comps、`forest_length`、`sum_le_of_count`、`msf_of_cycle`、T は全順序加法モノイド）、`Proofs/Cpp/Kruskal.lean`（DisjointSet の三つ組 `ds_init/ds_same/ds_unite`、不変条件 `Inv`、`kruskal_spec`）。mvcgen に渡す呼び出し先の仕様は、頂点数のような引数を部分適用しておく（そうしないと手数などに誤って単一化される）。
+- 容量: `.tools/elan` のツールチェーンを `~/.elan` への symlink に（3GB 減）。`.cache/wip` の古い草稿の削除はユーザーの手動実行待ち（一覧 /tmp/wip_del.txt）。
+- 次: HLD。
+
 ## 2026-12-03 prefix_function（KMP）
 
 - combination は push f03ffaa、CI 47069962783 成功（10 分、90 部品）。

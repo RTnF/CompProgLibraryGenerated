@@ -1,0 +1,18 @@
+name = "kruskal"
+source = "graph/kruskal.hpp"
+dependencies = ["disjoint_set"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Kruskal"
+proof = "Proofs/Cpp/Kruskal.lean"
+model = "Proofs/Cpp/Gen/Kruskal.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/kruskal.cpp"]
+sanitizers = true
+spec = "docs/kruskal.md"
+standard = "c++23"
+source_sha256 = "4d1a072d7981ac8a420f1a303aaab19c039dc71a55fdaeaaf8843783632b8fbc"
+public_declarations = ["CXXRecordDecl:DisjointSet", "FunctionTemplateDecl:kruskal<int>"]
+
+[diff]
+instances = [{ T = "long long" }]
+cases = "tests/diff/kruskal.py"

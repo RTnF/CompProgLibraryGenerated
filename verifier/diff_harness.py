@@ -82,6 +82,7 @@ CPP_PRELUDE = r"""
 namespace difftest {
 template <class X> void rd(std::vector<X> &v);
 template <class A, class B> void rd(std::pair<A, B> &p);
+template <class... A> void rd(std::tuple<A...> &t);
 template <class X> void pr(const std::vector<X> &v);
 template <class A, class B> void pr(const std::pair<A, B> &p);
 template <class... A> void pr(const std::tuple<A...> &t);
@@ -116,6 +117,9 @@ template <class X> void pr(const std::vector<X> &v) {
   for (std::size_t i = 0; i < v.size(); i++) pr((X)v[i]);
 }
 template <class A, class B> void pr(const std::pair<A, B> &p) { pr(p.first); pr(p.second); }
+template <class... A> void rd(std::tuple<A...> &t) {
+  std::apply([](auto &...x) { (rd(x), ...); }, t);
+}
 template <class... A> void pr(const std::tuple<A...> &t) {
   std::apply([](const auto &...values) { (pr(values), ...); }, t);
 }

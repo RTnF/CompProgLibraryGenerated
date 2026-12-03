@@ -5207,6 +5207,22 @@ class Translator:
                     finally:
                         self.source_bytes = main_source
                     self.dependency_constants.add(node["id"])
+                elif (kind == "CXXRecordDecl" and node.get("completeDefinition") and self.dependency_templates
+                      and node.get("tagUsed") in ("class", "struct") and not any(
+                          c.get("kind") == "VarDecl" for c in inner(node))):
+                    # a (non-template) class of a dependency translated by its own model (e.g. DisjointSet): its
+                    # members are registered for the calls of this source, not emitted again
+                    mark = len(self.order)
+                    main_source, self.source_bytes = self.source_bytes, data
+                    try:
+                        self.collect_class(node, [])
+                        for _, item in self.order[mark:]:
+                            self.external_items.add(id(item))
+                            self.item_sources[id(item)] = data
+                            for method in getattr(item, "methods", []):
+                                self.item_sources[id(method)] = data
+                    finally:
+                        self.source_bytes = main_source
                 elif kind in ("FunctionTemplateDecl", "CXXRecordDecl"):
                     raise Unsupported(f"templates and classes of a dependency ({node.get('name')})")
         self.inline_template_static_constants()
