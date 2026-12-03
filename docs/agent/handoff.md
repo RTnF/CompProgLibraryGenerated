@@ -9,6 +9,13 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-03 prefix_function（KMP）
+
+- combination は push f03ffaa、CI 47069962783 成功（10 分、90 部品）。
+- `library/string/prefix_function.{hpp,toml}`（`prefix_function`・`find_all`、string と vector<T>）、`tests/prefix_function.cpp`、`tests/diff/prefix_function.py`、`docs/prefix_function.md`。
+- Lean: `Proofs/Math/KmpMath.lean`（border・一致状態）、`Proofs/Cpp/PrefixFunction.lean`（`pf_spec` 1+5n、`find_all_spec` 4+5(n+m)、string 版）。while ループは `WhileInv`（measure は k）、償却はポテンシャル `c + k`。呼び出し先の仕様は前提を事前条件に入れた版（`pf_spec'`）にすると mvcgen が実引数に適用できる。
+- 次: kruskal、HLD。
+
 ## 2026-12-03 combination（二項係数テーブル）
 
 - two_sat は push 220d6c7、CI 47041277665 成功（10 分）。第2弾の承認済み仕様: Combination<mint>(N)、prefix_function/find_all（KMP、草稿 `.cache/wip/kmp/`、KmpMath.lean は通る）、kruskal、HLD。この順に進める。

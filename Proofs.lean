@@ -148,6 +148,8 @@ import Proofs.Cpp.Combination
 import Proofs.Cpp.CombinationOps
 import Proofs.Cpp.CombinationModInt
 import Proofs.Math.CombMath
+import Proofs.Cpp.PrefixFunction
+import Proofs.Math.KmpMath
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum

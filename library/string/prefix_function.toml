@@ -1,0 +1,23 @@
+name = "prefix_function"
+source = "string/prefix_function.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.PrefixFunction"
+proof = "Proofs/Cpp/PrefixFunction.lean"
+model = "Proofs/Cpp/Gen/PrefixFunction.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/prefix_function.cpp"]
+sanitizers = true
+spec = "docs/prefix_function.md"
+standard = "c++23"
+source_sha256 = "5138a2bba76c7ff78cf7894867c6817a3f5160f39bd0c83f7f4fba39d1f18b54"
+public_declarations = ["FunctionDecl:prefix_function", "FunctionTemplateDecl:prefix_function<vector>", "FunctionDecl:find_all", "FunctionTemplateDecl:find_all<vector>"]
+
+[diff]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "unsigned int", case_args = "u32" },
+  { T = "long long", case_args = "i64" },
+  { T = "unsigned long long", case_args = "u64" },
+]
+cases = "tests/diff/prefix_function.py"
