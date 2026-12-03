@@ -1,0 +1,21 @@
+name = "manacher"
+source = "string/manacher.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Manacher"
+proof = "Proofs/Cpp/Manacher.lean"
+model = "Proofs/Cpp/Gen/Manacher.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/manacher.cpp"]
+sanitizers = true
+spec = "docs/manacher.md"
+standard = "c++23"
+source_sha256 = "2d42198fbd11c359ebd8c998c6f951b858a2af562d6420125c2e3ffaff797fbe"
+public_declarations = ["FunctionDecl:manacher", "FunctionTemplateDecl:manacher<vector>"]
+
+[diff]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "long long", case_args = "i64" },
+]
+cases = "tests/diff/manacher.py"

@@ -154,6 +154,8 @@ import Proofs.Cpp.Kruskal
 import Proofs.Math.KruskalMath
 import Proofs.Cpp.Hld
 import Proofs.Math.HldMath
+import Proofs.Cpp.Manacher
+import Proofs.Math.ManacherMath
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum
