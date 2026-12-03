@@ -9,6 +9,14 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-03 scc（強連結成分、Tarjan 法）
+
+- sieve は push ec0de63、CI 46998170001 成功（11 分）。
+- `library/graph/scc.{hpp,toml}`（依存 csr_build、ACL scc_graph::scc 契約、再帰なし）、`tests/scc.cpp`、`tests/diff/scc.py`、`docs/scc.md`。
+- Lean（sorry なし、約 14 秒）: `Proofs/Cpp/SccInv.lean`（不変条件 `Inv` 30 項目）、`SccSteps.lean`（根・新しい頂点・既訪問・非根終了・根終了の 5 ステップ、取り出しループ）、`SccPot.lean`（ポテンシャル）、`SccCsr.lean`（CSR 弧 = 入力辺）、`Scc.lean`（mvcgen 41 VC、`scc_spec`）。
+- mvcgen の知見: let と射影が混ざると omega が同じ項を別の原子と見るので、各 VC の冒頭で let を全部 `simp only [...] at *` で展開し、状態の組を `obtain ⟨...⟩ := b` で分解する。`rw` で Decidable の motive エラーになる所は `simp only`。
+- 次: 2-SAT（`.cache/wip/twosat/two_sat.hpp`、C++ 検査済み）。
+
 ## 2026-12-03 sieve（線形篩・最小素因数表）
 
 - crt は push e823714、CI 46990010475 成功（10 分）。

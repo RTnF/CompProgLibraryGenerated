@@ -1,0 +1,18 @@
+name = "scc"
+source = "graph/scc.hpp"
+dependencies = ["csr_build"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Scc"
+proof = "Proofs/Cpp/Scc.lean"
+model = "Proofs/Cpp/Gen/Scc.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/scc.cpp"]
+sanitizers = true
+spec = "docs/scc.md"
+standard = "c++23"
+source_sha256 = "89a21cb820a0b65d68ee196d7fea3993cd164dc21689a4511c1bb6f7b8610aa2"
+public_declarations = ["FunctionDecl:csr_build", "FunctionDecl:scc"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/scc.py"
