@@ -9,6 +9,14 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-03 hld（重軽分解）
+
+- kruskal は push 7ece501、CI 47087476565 成功（10 分、92 部品）。
+- `library/tree/hld.{hpp,toml}`（クラス `cp::HLD`、位置は BFS 順にブロックを割り当てる＝重い子優先の前順序）、`tests/hld.cpp`、`tests/diff/hld.py`、`docs/hld.md`。
+- Lean: `Proofs/Math/HldMath.lean`（Rooted、Desc、sz、`block`・`positions`）、`Proofs/Cpp/Hld.lean`（TreeAdj、BfsInv/SizeInv/PosInv/PosIn、`Valid`、init/pos/order/subtree/lca/path の仕様）。
+- 不変条件はパターン `fun ⟨..⟩` でなく射影 `st.2.2.1` で書く（omega が原子を分けるため）。呼び出し先の let は `simp only [...] at h ⊢` で展開する。
+- これで第2弾の承認済み4件（combination・prefix_function・kruskal・HLD）が完了。次は新しい候補を提示して承認を得る。
+
 ## 2026-12-03 kruskal（最小全域森）
 
 - prefix_function は push fae8a9c（91 部品）。

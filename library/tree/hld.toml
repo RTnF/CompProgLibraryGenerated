@@ -1,0 +1,18 @@
+name = "hld"
+source = "tree/hld.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Hld"
+proof = "Proofs/Cpp/Hld.lean"
+model = "Proofs/Cpp/Gen/Hld.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/hld.cpp"]
+sanitizers = true
+spec = "docs/hld.md"
+standard = "c++23"
+source_sha256 = "4384b96043dab02674721095c7cebe6e3678d44e7259e11a766216c7344dc870"
+public_declarations = ["CXXRecordDecl:HLD"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/hld.py"
