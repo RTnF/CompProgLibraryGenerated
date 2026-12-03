@@ -386,11 +386,16 @@ class Harness:
         # bindings: (header, Lean model module) of components whose classes may be bound to template parameters
         self.bindings = list(bindings)
         self.binding_trs = []
+        self.streamed_records = set()
         for header, _module in self.bindings:
             # the stream operators of a bound class are outside the models (docs/translation.md)
             btr = lt.Translator(lt.drop_unverified(lt.source_decls(Path(header), standard), ("operator<<", "operator>>")),
                                 Path(header).read_bytes(), [])
             btr.translate()
+            text = Path(header).read_text()
+            btr.source_bytes_has_streams = lambda name, text=text: bool(
+                re.search(rf"operator<<\(std::ostream &\w*, const {name} &", text)
+                and re.search(rf"operator>>\(std::istream &\w*, {name} &", text))
             self.binding_trs.append(btr)
         self.selected_calls = None if calls is None else frozenset(calls)
         self.source = source
@@ -445,15 +450,24 @@ class Harness:
             owners = [b for b in self.binding_trs if name and name in b.classes]
             if k not in policies and m and len(owners) == 1:
                 info = owners[0].classes[name]
-                args = tuple(instance_type(a) for a in lt.split_args(m.group(2))) if m.group(2) else ()
+                raw_args = lt.split_args(m.group(2)) if m.group(2) else []
+                args = tuple(lt.parse_value_arg(a.strip(), info.value_params[t], {}) if t in info.value_params
+                             else instance_type(a) for t, a in zip(info.tparams, raw_args))
                 if len(args) != len(info.tparams):
                     raise lt.Unsupported(f"record binding {v} needs every class template argument")
                 ty = lt.Ty("cls", info.name, args)
                 fields = [(f, lt.subst(fty, info.tparams, args)) for f, fty, _ in info.fields]
-                if not fields or any(f not in info.public_fields or fty.kind not in ("int", "u32", "u64", "bool")
-                                     for f, fty in fields):
-                    raise lt.Unsupported(f"record binding {v} needs public scalar fields")
+                if not fields or any(fty.kind not in ("int", "u32", "u64", "bool") for f, fty in fields):
+                    raise lt.Unsupported(f"record binding {v} needs scalar fields")
+                # A class with one private scalar field is read and printed through its own stream operators
+                # (e.g. cp::ModInt: operator<< prints the word x; operator>> reads an integer and reduces it, so the
+                # differential inputs of such values are words below the modulus, read the same on both sides).
+                streamed = any(f not in info.public_fields for f, _ in fields)
+                if streamed and not (len(fields) == 1 and owners[0].source_bytes_has_streams(name)):
+                    raise lt.Unsupported(f"record binding {v} needs public scalar fields or stream operators")
                 self.record_bindings[k] = (info, v.strip(), ty, fields, owners[0])
+                if streamed:
+                    self.streamed_records.add(k)
         self.lean_instance = {k: (lt.lean_type(lt.parse_value_arg(v, self.value_parameters[k], {}))
                                   if k in self.value_parameters else
                                   lt.lean_type(self.record_bindings[k][2]) if k in self.record_bindings
@@ -547,9 +561,11 @@ class Harness:
     def cpp_record_io(self):
         """Readers and printers of the record bindings, found by argument-dependent lookup from difftest."""
         out = []
-        for info, cpp, _, fields, _owner in self.record_bindings.values():
+        for param, (info, cpp, _, fields, _owner) in self.record_bindings.items():
             reads = " ".join(f"difftest::rd(m.{f});" for f, _ in fields)
             prints = " ".join(f"difftest::pr(m.{f});" for f, _ in fields)
+            if param in self.streamed_records:
+                reads, prints = "std::cin >> m;", "std::cout << ' ' << m;"
             # difftest:: for the qualified calls of the driver, cp:: for the dependent calls inside the vector
             # readers and printers (argument-dependent lookup).
             for ns in ("difftest", "cp"):
@@ -959,7 +975,10 @@ class Harness:
                          for r in self.tr.built_functions[id(sig)].reqs.items]
         requirements += [r for kind, sig in self.tr.order if kind == "fn" and sig.initializes_globals
                          for r in self.tr.built_functions[id(sig)].reqs.items]
-        for requirement in requirements:
+        # the class constraints of the record bindings (e.g. cp::ModInt<998244353u>: 2 ≤ m)
+        binding_requirements = [r for _, _, ty, _, owner in self.record_bindings.values()
+                                for r in lt.class_requirements(ty, owner.classes)]
+        for requirement in requirements + binding_requirements:
             if requirement.startswith("Cpp.TemplateConstraint "):
                 condition = requirement.removeprefix("Cpp.TemplateConstraint ")
                 condition = re.sub(r'"[^"\\]*(?:\\.[^"\\]*)*"|\b[A-Za-z_][A-Za-z_0-9]*\b',

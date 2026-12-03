@@ -1,0 +1,20 @@
+name = "combination"
+source = "modint/combination.hpp"
+dependencies = ["modint"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Combination"
+proof = "Proofs/Cpp/Combination.lean"
+model = "Proofs/Cpp/Gen/Combination.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/combination.cpp"]
+sanitizers = true
+spec = "docs/combination.md"
+standard = "c++23"
+source_sha256 = "b40b24924bf2f119a760ba2ef72476388ba7e48d8e0abc9c5fd5bec00013bf9a"
+public_declarations = ["ClassTemplateDecl:Combination"]
+
+[diff]
+bindings = ["modint"]
+instances = [{ mint = "cp::ModInt<998244353u>" }]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps", "Proofs.Cpp.CombinationOps"]
+cases = "tests/diff/combination.py"

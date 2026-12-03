@@ -8,7 +8,7 @@
 | `array/` | `cumulative_sum`, `doubling`, `element_count`, `lis`, `search_util`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum` |
 | `graph/` | `bellman_ford`, `csr_build`, `dijkstra`, `floyd_warshall`, `lowlink`, `prim`, `scc`, `topological_sort`, `two_sat` |
 | `interval/` | `interval`, `interval_union` |
-| `modint/` | `dynamic_modint`, `mod61`, `modint` |
+| `modint/` | `combination`, `dynamic_modint`, `mod61`, `modint` |
 | `number/` | `extrema`, `ratio`, `square_matrix` |
 | `number_theory/` | `bit_width_u64`, `countr_zero`, `crt`, `enumerate_quotients`, `floor_sum`, `floor_sum_unsigned`, `gcd_u64`, `inv_gcd`, `is_prime`, `pow_mod`, `safe_mod`, `sieve` |
 | `random/` | `xorshift` |

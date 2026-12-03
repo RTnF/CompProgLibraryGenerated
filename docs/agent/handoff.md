@@ -9,6 +9,13 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-03 combination（二項係数テーブル）
+
+- two_sat は push 220d6c7、CI 47041277665 成功（10 分）。第2弾の承認済み仕様: Combination<mint>(N)、prefix_function/find_all（KMP、草稿 `.cache/wip/kmp/`、KmpMath.lean は通る）、kruskal、HLD。この順に進める。
+- `library/modint/combination.{hpp,toml}`（`cp::Combination<mint>`、依存 modint）。逆元は `mint(1) / fact[N]`（`inv()` メソッドより差分ハーネス・mvcgen で扱いやすい）。H は C を呼ばず同じ式を直接書く（mvcgen が呼び出し先の仕様を適用できなかったため）。
+- Lean: `Proofs/Math/CombMath.lean`、`Proofs/Cpp/Combination.lean`（汎用 `mint` → 体 `F` の写像 `Rep`、`init_spec` 3+4N 手、fact/inv_fact/C/P/H の仕様）、`Proofs/Cpp/CombinationOps.lean`（ModInt の Zero/Div インスタンス）、`Proofs/Cpp/CombinationModInt.lean`（`rep_modint`、`hchar_modint`）。
+- 差分ハーネス拡張: `[diff] bindings` のクラスが非公開スカラー field 1 つ＋ストリーム演算子なら C++ 側はストリームで入出力、非型テンプレート引数（`cp::ModInt<998244353u>`）を受け付け、束縛クラスの制約を decide する。既存の disjoint_sparse_table・graph_list・graph_flow の bridge は再確認済み。
+
 ## 2026-12-03 two_sat（2-SAT）
 
 - scc は push cb782fe、CI 47035156090 成功（9 分）。
