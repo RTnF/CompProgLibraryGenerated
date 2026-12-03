@@ -1,0 +1,18 @@
+name = "li_chao_tree"
+source = "segment_tree/li_chao_tree.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.LiChaoTree"
+proof = "Proofs/Cpp/LiChaoTree.lean"
+model = "Proofs/Cpp/Gen/LiChaoTree.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/li_chao_tree.cpp"]
+sanitizers = true
+spec = "docs/li_chao_tree.md"
+standard = "c++23"
+source_sha256 = "4387f4d11eae549c802b169bcd6bd5c7048e36937280773f22875b2381eee95d"
+public_declarations = ["ClassTemplateDecl:LiChaoTree"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+cases = "tests/diff/li_chao_tree.py"

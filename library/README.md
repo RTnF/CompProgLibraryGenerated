@@ -12,7 +12,7 @@
 | `number/` | `extrema`, `ratio`, `square_matrix` |
 | `number_theory/` | `bit_width_u64`, `countr_zero`, `crt`, `enumerate_quotients`, `floor_sum`, `floor_sum_unsigned`, `gcd_u64`, `inv_gcd`, `is_prime`, `pow_mod`, `safe_mod`, `sieve` |
 | `random/` | `xorshift` |
-| `segment_tree/` | `fenwick_tree`, `segtree_sum` |
+| `segment_tree/` | `fenwick_tree`, `li_chao_tree`, `segtree_sum` |
 | `string/` | `lcp_array`, `manacher`, `prefix_function`, `rolling_hash`, `run_length`, `suffix_array`, `z_algorithm` |
 | `tree/` | `hld`, `tree_ancestor`, `tree_arc_costs`, `tree_arcs`, `tree_distance`, `tree_edges`, `tree_find_root`, `tree_full_dp`, `tree_height`, `tree_lca_same_depth`, `tree_order`, `tree_path`, `tree_root` |
 | `union_find/` | `union_find`, `weighted_union_find` |

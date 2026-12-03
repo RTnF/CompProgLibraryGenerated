@@ -9,6 +9,14 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-04 li_chao_tree（第3弾の最後）
+
+- manacher・weighted_union_find は push e24fe0d（ゲート 95 部品通過）。
+- `library/segment_tree/li_chao_tree.{hpp,toml}`（クラス `cp::LiChaoTree<T>`、xs は狭義単調増加、節点配列 4n+4、`add_line` は三項演算子で分岐を減らした形）、`tests/li_chao_tree.cpp`、`tests/diff/li_chao_tree.py`、`docs/li_chao_tree.md`。
+- Lean: `Proofs/Math/LiChaoMath.lean`（val、between/beyond、path・Node・node_lt・node_depth・node_unique、choose_facts）、`Proofs/Cpp/LiChaoTree.lean`（TInv、AddInv・Mid・mid_narrow、step_facts/leaf_facts をモデルの式に合わせた step_int、init/add_line/get_min の仕様）。
+- `while(true)` 内の早期 return は状態の Option になる。done 不変条件で `z.1 = some st'` を述べ、事後の h_2 は none との矛盾で閉じる。
+- 次: 第4弾の候補を提示して承認を得る。
+
 ## 2026-12-04 manacher・weighted_union_find（第3弾）
 
 - hld は push 2d9cf04、CI 47131401229 成功（13 分、93 部品）。

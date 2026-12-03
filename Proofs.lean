@@ -158,6 +158,8 @@ import Proofs.Cpp.Manacher
 import Proofs.Math.ManacherMath
 import Proofs.Cpp.WeightedUnionFind
 import Proofs.Math.WufMath
+import Proofs.Cpp.LiChaoTree
+import Proofs.Math.LiChaoMath
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum
