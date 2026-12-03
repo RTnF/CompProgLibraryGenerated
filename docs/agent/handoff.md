@@ -9,6 +9,15 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-04 manacher・weighted_union_find（第3弾）
+
+- hld は push 2d9cf04、CI 47131401229 成功（13 分、93 部品）。
+- 第3弾の承認（ユーザー「残り3つは承認する」、最小費用流は graph_flow.hpp に既出のため除外）: WeightedUnionFind、manacher、LiChaoTree。
+- manacher（library/string）: 区切り付き 2n-1 列で奇数 Manacher を1回。Lean: ManacherMath（E 同値関係、mirror_init/exact、pal_iff、answer）、Cpp/Manacher（MainInv、kInit_ok）。
+- weighted_union_find（library/union_find）: 再帰なし 2 パス経路圧縮。Lean: WufMath（Sat・Conn・determined）、Cpp/WeightedUnionFind（VS 不変条件、DisjointSet の SizeCertificate・exactSizes_link を影の DisjointSet で再利用、link_vs）。abel は `import Mathlib.Tactic.Abel`。
+- 文の再生成がメモリ不足で止まるときは memguard に `--reserve-mb 1200`。
+- 次: LiChaoTree（草稿 .cache/wip/lichao、C++ 総当たり確認・翻訳済み）。
+
 ## 2026-12-03 hld（重軽分解）
 
 - kruskal は push 7ece501、CI 47087476565 成功（10 分、92 部品）。

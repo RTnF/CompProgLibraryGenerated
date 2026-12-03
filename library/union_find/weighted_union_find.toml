@@ -1,0 +1,18 @@
+name = "weighted_union_find"
+source = "union_find/weighted_union_find.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.WeightedUnionFind"
+proof = "Proofs/Cpp/WeightedUnionFind.lean"
+model = "Proofs/Cpp/Gen/WeightedUnionFind.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/weighted_union_find.cpp"]
+sanitizers = true
+spec = "docs/weighted_union_find.md"
+standard = "c++23"
+source_sha256 = "99b7b7e8106bd643ae5a2b4a387fbe87f1654b8527d1a9ae3ea92821027c10e2"
+public_declarations = ["ClassTemplateDecl:WeightedUnionFind"]
+
+[diff]
+instances = [{ T = "long long" }]
+cases = "tests/diff/weighted_union_find.py"
