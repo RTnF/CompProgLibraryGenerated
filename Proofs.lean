@@ -146,6 +146,7 @@ import Proofs.Cpp.TwoSat
 import Proofs.Math.TwoSatMath
 import Proofs.Cpp.Combination
 import Proofs.Cpp.CombinationOps
+import Proofs.Cpp.GaussOps
 import Proofs.Cpp.CombinationModInt
 import Proofs.Math.CombMath
 import Proofs.Cpp.PrefixFunction
@@ -162,6 +163,8 @@ import Proofs.Cpp.LiChaoTree
 import Proofs.Math.LiChaoMath
 import Proofs.Cpp.BinaryTrie
 import Proofs.Cpp.XorBasis
+import Proofs.Cpp.Gauss
+import Proofs.Math.GaussMath
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum

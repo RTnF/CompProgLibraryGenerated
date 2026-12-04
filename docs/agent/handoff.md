@@ -9,6 +9,15 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-04 gauss・mo_order（第4弾の残り）
+
+- xor_basis は push 8e4f3c0（ゲート 98 部品通過）。
+- `library/number/gauss.{hpp,toml}`（determinant / matrix_rank / linear_solve、依存 modint は差分テスト用、モデルは `--import Proofs.Cpp.Gen.Modint --dep library/modint/modint.hpp` で生成）。差分テスト用に `Proofs/Cpp/GaussOps.lean`（ModInt の Neg・DecidableEq）。
+- Lean: `Proofs/Math/GaussMath.lean`（ブロック三角の行列式、行基本変形と解の集合）、`Proofs/Cpp/Gauss.lean`（Rep、OInv/RInv/KInv、SolEq/Ech/EInv/KR/NR、determinant = Matrix.det、linear_solve の解・解なし、matrix_rank = Matrix.rank は ker_eq＋階数退化次数＋rank_rref）。matrix_rank は linear_solve と同じ消去を右辺 0 で回す。
+- `check_public --component X` は選んだ部品だけで依存を解決するので、依存がある部品は `--component modint` も付ける。
+- `library/array/mo_order.{hpp,toml}`、`Proofs/Math/MoMath.lean`（step_le・cost_le・mo_bound）、`Proofs/Cpp/MoOrder.lean`。
+- 第4弾（BinaryTrie・XorBasis・Gauss・Mo）完了。次は第5弾の候補を提示して承認を得る。
+
 ## 2026-12-04 xor_basis（第4弾）
 
 - binary_trie は push 9044439（ゲート 97 部品通過）。

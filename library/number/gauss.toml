@@ -1,0 +1,21 @@
+name = "gauss"
+source = "number/gauss.hpp"
+dependencies = ["modint"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Gauss"
+proof = "Proofs/Cpp/Gauss.lean"
+model = "Proofs/Cpp/Gen/Gauss.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/gauss.cpp"]
+sanitizers = true
+spec = "docs/gauss.md"
+standard = "c++23"
+source_sha256 = "f2653147c0b5b8b9b40e201010ea54cbb6860849dcf23207a16cd73341e5fbbd"
+public_declarations = ["FunctionTemplateDecl:determinant<vector>", "FunctionTemplateDecl:matrix_rank<vector>", "FunctionTemplateDecl:linear_solve<vector>"]
+
+[diff]
+bindings = ["modint"]
+instances = [{ T = "cp::ModInt<998244353u>" }]
+calls = ["determinant", "matrix_rank", "linear_solve"]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps", "Proofs.Cpp.CombinationOps", "Proofs.Cpp.GaussOps"]
+cases = "tests/diff/gauss.py"
