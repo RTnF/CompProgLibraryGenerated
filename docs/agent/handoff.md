@@ -9,6 +9,15 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-04 divisors_trial・euler_phi（第5弾）
+
+- 第4弾は push 1a6d925（CI 14 分、100 部品）。第5弾の承認（4件すべて）: 0-1 BFS、約数列挙・オイラー関数、Aho-Corasick、二部マッチング。
+- 約数列挙は factorize.hpp に `cp::divisors(uint64_t)`（Pollard の ρ）が既にあったため、`cp::divisors_trial`（試し割り、O(√n) 証明）として共存させた。候補提示の前に既存部品を grep すること。
+- `library/number_theory/divisors_trial`（DivisorsMath: small/large、result_mem・result_sorted）、`library/number_theory/euler_phi`（PhiMath: PhiInv、phi_prime/phi_div/phi_end、Nat.totient）。Mathlib 監査に Nat.Totient・List.Range・List.Pairwise を追加。
+- 差分テストは Lean のモデルも走らせるので、O(√n) の関数は n ≤ 10^7 にとどめる。
+- statements は `tools/regenerate_statements.py --modules ...`（全体モードはメモリ不足）。
+- 次: 0-1 BFS、Aho-Corasick、二部マッチング。
+
 ## 2026-12-04 gauss・mo_order（第4弾の残り）
 
 - xor_basis は push 8e4f3c0（ゲート 98 部品通過）。

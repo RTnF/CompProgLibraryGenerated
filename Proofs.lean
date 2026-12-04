@@ -167,6 +167,10 @@ import Proofs.Cpp.Gauss
 import Proofs.Math.GaussMath
 import Proofs.Cpp.MoOrder
 import Proofs.Math.MoMath
+import Proofs.Cpp.DivisorsTrial
+import Proofs.Math.DivisorsMath
+import Proofs.Cpp.EulerPhi
+import Proofs.Math.PhiMath
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum

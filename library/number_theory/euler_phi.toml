@@ -1,0 +1,18 @@
+name = "euler_phi"
+source = "number_theory/euler_phi.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.EulerPhi"
+proof = "Proofs/Cpp/EulerPhi.lean"
+model = "Proofs/Cpp/Gen/EulerPhi.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/euler_phi.cpp"]
+sanitizers = true
+spec = "docs/euler_phi.md"
+standard = "c++23"
+source_sha256 = "3a1ed1aaa581cfd161f7920c5f3319c4b41f46a40f30d416533a2540bfca1d0a"
+public_declarations = ["FunctionDecl:euler_phi"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/euler_phi.py"
