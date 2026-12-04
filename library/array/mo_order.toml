@@ -1,0 +1,18 @@
+name = "mo_order"
+source = "array/mo_order.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.MoOrder"
+proof = "Proofs/Cpp/MoOrder.lean"
+model = "Proofs/Cpp/Gen/MoOrder.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/mo_order.cpp"]
+sanitizers = true
+spec = "docs/mo_order.md"
+standard = "c++23"
+source_sha256 = "4b9cc3c3369ddee0392cb44bdc2940cf07f0148463363eba9790b9cdca0534f0"
+public_declarations = ["FunctionDecl:mo_order"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/mo_order.py"
