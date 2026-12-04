@@ -9,6 +9,13 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-04 xor_basis（第4弾）
+
+- binary_trie は push 9044439（ゲート 97 部品通過）。
+- `library/number/xor_basis.{hpp,toml}`（`template <int B = 64> class XorBasis`、b_[i] は最上位ビット i の基底か 0）、`tests/xor_basis.cpp`、`tests/diff/xor_basis.py`（B = 8/64）、`docs/xor_basis.md`。
+- Lean: `Proofs/Cpp/XorBasis.lean` の 1 ファイル（InSpan、Echelon、消去 redFrom の線形性 → `red_zero_iff`・`echelon_top`、BInv、insert/contains/max_xor/rank/init の仕様、`rank_dim`）。
+- 次: Gauss（草稿 .cache/wip/gauss、determinant・linear_solve 証明済み、matrix_rank は消去部分まで流用済み）、Mo の順序。
+
 ## 2026-12-04 binary_trie（第4弾）
 
 - li_chao_tree は push a7fb05b（ゲート 96 部品通過）。

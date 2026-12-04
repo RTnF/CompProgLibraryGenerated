@@ -161,6 +161,7 @@ import Proofs.Math.WufMath
 import Proofs.Cpp.LiChaoTree
 import Proofs.Math.LiChaoMath
 import Proofs.Cpp.BinaryTrie
+import Proofs.Cpp.XorBasis
 import Proofs.Cpp.SegmentTree
 import Proofs.Cpp.SegmentTreeBeats
 import Proofs.Cpp.SegmentTreeBeatsSum

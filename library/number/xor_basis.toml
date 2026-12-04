@@ -1,0 +1,21 @@
+name = "xor_basis"
+source = "number/xor_basis.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.XorBasis"
+proof = "Proofs/Cpp/XorBasis.lean"
+model = "Proofs/Cpp/Gen/XorBasis.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/xor_basis.cpp"]
+sanitizers = true
+spec = "docs/xor_basis.md"
+standard = "c++23"
+source_sha256 = "ee545539e75b7ced53da1ab5dc36e6685b285950107881b9a1389bfcf9fd7f93"
+public_declarations = ["ClassTemplateDecl:XorBasis"]
+
+[diff]
+instances = [
+  { B = "64", case_args = "64" },
+  { B = "8", case_args = "8" },
+]
+cases = "tests/diff/xor_basis.py"
