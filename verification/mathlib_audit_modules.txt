@@ -2,7 +2,7 @@
 # The whole of Mathlib does not fit the memory of the export tool, so this list names the areas the proofs use:
 # tactics, naturals and integers (primes, gcd, binomials, factorization, bit operations), ZMod, finite sums and
 # sets, lists, orders, polynomials over a field (roots), finite fields (Fermat, orders of elements), matrices over a
-# field (determinants of block-triangular matrices, rank), square roots of naturals.
+# field (determinants of block-triangular matrices, rank), square roots of naturals, Euler's totient, list ranges.
 Mathlib.Tactic.Ring
 Mathlib.Tactic.NormNum
 Mathlib.Tactic.Linarith
@@ -28,3 +28,6 @@ Mathlib.Algebra.Order.BigOperators.Group.Finset
 Mathlib.LinearAlgebra.Matrix.Block
 Mathlib.LinearAlgebra.Matrix.Rank
 Mathlib.Data.Nat.Sqrt
+Mathlib.Data.Nat.Totient
+Mathlib.Data.List.Range
+Mathlib.Data.List.Pairwise
