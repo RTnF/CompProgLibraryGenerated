@@ -26,6 +26,19 @@ def inspect(lake, env, module, entries):
     return {row['name']: row for row in map(json.loads, result.stdout.splitlines())}
 
 
+def equation_lemma(name):
+    last = name.rsplit('.', 1)[-1]
+    return last == 'eq_def' or (last.startswith('eq_') and last[3:].isdigit())
+
+
+def base_in(rows, name, owners):
+    """An equation lemma realized in a proof module is owned by it in the whole environment only when its definition
+    is in that module or in the component's own model (imported by nothing else); a definition shared with other
+    components may have been realized by an earlier module of the full import order."""
+    base = name.rsplit('.', 1)[0]
+    return base in rows and rows[base]['module'] in owners
+
+
 def main():
     disable_network()
     args = sys.argv[1:]
@@ -41,6 +54,9 @@ def main():
     env.setdefault('LEAN_NUM_THREADS', '1')
     lake = str(ROOT / '.tools/elan/bin/lake')
     modules = {entry['proof'].removesuffix('.lean').replace('/', '.') for entry in registry().values()}
+    owners = {entry['proof'].removesuffix('.lean').replace('/', '.'):
+              {entry['proof'].removesuffix('.lean').replace('/', '.'), entry['model'].removesuffix('.lean').replace('/', '.')}
+              for entry in registry().values()}
     path = ROOT / 'verification/statements.json'
     old = json.loads(path.read_text())
     if selected:
@@ -53,7 +69,8 @@ def main():
         for module in selected:
             rows = inspect(lake, env, module, entries)
             module_roots = sorted(name for name, row in rows.items() if row['kind'] == 'theorem'
-                                  and row['module'] == module and name.startswith('Proofs.'))
+                                  and row['module'] == module and name.startswith('Proofs.')
+                                  and (not equation_lemma(name) or base_in(rows, name, owners[module])))
             part = statement_contract(rows, module_roots)
             del rows
             roots.update(part['roots'])
@@ -62,8 +79,7 @@ def main():
                     # equation lemmas (`f.eq_1`, `f.eq_def`) are realized on demand; their owning module is the first
                     # importing module that realized them, so a partial environment may attribute them elsewhere.
                     # Keep the value of the full environment for those; any other difference is a real change.
-                    last = name.rsplit('.', 1)[-1]
-                    if last == 'eq_def' or (last.startswith('eq_') and last[3:].isdigit()):
+                    if equation_lemma(name):
                         continue
                     changed.append(name)
                 declarations[name] = value
