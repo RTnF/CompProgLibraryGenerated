@@ -9,6 +9,15 @@
 - push 6cc881d、CI 46941354693 成功（18 分）。
 - ユーザーが承認した仕様（2026-12-03）: SCC（ACL scc_graph 契約、再帰なし O(n+m)）、座標圧縮、篩（最小素因数表 N ≤ 10^7）、CRT と 2-SAT（ACL 互換）。座標圧縮は `sort_util.hpp` の `compress` として既出だったので外した。順序は軽いものから: CRT → 篩 → SCC → 2-SAT。
 
+## 2026-12-04 binary_trie（第4弾）
+
+- li_chao_tree は push a7fb05b（ゲート 96 部品通過）。
+- 第4弾の承認（ユーザーが4件すべて選択）: BinaryTrie、XorBasis、Gauss（det/rank/solve）、Mo の順序。
+- `library/set/binary_trie.{hpp,toml}`（`template <int B = 30> class BinaryTrie`、値は unsigned long long、子は c0_/c1_ の 2 配列）、`tests/binary_trie.cpp`、`tests/diff/binary_trie.py`（case_args で B = 3/30/63）、`docs/binary_trie.md`。
+- Lean: `Proofs/Cpp/BinaryTrie.lean` の 1 ファイル（接頭辞 pfx・UInt64 ビット補題 bit_u64/or_bit_u64、TInv＝Shape（pre 写像・単射・子・親）＋cnt＋absent、insert/erase/count/min_xor/kth/init/size の仕様）。
+- for ループ内の早期 return: 不変条件の「返した」側に `xs.suffix = []` を入れると step の検証条件で矛盾にできる。
+- 次: XorBasis（草稿 .cache/wip/xorb、contains・max_xor・insert 証明済み）。
+
 ## 2026-12-04 li_chao_tree（第3弾の最後）
 
 - manacher・weighted_union_find は push e24fe0d（ゲート 95 部品通過）。

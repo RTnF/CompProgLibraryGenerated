@@ -1,0 +1,22 @@
+name = "binary_trie"
+source = "set/binary_trie.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.BinaryTrie"
+proof = "Proofs/Cpp/BinaryTrie.lean"
+model = "Proofs/Cpp/Gen/BinaryTrie.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/binary_trie.cpp"]
+sanitizers = true
+spec = "docs/binary_trie.md"
+standard = "c++23"
+source_sha256 = "2fca9321bcaa5586513bb90690fd3db969a7a35071e0a54206d6ef780c2f26ac"
+public_declarations = ["ClassTemplateDecl:BinaryTrie"]
+
+[diff]
+instances = [
+  { B = "30", case_args = "30" },
+  { B = "3", case_args = "3" },
+  { B = "63", case_args = "63" },
+]
+cases = "tests/diff/binary_trie.py"
