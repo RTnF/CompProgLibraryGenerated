@@ -6,7 +6,7 @@
 | --- | --- |
 | `algebraic_structure/` | `group`, `monoid`, `monoid_lazy` |
 | `array/` | `cumulative_sum`, `doubling`, `element_count`, `lis`, `mo_order`, `search_util`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum` |
-| `graph/` | `bellman_ford`, `csr_build`, `dijkstra`, `floyd_warshall`, `kruskal`, `lowlink`, `prim`, `scc`, `topological_sort`, `two_sat` |
+| `graph/` | `bellman_ford`, `bfs01`, `csr_build`, `dijkstra`, `floyd_warshall`, `kruskal`, `lowlink`, `prim`, `scc`, `topological_sort`, `two_sat` |
 | `interval/` | `interval`, `interval_union` |
 | `modint/` | `combination`, `dynamic_modint`, `mod61`, `modint` |
 | `number/` | `extrema`, `gauss`, `ratio`, `square_matrix`, `xor_basis` |

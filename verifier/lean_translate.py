@@ -3490,7 +3490,23 @@ class Fn:
         if len(initializers) != 1:
             raise Unsupported("structured binding without a single initializer")
         pre = []
-        value, ty = self.expr(initializers[0], pre)
+        initializer = strip(initializers[0])
+        children = inner(initializer)
+        canonical = initializer.get("type", {}).get("desugaredQualType", "")
+        constructor = initializer.get("ctorType", {}).get("qualType", "")
+        if (initializer.get("kind") == "CXXConstructExpr" and len(children) == 1
+                and canonical.startswith("std::tuple<")
+                and constructor == f"void (const {canonical.removeprefix('std::')} &) noexcept"):
+            # A concrete scalar tuple copy is a copy of its values. Clang may
+            # spell the result as vector::value_type when reading a vector.
+            ty = self.tr.ty(canonical, self)
+            if not all(arg.kind in ("int", "u32", "u64", "bool") for arg in ty.args):
+                raise Unsupported("tuple copy requires scalar elements")
+            value, actual = self.expr(children[0], pre)
+            if actual != ty:
+                raise Unsupported("tuple copy requires an operand of the same type")
+        else:
+            value, ty = self.expr(initializers[0], pre)
         if ty.kind not in ("tuple", "pair") or len(bindings) != len(ty.args):
             raise Unsupported("structured binding requires a tuple or pair of matching arity")
         if ty.kind == "pair" and any(a.kind not in ("int", "u32", "u64", "bool", "tparam") for a in ty.args):

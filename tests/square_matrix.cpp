@@ -10,9 +10,9 @@
 using M2 = cp::SquareMatrix<long long, 2>;
 using M3 = cp::SquareMatrix<long long, 3>;
 
-// The original API: an aggregate with the public array, row references, pow(long long) const.
+// The original API uses ll (std::int64_t) for the exponent.
 static_assert(std::is_aggregate_v<M2> && std::is_trivial_v<M2> && std::is_standard_layout_v<M2>);
-static_assert(std::is_same_v<decltype(&M2::pow), M2 (M2::*)(long long) const>);
+static_assert(std::is_same_v<decltype(&M2::pow), M2 (M2::*)(ll) const>);
 static_assert(std::is_same_v<decltype(std::declval<M2 &>()[0]), long long (&)[2]>);
 static_assert(std::is_same_v<decltype(std::declval<const M2 &>()[0]), const long long (&)[2]>);
 static_assert(std::is_same_v<decltype(M2::mat), long long[2][2]>);

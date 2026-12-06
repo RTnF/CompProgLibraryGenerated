@@ -145,6 +145,7 @@ lean_modules = ["Proofs/Cpp/Prelude.lean", "Proofs/Cpp/SegmentTreeBeatsSumCore.l
   "Proofs/Math/GaussMath.lean",
   "Proofs/Math/MoMath.lean",
   "Proofs/Math/DivisorsMath.lean",
+  "Proofs/Math/Bfs01Math.lean",
   "Proofs/Math/PhiMath.lean",
   "Proofs/Cpp/CombinationOps.lean",
   "Proofs/Cpp/GaussOps.lean",

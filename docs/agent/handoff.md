@@ -1,5 +1,24 @@
 # 作業引き継ぎ
 
+## 2026-12-06 0-1 BFS の公開登録
+
+- `library/graph/bfs01.hpp` と TOML、C++ テストと生成差分ケース、`docs/bfs01.md` を追加。103部品目。 `Proofs/Cpp/Bfs01.lean` の `bfs01_spec` が結果・停止・`9 + 16n + 4m` tick 上界を、`workspace_bound` がループ境界の `m + 4n` 要素上界を示す。隣接リスト構築、行緩和、同じ距離の一層走査も生成モデルと接続。
+- 0-1 BFS の C++・テンプレート先行 include・ASan/UBSan とモデル差分202件が成功。103ヘッダーの配布 ZIP は展開先だけでコンパイル確認済み。3モジュールの増分測定を `benchmarks/local/bfs01-build/timing.txt` に保存。証明台帳は既存宣言ハッシュを維持。103部品の最終監査が成功し、独立カーネルで59,758宣言を確認（`/tmp/cplg-103-audit.log`）。103部品の全件テストも成功（`/tmp/cplg-103-tests.log`）。当初のサンドボックス内実行は ptrace 下の LeakSanitizer の制約で停止したため、通信禁止のテストをサンドボックス外で再実行した。
+- 原本の `search_util.hpp` と `interval_union.hpp` は全手続きについて現行公開実装を照合。整数型と比較可能な独自型の各1,000ケースをサニタイザ付きで原本と比較し、検証台帳へ生成モデル・証明・試験の根拠を登録。
+- 原本 `experiments/library/cpp/number/square_matrix.hpp` の `pow(ll)` は `ll = std::int64_t`。公開側の `long long` を原本の型へ復元し、残りのクラス本体も名前空間・型別名を除いて同一と確認。公開版の生成 Lean は byte 一致。原本の全 API 回帰、公開版の登録 C++ と差分検査が成功し、原本18宣言の台帳を更新。メンバー関数ポインタを明示する呼び出し元は `std::int64_t` 型を使う。
+- 旧版の `Group.hpp`、`Mapping.hpp`、`Monoid.hpp` は原本と公開側のクラス本体の一致、および型を変えた原本比較と生成モデルを確認し、検証台帳へ登録。
+- Aho–Corasick の試作 `.cache/wip/aho_corasick/SuffixLaws.lean` は最長接尾辞を使った1文字遷移、失敗リンクの再帰式、テキスト走査後の接尾辞一致を型検査済み。同ディレクトリの C++ 試作は空パターンや重複を含む3000ケースで素朴な検索と一致。公開仕様の確認と生成モデルへの接続が残る。
+
+## 2026-12-06 証明台帳の CI 修復と 0-1 BFS
+
+- push `fcf05ce6d43f58a01302e8bf66402a796038aa62` の Actions 47306079871 は8分5秒で終了。16シャード成功、最終証明監査で `Proofs.DivisorsMath.large.eq_1` と `small.eq_1` が台帳に足りず、配布更新はスキップされた。直前の成功は 47299230654（`1a6d925`、13分40秒）。
+- 台帳の再生成は `python3 tools/regenerate_statements.py` を使う。監査と同じ全体の import 順で、定理の文とそれを表す定義だけを取り出す。従来の `--modules` は廃止。再生成で定理2件を追加し、既存の文と定義のハッシュに変更なし。修正はローカル。
+- `CumulativeSum`、`CumulativeSum2D`、`element_count`、`BinaryIndexedTree` の原本3ヘッダーについて、既存の公開部品との対応、汎用 Lean 定理、公開 C++ 検査と生成モデル照合を確認して検証台帳を更新。原本台帳の137ファイルのハッシュ・参照先確認とテスト5件が成功。
+- ローカルで102部品の最終証明監査を再実行。35,778宣言のカーネル再生と独立カーネルの59,438宣言を確認。全件のテスト側は `/tmp/cplg-102-tests.log` に出力。
+- 承認済みの 0-1 BFS は `.cache/wip/bfs01/` で作業中。2バケットの C++ 試作を Bellman–Ford と3000ケース比較し、ASan/UBSanで成功。具体化済みの整数 tuple のコピーを認識する試作変換器 `translate_bfs.py` で生成モデルを作成し、独立の Bellman–Ford と202ケースで一致。 `Bfs01Math.lean` は最短路のカット性質、処理済み頂点の再挿入を排除する定理、バケット遷移、挿入回数を抑えるポテンシャル、重複しない行走査の辺数上界まで型検査済み。生成モデルの各ループとの接続と公開登録が残る。Aho–Corasick と二部マッチングも承認済み。
+- 本番変換器の具体化済みスカラー tuple の分解を拡張。STL回帰9件、Kruskal と DisjointSet の生成照合に成功。0-1 BFS の隣接リスト版 `Bfs01Rows.hpp` は構築を分離し、`BuildProbe.lean` の `build_spec` で各行の辺とその順序、および手数を証明。
+- 最新の試作 `Bfs01RowStep.hpp` は1行の緩和を `relax_row` に分離。 `RowProbe.lean` の `relax_row_spec` は生成関数が純粋な `update` の fold と等しく、1行の手数が `1 + 2 * row.size` 以下であることを証明。最新の試作も ASan/UBSan 3000ケース、生成 Lean の202ケースが一致。残りは fold に対する大域不変条件と走査済み行・バケットの一意性を内外ループに接続すること。
+
 ## 2026-12-03 ライブラリ拡充: lis（最長狭義増加部分列）
 
 - ユーザーの goal 更新: (1) experiments をすべて verify（is_prime は現状で十分、segment_tree_beats の償却 O(log² n) は後回し）、(2) CI 30 分以内、(3) 既出でないライブラリを頻出順に追加。要求仕様はユーザーの承認が必要。
@@ -15,7 +34,7 @@
 - 約数列挙は factorize.hpp に `cp::divisors(uint64_t)`（Pollard の ρ）が既にあったため、`cp::divisors_trial`（試し割り、O(√n) 証明）として共存させた。候補提示の前に既存部品を grep すること。
 - `library/number_theory/divisors_trial`（DivisorsMath: small/large、result_mem・result_sorted）、`library/number_theory/euler_phi`（PhiMath: PhiInv、phi_prime/phi_div/phi_end、Nat.totient）。Mathlib 監査に Nat.Totient・List.Range・List.Pairwise を追加。
 - 差分テストは Lean のモデルも走らせるので、O(√n) の関数は n ≤ 10^7 にとどめる。
-- statements は `tools/regenerate_statements.py --modules ...`（全体モードはメモリ不足）。
+- 当時は全体モードのメモリ不足により `--modules` を使った。現行の再生成手順は2026-12-06の項を参照。
 - 次: 0-1 BFS、Aho-Corasick、二部マッチング。
 
 ## 2026-12-04 gauss・mo_order（第4弾の残り）

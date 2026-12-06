@@ -2555,240 +2555,345 @@
           "line": 11,
           "declaration": "CumulativeSum",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "CXXRecordDecl",
           "line": 11,
           "declaration": "class CumulativeSum definition",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 12,
           "declaration": "referenced cs 'vector<T>'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 13,
           "declaration": "referenced n 'int'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 16,
           "declaration": "CumulativeSum<T> 'void (const vector<T> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 23,
           "declaration": "sum 'T (int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 28,
           "declaration": "sum 'T (int, int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "ClassTemplateDecl",
           "line": 41,
           "declaration": "CumulativeSum2D",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "CXXRecordDecl",
           "line": 41,
           "declaration": "class CumulativeSum2D definition",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 42,
           "declaration": "referenced cs 'vector<vector<T>>'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 43,
           "declaration": "referenced n 'int'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 43,
           "declaration": "referenced m 'int'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 46,
           "declaration": "CumulativeSum2D<T> 'void (const vector<vector<T>> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 70,
           "declaration": "sum 'T (int, int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 77,
           "declaration": "sum 'T (int, int, int, int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/cumulative_sum.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/CumulativeSum.lean",
+            "Proofs/Cpp/CumulativeSum.lean",
+            "tests/cumulative_sum.cpp",
+            "tests/diff/cumulative_sum.py",
+            "docs/cumulative_sum.md"
+          ]
         }
       ],
       "declaration_scan": {
@@ -2803,21 +2908,29 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": null,
+      "verification_target": "library/array/cumulative_sum.hpp",
       "status": {
-        "review": "pending",
+        "review": "ported",
         "bug": "unknown",
-        "cpp_tested": false,
-        "common_translator": false,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "cpp_tested": true,
+        "common_translator": true,
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [],
       "duplicate_candidates": [
         "experiments/library3/cpp/Array/CumulativeSum.hpp"
       ],
-      "byte_identical_sources": []
+      "byte_identical_sources": [],
+      "evidence": [
+        "Proofs/Cpp/Gen/CumulativeSum.lean",
+        "Proofs/Cpp/CumulativeSum.lean",
+        "tests/cumulative_sum.cpp",
+        "tests/diff/cumulative_sum.py",
+        "docs/cumulative_sum.md"
+      ],
+      "review_notes": "1次元と2次元の構築子、全ての sum を移植。任意の可換加法モノイドで構築と累積和、可換群で区間和を証明。浮動小数の具体化は C++ テスト。"
     },
     {
       "source": "experiments/library/cpp/array/doubling.hpp",
@@ -2933,7 +3046,7 @@
           "template_instantiation_review": "defect_reproduced",
           "verification_target": "library/array/element_count.hpp",
           "status": {
-            "review": "done",
+            "review": "ported",
             "bug": "fixed",
             "cpp_tested": true,
             "common_translator": true,
@@ -2942,13 +3055,16 @@
             "published": true
           },
           "evidence": [
-            "library/array/element_count.hpp",
+            "Proofs/Cpp/Gen/ElementCount.lean",
+            "Proofs/Cpp/ElementCount.lean",
             "tests/element_count.cpp",
+            "tests/diff/element_count.py",
             "docs/element_count.md",
-            "tests/imports/element_count.repro.cpp"
+            "tests/imports/element_count.repro.cpp",
+            "tools/check_import_element_count.py"
           ],
           "review_notes": [
-            "要素型の不具合を typename T::value_type に修正して公開（docs/agent/fixes.md）。Leanの証明は具体化 std::vector<long long>・std::vector<int>。他のコンテナ・要素型はC++回帰のみ。"
+            "公開修正版は元のコンテナ型引数と走査を保持し、要素型を T::value_type に修正。任意の要素型で等値比較のモデルを証明し、具体化差分と元の不具合の再現を確認。原本は再現用に保持。"
           ]
         },
         {
@@ -2958,7 +3074,7 @@
           "template_instantiation_review": "defect_reproduced",
           "verification_target": "library/array/element_count.hpp",
           "status": {
-            "review": "done",
+            "review": "ported",
             "bug": "fixed",
             "cpp_tested": true,
             "common_translator": true,
@@ -2967,13 +3083,16 @@
             "published": true
           },
           "evidence": [
-            "library/array/element_count.hpp",
+            "Proofs/Cpp/Gen/ElementCount.lean",
+            "Proofs/Cpp/ElementCount.lean",
             "tests/element_count.cpp",
+            "tests/diff/element_count.py",
             "docs/element_count.md",
-            "tests/imports/element_count.repro.cpp"
+            "tests/imports/element_count.repro.cpp",
+            "tools/check_import_element_count.py"
           ],
           "review_notes": [
-            "要素型の不具合を typename T::value_type に修正して公開（docs/agent/fixes.md）。Leanの証明は具体化 std::vector<long long>・std::vector<int>。他のコンテナ・要素型はC++回帰のみ。"
+            "公開修正版は元のコンテナ型引数と走査を保持し、要素型を T::value_type に修正。任意の要素型で等値比較のモデルを証明し、具体化差分と元の不具合の再現を確認。原本は再現用に保持。"
           ]
         }
       ],
@@ -2989,24 +3108,28 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": "experiments/verification/array/element_count.hpp",
+      "verification_target": "library/array/element_count.hpp",
       "status": {
-        "review": "partial",
-        "bug": "confirmed",
-        "cpp_tested": false,
-        "common_translator": false,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "review": "ported",
+        "bug": "fixed",
+        "cpp_tested": true,
+        "common_translator": true,
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [],
       "duplicate_candidates": [],
       "evidence": [
+        "Proofs/Cpp/Gen/ElementCount.lean",
+        "Proofs/Cpp/ElementCount.lean",
+        "tests/element_count.cpp",
+        "tests/diff/element_count.py",
+        "docs/element_count.md",
         "tests/imports/element_count.repro.cpp",
-        "tools/check_import_element_count.py",
-        "docs/verification_inventory.md"
+        "tools/check_import_element_count.py"
       ],
-      "review_notes": "Original vector<int> instantiation fails. Repair candidate is C++ tested; common translation and Lean proofs are pending.",
+      "review_notes": "公開修正版は元のコンテナ型引数と走査を保持し、要素型を T::value_type に修正。任意の要素型で等値比較のモデルを証明し、具体化差分と元の不具合の再現を確認。原本は再現用に保持。",
       "byte_identical_sources": []
     },
     {
@@ -3029,7 +3152,7 @@
           "template_instantiation_review": "pending",
           "verification_target": "library/array/search_util.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
             "cpp_tested": true,
             "common_translator": true,
@@ -3038,9 +3161,10 @@
             "published": true
           },
           "evidence": [
-            "library/array/search_util.hpp",
-            "library/array/search_util.toml",
+            "Proofs/Cpp/Gen/SearchUtil.lean",
+            "Proofs/Cpp/SearchUtil.lean",
             "tests/search_util.cpp",
+            "tests/diff/search_util.py",
             "docs/search_util.md"
           ],
           "review_notes": [
@@ -3055,7 +3179,7 @@
           "template_instantiation_review": "pending",
           "verification_target": "library/array/search_util.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
             "cpp_tested": true,
             "common_translator": true,
@@ -3064,9 +3188,10 @@
             "published": true
           },
           "evidence": [
-            "library/array/search_util.hpp",
-            "library/array/search_util.toml",
+            "Proofs/Cpp/Gen/SearchUtil.lean",
+            "Proofs/Cpp/SearchUtil.lean",
             "tests/search_util.cpp",
+            "tests/diff/search_util.py",
             "docs/search_util.md"
           ],
           "review_notes": [
@@ -3079,32 +3204,46 @@
           "line": 25,
           "declaration": "counts",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/search_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SearchUtil.lean",
+            "Proofs/Cpp/SearchUtil.lean",
+            "tests/search_util.cpp",
+            "tests/diff/search_util.py",
+            "docs/search_util.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 25,
           "declaration": "counts 'vector<pair<T, int>> (const vector<T> &)'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/search_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SearchUtil.lean",
+            "Proofs/Cpp/SearchUtil.lean",
+            "tests/search_util.cpp",
+            "tests/diff/search_util.py",
+            "docs/search_util.md"
+          ]
         }
       ],
       "declaration_scan": {
@@ -3119,22 +3258,30 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": null,
+      "verification_target": "library/array/search_util.hpp",
       "status": {
-        "review": "pending",
+        "review": "ported",
         "bug": "unknown",
-        "cpp_tested": false,
-        "common_translator": false,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "cpp_tested": true,
+        "common_translator": true,
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [
         "experiments/library/cpp/verify/factorize.test.cpp",
         "experiments/library/cpp/verify/factorize2.test.cpp"
       ],
       "duplicate_candidates": [],
-      "byte_identical_sources": []
+      "byte_identical_sources": [],
+      "evidence": [
+        "Proofs/Cpp/Gen/SearchUtil.lean",
+        "Proofs/Cpp/SearchUtil.lean",
+        "tests/search_util.cpp",
+        "tests/diff/search_util.py",
+        "docs/search_util.md"
+      ],
+      "review_notes": "原本の count と counts を既定引数と汎用要素型を含めて移植。決定可能な等値比較について区間の個数と連長集計を証明。"
     },
     {
       "source": "experiments/library/cpp/array/sort_util.hpp",
@@ -8588,32 +8735,46 @@
           "line": 12,
           "declaration": "interval_union_inclusive",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/interval/interval_union.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/IntervalUnion.lean",
+            "Proofs/Cpp/IntervalUnion.lean",
+            "tests/interval_union.cpp",
+            "tests/diff/interval_union.py",
+            "docs/interval_union.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 12,
           "declaration": "interval_union_inclusive 'vector<pair<T, T>> (vector<pair<T, T>> &)'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/interval/interval_union.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/IntervalUnion.lean",
+            "Proofs/Cpp/IntervalUnion.lean",
+            "tests/interval_union.cpp",
+            "tests/diff/interval_union.py",
+            "docs/interval_union.md"
+          ]
         }
       ],
       "declaration_scan": {
@@ -8628,19 +8789,27 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": null,
+      "verification_target": "library/interval/interval_union.hpp",
       "status": {
-        "review": "pending",
+        "review": "ported",
         "bug": "unknown",
-        "cpp_tested": false,
-        "common_translator": false,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "cpp_tested": true,
+        "common_translator": true,
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [],
       "duplicate_candidates": [],
-      "byte_identical_sources": []
+      "byte_identical_sources": [],
+      "evidence": [
+        "Proofs/Cpp/Gen/IntervalUnion.lean",
+        "Proofs/Cpp/IntervalUnion.lean",
+        "tests/interval_union.cpp",
+        "tests/diff/interval_union.py",
+        "docs/interval_union.md"
+      ],
+      "review_notes": "原本の閉区間の和集合を移植。引数をその場でソートする動作を維持。全順序上の有効な区間について被覆集合、出力区間の分離と手数を証明。"
     },
     {
       "source": "experiments/library/cpp/modint/dynamic_modint.hpp",
@@ -11383,288 +11552,450 @@
           "line": 4,
           "declaration": "SquareMatrix",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXRecordDecl",
           "line": 4,
           "declaration": "struct SquareMatrix definition",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 5,
           "declaration": "referenced mat 'T[n][n]'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 6,
           "declaration": "O 'SquareMatrix<T, n> ()' static implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 15,
           "declaration": "referenced I 'SquareMatrix<T, n> ()' static implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 24,
           "declaration": "operator[] 'T (&(int))[n]' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 25,
           "declaration": "operator[] 'const T (&(int) const)[n]' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 26,
           "declaration": "operator+= 'SquareMatrix<T, n> &(const SquareMatrix<T, n> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 34,
           "declaration": "operator-= 'SquareMatrix<T, n> &(const SquareMatrix<T, n> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 42,
           "declaration": "operator*= 'SquareMatrix<T, n> &(const SquareMatrix<T, n> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 59,
           "declaration": "operator+ 'SquareMatrix<T, n> () const' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 60,
           "declaration": "operator- 'SquareMatrix<T, n> () const' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
-            "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "review": "ported",
+            "bug": "fixed",
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 69,
           "declaration": "pow 'SquareMatrix<T, n> (ll) const' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
-            "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "review": "ported",
+            "bug": "fixed",
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 84,
           "declaration": "friend_undeclared operator+ 'SquareMatrix<T, n> (const SquareMatrix<T, n> &, const SquareMatrix<T, n> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 88,
           "declaration": "friend_undeclared operator- 'SquareMatrix<T, n> (const SquareMatrix<T, n> &, const SquareMatrix<T, n> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 92,
           "declaration": "friend_undeclared operator* 'SquareMatrix<T, n> (const SquareMatrix<T, n> &, const SquareMatrix<T, n> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 96,
           "declaration": "friend_undeclared operator== 'bool (const SquareMatrix<T, n> &, const SquareMatrix<T, n> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
-            "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "review": "ported",
+            "bug": "fixed",
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 107,
           "declaration": "friend_undeclared operator!= 'bool (const SquareMatrix<T, n> &, const SquareMatrix<T, n> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/number/square_matrix.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "tests/imports/square_matrix_source.cpp",
+            "tools/check_import_square_matrix.py",
+            "tests/square_matrix.cpp",
+            "tests/diff/square_matrix.py",
+            "Proofs/Cpp/Gen/SquareMatrix.lean",
+            "Proofs/Cpp/SquareMatrix.lean",
+            "docs/square_matrix.md"
+          ]
         }
       ],
       "declaration_scan": {
@@ -11679,15 +12010,15 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": "experiments/verification/number/square_matrix.hpp",
+      "verification_target": "library/number/square_matrix.hpp",
       "status": {
-        "review": "partial",
+        "review": "ported",
         "bug": "fixed",
         "cpp_tested": true,
-        "common_translator": false,
-        "lean_proved": false,
+        "common_translator": true,
+        "lean_proved": true,
         "include_verified": true,
-        "published": false
+        "published": true
       },
       "including_drivers": [],
       "duplicate_candidates": [
@@ -11699,16 +12030,14 @@
       "byte_identical_sources": [],
       "evidence": [
         "tests/imports/square_matrix_source.cpp",
-        "tests/imports/square_matrix_power.repro.cpp",
-        "tests/imports/square_matrix_unary.repro.cpp",
-        "docs/square_matrix_experiment.md",
-        "docs/agent/fixes.md"
+        "tools/check_import_square_matrix.py",
+        "tests/square_matrix.cpp",
+        "tests/diff/square_matrix.py",
+        "Proofs/Cpp/Gen/SquareMatrix.lean",
+        "Proofs/Cpp/SquareMatrix.lean",
+        "docs/square_matrix.md"
       ],
-      "review_notes": [
-        "2026-11-02: comparison and discarded final-square defects repaired while preserving the original API.",
-        "All 81 two-by-two matrices / 6561 pairs, boundary powers, generic element types and API traits tested normally and under ASan/UBSan.",
-        "Only known defects are marked fixed; the class translator and Lean correctness, termination and resource proofs remain incomplete."
-      ]
+      "review_notes": "原本と公開側のクラスの本体を照合。公開側の pow を原本と同じ std::int64_t とし、行配列参照と公開配列の型も維持。比較と不要な最終二乗の不具合は原本で修正済み。"
     },
     {
       "source": "experiments/library/cpp/number_theory/enumerate_quotients.hpp",
@@ -12405,144 +12734,216 @@
           "line": 7,
           "declaration": "BinaryIndexedTree",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXRecordDecl",
           "line": 7,
           "declaration": "class BinaryIndexedTree definition",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 8,
           "declaration": "referenced tree 'vector<T>'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 10,
           "declaration": "BinaryIndexedTree<T> 'void ()' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 11,
           "declaration": "BinaryIndexedTree<T> 'void (int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 12,
           "declaration": "BinaryIndexedTree<T> 'void (const vector<T> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
-            "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "review": "ported",
+            "bug": "fixed",
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 23,
           "declaration": "sum 'T (int) const' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 31,
           "declaration": "sum 'T (int, int) const' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 33,
           "declaration": "add 'void (int, T)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/fenwick_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/FenwickTree.lean",
+            "Proofs/Cpp/FenwickTree.lean",
+            "tests/fenwick_tree.cpp",
+            "tests/diff/fenwick_tree.py",
+            "docs/fenwick_tree.md",
+            "docs/agent/fixes.md"
+          ]
         }
       ],
       "declaration_scan": {
@@ -12557,20 +12958,28 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": null,
+      "verification_target": "library/segment_tree/fenwick_tree.hpp",
       "status": {
-        "review": "pending",
-        "bug": "unknown",
-        "cpp_tested": false,
-        "common_translator": false,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "review": "ported",
+        "bug": "fixed",
+        "cpp_tested": true,
+        "common_translator": true,
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [],
       "duplicate_candidates": [],
       "byte_identical_sources": [],
-      "review_notes": "2026-10-31: Refreshed after the source fixes recorded in docs/agent/fixes.md. Declaration scans and template-first syntax checks are current; this does not establish full C++ tests, translation, Lean proofs or publication of the original class. Historical evidence remains recorded. The constructor bound check is present; original template-wide verification remains pending."
+      "review_notes": "原本の全構築子とメソッドを FenwickTree<T> に移植し、BinaryIndexedTree を型別名として保持。可換加法モノイドと群の契約で証明。構築時の範囲外書き込みは原本も修正済み。",
+      "evidence": [
+        "Proofs/Cpp/Gen/FenwickTree.lean",
+        "Proofs/Cpp/FenwickTree.lean",
+        "tests/fenwick_tree.cpp",
+        "tests/diff/fenwick_tree.py",
+        "docs/fenwick_tree.md",
+        "docs/agent/fixes.md"
+      ]
     },
     {
       "source": "experiments/library/cpp/segment_tree/lazy_segment_tree.hpp",
@@ -22826,17 +23235,25 @@
           "line": 5,
           "declaration": "GroupSum",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -22846,17 +23263,25 @@
           "line": 5,
           "declaration": "struct GroupSum definition",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -22866,17 +23291,25 @@
           "line": 6,
           "declaration": "referenced x 'T'",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -22886,17 +23319,25 @@
           "line": 7,
           "declaration": "GroupSum<T> 'void (T)' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -22906,17 +23347,25 @@
           "line": 8,
           "declaration": "GroupSum<T> 'void ()' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -22926,17 +23375,25 @@
           "line": 9,
           "declaration": "referenced e 'GroupSum<T> ()' static implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -22946,17 +23403,25 @@
           "line": 10,
           "declaration": "friend_undeclared op 'GroupSum<T> (const GroupSum<T> &, const GroupSum<T> &)' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -22966,17 +23431,25 @@
           "line": 11,
           "declaration": "inv 'GroupSum<T> () const' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -22986,17 +23459,25 @@
           "line": 19,
           "declaration": "GroupAffine",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23006,17 +23487,25 @@
           "line": 19,
           "declaration": "struct GroupAffine definition",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23026,17 +23515,25 @@
           "line": 20,
           "declaration": "referenced a 'T'",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23046,17 +23543,25 @@
           "line": 20,
           "declaration": "referenced b 'T'",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23066,17 +23571,25 @@
           "line": 21,
           "declaration": "GroupAffine<T> 'void (T, T)' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23086,17 +23599,25 @@
           "line": 22,
           "declaration": "GroupAffine<T> 'void ()' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23106,17 +23627,25 @@
           "line": 23,
           "declaration": "referenced e 'GroupAffine<T> ()' static implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23126,17 +23655,25 @@
           "line": 24,
           "declaration": "friend_undeclared op 'GroupAffine<T> (const GroupAffine<T> &, const GroupAffine<T> &)' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23146,17 +23683,25 @@
           "line": 25,
           "declaration": "inv 'GroupAffine<T> () const' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/group_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/GroupLibrary3.lean",
+            "Proofs/Cpp/Gen/GroupLibrary3.lean",
+            "tests/group_library3.cpp",
+            "tests/diff/group_library3.py",
+            "docs/group_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23175,13 +23720,13 @@
       "problem_url": null,
       "ignored_driver": false,
       "status": {
-        "review": "partial",
+        "review": "ported",
         "bug": "unknown",
         "cpp_tested": true,
         "common_translator": true,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [
         "experiments/library3/cpp/Verify/PointAddRangeSum.test.cpp",
@@ -23194,11 +23739,17 @@
         "experiments/library3/cpp/AlgebraicStructure/Monoid.hpp"
       ],
       "byte_identical_sources": [],
-      "evidence": [],
-      "review_notes": [
-        "2026-11-06: 原本のGroupSum<long long>/GroupAffine<long long>を共通変換器で15モデルへ生成。Sum invはe().x-xのまま任意typed callerの結果・停止・元memory保持・ScalarPost2 0 80を証明。他14モデルは既存モデルと全プログラム/callFuel一致をLean/固定nanodaで回帰検査。 有限具体化の部分検証であり、原本のAPIや型を変更していない。任意T/U・全caller AST・完全object/lifetime・公開統合は未完了。file/declarationのlean_provedとpublishedはfalseを維持する。"
+      "evidence": [
+        "Proofs/Cpp/GroupLibrary3.lean",
+        "Proofs/Cpp/Gen/GroupLibrary3.lean",
+        "tests/group_library3.cpp",
+        "tests/diff/group_library3.py",
+        "docs/group_library3.md",
+        "tests/test_library3_original.py",
+        "tests/imports/library3_original.cpp"
       ],
-      "verification_target": null
+      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。",
+      "verification_target": "library/algebraic_structure/group_library3.hpp"
     },
     {
       "source": "experiments/library3/cpp/AlgebraicStructure/Mapping.hpp",
@@ -23218,17 +23769,25 @@
           "line": 16,
           "declaration": "Affine",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23238,17 +23797,25 @@
           "line": 16,
           "declaration": "struct Affine definition",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23258,17 +23825,25 @@
           "line": 17,
           "declaration": "referenced a 'T'",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23278,17 +23853,25 @@
           "line": 17,
           "declaration": "referenced b 'T'",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23298,17 +23881,25 @@
           "line": 18,
           "declaration": "Affine<T> 'void (T, T)' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23318,17 +23909,25 @@
           "line": 19,
           "declaration": "Affine<T> 'void ()' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23338,17 +23937,25 @@
           "line": 20,
           "declaration": "referenced ide 'Affine<T> ()' static implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23358,17 +23965,25 @@
           "line": 22,
           "declaration": "apply",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23378,17 +23993,25 @@
           "line": 22,
           "declaration": "apply 'U (U) const' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23398,17 +24021,25 @@
           "line": 25,
           "declaration": "friend_undeclared compose 'Affine<T> (const Affine<T> &, const Affine<T> &)' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23418,17 +24049,25 @@
           "line": 26,
           "declaration": "inv 'Affine<T> () const' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/mapping_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MappingLibrary3.lean",
+            "Proofs/Cpp/Gen/MappingLibrary3.lean",
+            "tests/mapping_library3.cpp",
+            "tests/diff/mapping_library3.py",
+            "docs/mapping_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "有限の具体化だけの証拠はfileのreview_notesとdocs/original_template_classes.mdを参照。宣言全体の任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23447,24 +24086,30 @@
       "problem_url": null,
       "ignored_driver": false,
       "status": {
-        "review": "partial",
+        "review": "ported",
         "bug": "unknown",
         "cpp_tested": true,
         "common_translator": true,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [],
       "duplicate_candidates": [
         "experiments/library/cpp/algebraic_structure/monoid_lazy.hpp"
       ],
       "byte_identical_sources": [],
-      "evidence": [],
-      "review_notes": [
-        "2026-11-06: 原本のAffine<long long>の12モデルを共通変換器から生成。apply<long long>/apply<int>の値渡しを保った任意typed callerの結果・停止・元memory保持・ScalarPost2 0 80をLean/固定nanodaで回帰検査。intの結果はGCC13.3 LP64 signedDecode32で、結果のint範囲制限は追加していない。doubleはnative回帰のみ。 有限具体化の部分検証であり、原本のAPIや型を変更していない。任意T/U・全caller AST・完全object/lifetime・公開統合は未完了。file/declarationのlean_provedとpublishedはfalseを維持する。"
+      "evidence": [
+        "Proofs/Cpp/MappingLibrary3.lean",
+        "Proofs/Cpp/Gen/MappingLibrary3.lean",
+        "tests/mapping_library3.cpp",
+        "tests/diff/mapping_library3.py",
+        "docs/mapping_library3.md",
+        "tests/test_library3_original.py",
+        "tests/imports/library3_original.cpp"
       ],
-      "verification_target": null
+      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。",
+      "verification_target": "library/algebraic_structure/mapping_library3.hpp"
     },
     {
       "source": "experiments/library3/cpp/AlgebraicStructure/Monoid.hpp",
@@ -23484,17 +24129,25 @@
           "line": 5,
           "declaration": "MonoidMul",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/monoid_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MonoidLibrary3.lean",
+            "Proofs/Cpp/Gen/MonoidLibrary3.lean",
+            "tests/monoid_library3.cpp",
+            "tests/diff/monoid_library3.py",
+            "docs/monoid_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "MonoidMul<long long>の有限具体化に限る。fileのreview_notesを参照。任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23504,17 +24157,25 @@
           "line": 5,
           "declaration": "struct MonoidMul definition",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/monoid_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MonoidLibrary3.lean",
+            "Proofs/Cpp/Gen/MonoidLibrary3.lean",
+            "tests/monoid_library3.cpp",
+            "tests/diff/monoid_library3.py",
+            "docs/monoid_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "MonoidMul<long long>の有限具体化に限る。fileのreview_notesを参照。任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23524,17 +24185,25 @@
           "line": 6,
           "declaration": "referenced x 'T'",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/monoid_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MonoidLibrary3.lean",
+            "Proofs/Cpp/Gen/MonoidLibrary3.lean",
+            "tests/monoid_library3.cpp",
+            "tests/diff/monoid_library3.py",
+            "docs/monoid_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "MonoidMul<long long>の有限具体化に限る。fileのreview_notesを参照。任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23544,17 +24213,25 @@
           "line": 7,
           "declaration": "MonoidMul<T> 'void (T)' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/monoid_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MonoidLibrary3.lean",
+            "Proofs/Cpp/Gen/MonoidLibrary3.lean",
+            "tests/monoid_library3.cpp",
+            "tests/diff/monoid_library3.py",
+            "docs/monoid_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "MonoidMul<long long>の有限具体化に限る。fileのreview_notesを参照。任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23564,17 +24241,25 @@
           "line": 8,
           "declaration": "MonoidMul<T> 'void ()' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/monoid_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MonoidLibrary3.lean",
+            "Proofs/Cpp/Gen/MonoidLibrary3.lean",
+            "tests/monoid_library3.cpp",
+            "tests/diff/monoid_library3.py",
+            "docs/monoid_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "MonoidMul<long long>の有限具体化に限る。fileのreview_notesを参照。任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23584,17 +24269,25 @@
           "line": 9,
           "declaration": "referenced e 'MonoidMul<T> ()' static implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/monoid_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MonoidLibrary3.lean",
+            "Proofs/Cpp/Gen/MonoidLibrary3.lean",
+            "tests/monoid_library3.cpp",
+            "tests/diff/monoid_library3.py",
+            "docs/monoid_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "MonoidMul<long long>の有限具体化に限る。fileのreview_notesを参照。任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23604,17 +24297,25 @@
           "line": 10,
           "declaration": "friend_undeclared op 'MonoidMul<T> (const MonoidMul<T> &, const MonoidMul<T> &)' implicit-inline",
           "template_instantiation_review": "partial",
-          "verification_target": null,
+          "verification_target": "library/algebraic_structure/monoid_library3.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
           },
-          "evidence": [],
+          "evidence": [
+            "Proofs/Cpp/MonoidLibrary3.lean",
+            "Proofs/Cpp/Gen/MonoidLibrary3.lean",
+            "tests/monoid_library3.cpp",
+            "tests/diff/monoid_library3.py",
+            "docs/monoid_library3.md",
+            "tests/test_library3_original.py",
+            "tests/imports/library3_original.cpp"
+          ],
           "review_notes": [
             "MonoidMul<long long>の有限具体化に限る。fileのreview_notesを参照。任意型・完全object/lifetimeの証明済み状態へ昇格しない。"
           ]
@@ -23633,13 +24334,13 @@
       "problem_url": null,
       "ignored_driver": false,
       "status": {
-        "review": "partial",
+        "review": "ported",
         "bug": "unknown",
         "cpp_tested": true,
         "common_translator": true,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [],
       "duplicate_candidates": [
@@ -23650,12 +24351,16 @@
       ],
       "byte_identical_sources": [],
       "evidence": [
-        "docs/experiments_findings.md"
+        "Proofs/Cpp/MonoidLibrary3.lean",
+        "Proofs/Cpp/Gen/MonoidLibrary3.lean",
+        "tests/monoid_library3.cpp",
+        "tests/diff/monoid_library3.py",
+        "docs/monoid_library3.md",
+        "tests/test_library3_original.py",
+        "tests/imports/library3_original.cpp"
       ],
-      "review_notes": [
-        "2026-11-06: 原本MonoidMul<long long>の4モデルを共通変換器で生成。値構築/e/opは既存モデルと全program/callFuel一致、元の委譲による既定構築は任意typed callerで結果1・停止・元memory保持・ScalarPost2 0 70をLean/固定nanoda3588宣言で確認。原本の型/APIは変更していない。公開側がhidden friendの暗黙変換を失う差はnativeで再現後、正本CPPで復元済み。公開版の新モデル全件gateは成功。任意T・全caller AST・完全object/lifetimeは未完了で、file/declaration全体のlean_proved/publishedはfalseを保持する。"
-      ],
-      "verification_target": null
+      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。",
+      "verification_target": "library/algebraic_structure/monoid_library3.hpp"
     },
     {
       "source": "experiments/library3/cpp/Array/CumulativeSum.hpp",

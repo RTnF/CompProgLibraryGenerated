@@ -10,7 +10,7 @@ tests = ["tests/square_matrix.cpp"]
 sanitizers = true
 spec = "docs/square_matrix.md"
 standard = "c++23"
-source_sha256 = "8f99810f323389d0055e4305de0ba53b8ffd4183963915cd14ca343a93345458"
+source_sha256 = "95a403dc1a41bb09d4dcdaad58629b13f76a20adda09035e76dedbae008dea34"
 public_declarations = ["ClassTemplateDecl:SquareMatrix"]
 
 [diff]

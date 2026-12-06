@@ -1,5 +1,6 @@
 #pragma once
 #include <cassert>
+#include <cstdint>
 
 namespace cp {
 
@@ -74,7 +75,7 @@ template <class T, int n> struct SquareMatrix {
     }
     return minus;
   }
-  SquareMatrix<T, n> pow(long long e) const {
+  SquareMatrix<T, n> pow(std::int64_t e) const {
     assert(e >= 0);
     SquareMatrix<T, n> y = *this, r = I();
     while (e) {

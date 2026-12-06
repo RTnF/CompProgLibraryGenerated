@@ -1,0 +1,19 @@
+name = "bfs01"
+source = "graph/bfs01.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Bfs01"
+proof = "Proofs/Cpp/Bfs01.lean"
+model = "Proofs/Cpp/Gen/Bfs01.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/bfs01.cpp"]
+sanitizers = true
+spec = "docs/bfs01.md"
+standard = "c++23"
+source_sha256 = "7a3903a12482ce01f18963b78ce9ebd1d267825fb12ab4dfb0f0334464cede20"
+public_declarations = ["FunctionDecl:bfs01", "FunctionDecl:bfs01_detail::build", "FunctionDecl:bfs01_detail::relax_row", "FunctionDecl:bfs01_detail::scan_layer"]
+
+[diff]
+instances = [{}]
+calls = ["bfs01"]
+cases = "tests/diff/bfs01.py"

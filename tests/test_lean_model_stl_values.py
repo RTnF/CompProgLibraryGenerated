@@ -41,11 +41,18 @@ std::tuple<std::vector<int>, int, bool> pack(const std::vector<int> &values) {
   return {values, 5, !values.empty()};
 }
 
+int first_entry(const std::vector<std::tuple<int, int, bool>> &entries) {
+  auto [increment, offset, keep] = entries[0];
+  return keep ? increment + offset : 0;
+}
+
 std::vector<int> unpack(const std::vector<int> &values) {
   auto [copy, delta, present] = pack(values);
   auto [upper, lower] = std::pair<int, int>{13, -7};
+  std::vector<std::tuple<int, int, bool>> entries;
+  entries.emplace_back(delta, upper, present);
   if (present) {
-    copy.emplace_back(delta + upper);
+    copy.emplace_back(first_entry(entries));
   }
   copy.emplace_back(lower);
   return copy;

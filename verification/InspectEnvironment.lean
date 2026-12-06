@@ -15,21 +15,26 @@ def kind : ConstantInfo → String
 def namesJson (names : Array Name) : Json :=
   toJson (names.map Name.toString)
 
-partial def dumpClosure (env : Environment) (pending : List Name) (seen : NameSet) (details : Option (Std.HashSet String)) : IO Unit := do
+def ownerModule (env : Environment) (name : Name) : Name :=
+  (env.getModuleIdxFor? name).map
+    (fun idx => env.header.moduleNames[idx.toNat]!) |>.getD .anonymous
+
+partial def dumpClosure (env : Environment) (pending : List Name) (seen : NameSet)
+    (details : Option (Std.HashSet String)) (statementsOnly : Bool := false) : IO Unit := do
   match pending with
   | [] => pure ()
   | name :: rest =>
-    if seen.contains name then dumpClosure env rest seen details
+    if seen.contains name then dumpClosure env rest seen details statementsOnly
     else
       let some ci := env.find? name | throw (IO.userError s!"missing declaration {name}")
       let typeDeps := ci.type.getUsedConstants
       let body := ci.value? (allowOpaque := true)
-      let bodyDeps := body.map (·.getUsedConstants) |>.getD #[]
+      let bodyDeps := if statementsOnly && kind ci == "theorem" then #[]
+        else body.map (·.getUsedConstants) |>.getD #[]
       let ctorDeps := match ci with
         | .inductInfo i => i.ctors.toArray
         | _ => #[]
-      let owner := (env.getModuleIdxFor? name).map
-        (fun idx => env.header.moduleNames[idx.toNat]!) |>.getD .anonymous
+      let owner := ownerModule env name
       let fields := [("name", toJson name.toString), ("internal", toJson name.isInternalOrNum), ("kind", toJson (kind ci)),
         ("module", toJson owner.toString), ("unsafe", toJson ci.isUnsafe),
         ("type_dependencies", namesJson typeDeps),
@@ -40,17 +45,21 @@ partial def dumpClosure (env : Environment) (pending : List Name) (seen : NameSe
         else fields
       IO.println (Json.mkObj fields).compress
       -- depth-first: prepending the new work keeps each step linear (appending to `rest` copied the whole worklist)
-      dumpClosure env ((typeDeps ++ bodyDeps ++ ctorDeps).toList ++ rest) (seen.insert name) details
+      dumpClosure env ((typeDeps ++ bodyDeps ++ ctorDeps).toList ++ rest) (seen.insert name) details statementsOnly
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   let module := args.headD "Proofs" |>.toName
   let env ← importModules #[{module}] {} (trustLevel := 0)
+  if let "--statement-modules" :: modules := args.drop 1 then
+    let owners : NameSet := modules.foldl (fun set owner => set.insert owner.toName) {}
+    let roots := env.constants.toList.filterMap fun (name, ci) =>
+      if kind ci == "theorem" && (`Proofs).isPrefixOf name && owners.contains (ownerModule env name)
+      then some name else none
+    return ← dumpClosure env roots {} none (statementsOnly := true)
   let roots := if module == `Init then [`propext, `Classical.choice, `Quot.sound]
     else env.constants.toList.filterMap fun (name, _) =>
-      let owner := (env.getModuleIdxFor? name).map
-        (fun idx => env.header.moduleNames[idx.toNat]!) |>.getD .anonymous
-      if (`Proofs).isPrefixOf owner then some name else none
+      if (`Proofs).isPrefixOf (ownerModule env name) then some name else none
   let (details, extras) ← match args.drop 1 with
     | "--details-from" :: path :: extras => do
       let details ← IO.FS.lines path
