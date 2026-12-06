@@ -1,11 +1,19 @@
 # 作業引き継ぎ
 
+## 2026-12-07 累積和の既定型復元
+
+- 新版の原本 `experiments/library/cpp/array/cumulative_sum.hpp` に揃えて公開版2クラスの既定型を `std::int64_t` に変更。生成モデルの本体はバイト一致。保持要素数と2次元問合せの直接和の定理と、既定型の C++ 回帰および具体化 `std::int64_t` の差分を登録。証明台帳は累積和の新規宣言のみ追加。103部品の全件検証に成功し、独立カーネルで59,820宣言を確認。ログは `/tmp/cplg-cumulative-default-full.log`。
+- 旧版 `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の移植を `1307ade2cb3fc039f637e3ac6d7d35fe17ead1d5` で `main` へ push。CI と配布は12分29秒で完了し、ZIP の103ヘッダーが同コミットとバイト単位で一致。 [CI](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/47703243750) [配布](https://github.com/RTnF/CompProgLibraryGenerated/releases/tag/headers)
+- ユーザーは二部最大マッチングで左右の頂点数と0始まりの辺列を受け取り、両側の相手配列（未マッチは `-1`）を返す仕様を承認。空の部と重複辺を許す。反復版 Hopcroft–Karp、目標時間 `O((V + E)√V)`、追加領域 `O(V + E)`。
+- 承認済みの入口を `.cache/wip/bipartite_matching/BipartiteMatching.hpp` に実装し、公開入口から生成モデルと C++ を204ケース照合。`RowsProof.lean` の `make_rows_spec` で辺列から隣接リストへの変換が辺の順序と重複を保持し、`1 + 2 * nLeft + 2 * edges.size` tick で終了することを証明した。探索本体・最大性・全体計算量を生成モデルへ接続してから公開する。
+- 二部マッチングの `StackProof.lean` の `flip_path_stack` は、増加路を表すスタックから生成された `flip_path` が左右の相手配列を整合させ、マッチ数を正確に1増やし、`1 + path.size` tick で終了することを証明。`Cursor.lean` は辺を読むたびに未検査の辺数が1減ることを証明。`AugmentProof.lean` はスタック不変条件と辺の残数を探索ループに接続中。
+
 ## 2026-12-07 旧版 SegmentTree の全件検証中に進めた作業
 
 - 累積和の原本は両系列とも既定型が `ll = std::int64_t`。公開版だけ `long long` だった。`.cache/wip/cumulative_sum_default_type/restore.patch` に型復元、既定型回帰、差分対象 `std::int64_t` と 2 次元の領域・矩形和証明をまとめた。修正前後で生成 Lean 本体がバイト一致し、両原本との ASan/UBSan 比較が既定型と `double` で各1,000件ずつ成功。`Storage.lean` と `RectangleRange.lean` は、構築後の `(n + 1)(m + 1)` 要素と、矩形問合せが添字で切り出した要素の直接和を返すことを示す。
 - `sort_util` は入力と出力が別の vector というユーザー承認済み契約で進める。`.cache/wip/sort_util_review/` で、弱順序の同値な要素の安定性、逆置換、汎用型の圧縮結果を型検査。独自の比較型・座標型・添字型で原本比較2,000件を ASan/UBSan で確認。`std::stable_sort` にはメモリが十分な場合と不足時の異なる比較回数の上界がある。低メモリ時を含める変換試作と新しい手数を型検査した。[C++ 標準草案](https://eel.is/c++draft/stable.sort)
 - `experiments/library/cpp/algebraic_structure/group.hpp` の原本30 AST 宣言が公開版にあることを確認。両者を全 API について `int`・`double`・`long double` の各2,000件で ASan/UBSan 比較。成果は `.cache/wip/original_group_review/compare.cpp`。
-- 二部マッチングは公開 API の承認待ち。`.cache/wip/bipartite_matching/Optimality.lean` で増加路がないときの最大性と、交互探索に閉じた到達集合で検査できる十分条件を型検査。反復 BFS/DFS の C++ 試作は空部・重複辺を含む5,000件と左・右各10万頂点の長い増加路で ASan/UBSan を通過し、204件で生成モデルと一致。生成モデルの `seed_layers_ready` は初期キューに未マッチ左頂点が重複なく入り、初期化が `1 + 3n` tick 以下になることを示す。`Phases.lean` は最短増加路が伸び、残りのマッチ数との積が頂点数以下なら平方根の段数上界を導く。この2つの条件を生成ループで証明する作業は残る。
+- `.cache/wip/bipartite_matching/Optimality.lean` で増加路がないときの最大性と、交互探索に閉じた到達集合で検査できる十分条件を型検査。反復 BFS/DFS の C++ 試作は空部・重複辺を含む5,000件と左・右各10万頂点の長い増加路で ASan/UBSan を通過し、204件で生成モデルと一致。生成モデルの `seed_layers_ready` は初期キューに未マッチ左頂点が重複なく入り、初期化が `1 + 3n` tick 以下になることを示す。`Phases.lean` は最短増加路が伸び、残りのマッチ数との積が頂点数以下なら平方根の段数上界を導く。この2つの条件を生成ループで証明する作業は残る。
 
 ## 2026-12-06 旧版 SegmentTree の全積と公開 API
 

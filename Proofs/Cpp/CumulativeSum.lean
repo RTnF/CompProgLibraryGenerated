@@ -396,4 +396,89 @@ theorem sum2_range_spec (t : cp.CumulativeSum2D T) (v : Array (Array T)) (h : Re
 
 end
 
+/-- Scalar entries in the nested vector, excluding its row descriptors. -/
+def tableCells {T : Type} (table : Array (Array T)) : Nat :=
+  (table.toList.map Array.size).sum
+
+theorem tableCells_rectangular {T : Type} [Inhabited T] (table : Array (Array T)) (width : Nat)
+    (rows : ∀ i, i < table.size → table[i]!.size = width) :
+    tableCells table = table.size * width := by
+  unfold tableCells
+  have equal : table.toList.map Array.size = List.replicate table.size width := by
+    refine List.eq_replicate_iff.mpr ⟨by simp, ?_⟩
+    intro len hlen
+    obtain ⟨row, hrow, rfl⟩ := List.mem_map.mp hlen
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hrow
+    rw [Array.getElem_toList, ← getElem!_pos table i (by simpa using hi)]
+    exact rows i (by simpa using hi)
+  simp [equal, List.sum_replicate, nsmul_eq_mul]
+
+/-- The generated constructor retains one row descriptor per row and one scalar per prefix rectangle. -/
+theorem init2_storage_spec {T : Type} [AddCommMonoid T] [Inhabited T]
+    (v : Array (Array T)) (hn : 0 < v.size) (hm : 0 < v[0]!.size)
+    (hrect : ∀ i, i < v.size → v[i]!.size = v[0]!.size) (t0 : Nat) :
+    ⦃fun c => ⌜c = t0⌝⦄ cp.CumulativeSum2D.init v
+    ⦃⇓ t c => ⌜t.cs.size = v.size + 1 ∧ tableCells t.cs = (v.size + 1) * (v[0]!.size + 1) ∧
+      c ≤ t0 + 1 + 5 * v.size + 3 * v.size * v[0]!.size⌝⦄ := by
+  obtain ⟨t, c, run, _, _, size, rows, bound⟩ := run_of_triple (init2_spec v hn hm hrect t0)
+  apply triple_of_run t c run
+  refine ⟨size, ?_, bound⟩
+  rw [tableCells_rectangular _ (v[0]!.size + 1) (fun i hi => (rows i (by omega)).1), size]
+
+private theorem take_split {T : Type} (xs : List T) (a b : Nat) (hab : a ≤ b) :
+    xs.take b = xs.take a ++ (xs.drop a).take (b - a) := by
+  rw [← List.take_append_drop a (xs.take b), List.take_take, List.drop_take]
+  congr 2
+  · omega
+
+private theorem row_range {T : Type} [AddCommGroup T] (row : Array T) (a b : Nat) (hab : a ≤ b) :
+    (row.toList.take b).sum - (row.toList.take a).sum =
+      ((row.toList.drop a).take (b - a)).sum := by
+  rw [take_split row.toList a b hab, List.sum_append, add_sub_cancel_left]
+
+private theorem corners {T : Type} [AddCommGroup T] (a b c d : T) :
+    a + b - a - (c + d) + c = b - d := by
+  rw [add_sub_cancel_left, sub_eq_add_neg b (c + d), neg_add_rev]
+  rw [← add_assoc b (-d) (-c), add_assoc (b + -d) (-c) c, neg_add_cancel, add_zero, sub_eq_add_neg]
+
+theorem rect_subtract_eq_slice {T : Type} [AddCommGroup T] (v : Array (Array T))
+    (a1 b1 a2 b2 : Nat) (ha : a1 ≤ a2) (hb : b1 ≤ b2) :
+    rect v a2 b2 - rect v a1 b2 - rect v a2 b1 + rect v a1 b1 =
+      (((v.toList.drop a1).take (a2 - a1)).map
+        (fun row => ((row.toList.drop b1).take (b2 - b1)).sum)).sum := by
+  let rows := (v.toList.drop a1).take (a2 - a1)
+  have hrow (rs : List (Array T)) :
+      (rs.map (fun row => (row.toList.take b2).sum)).sum -
+        (rs.map (fun row => (row.toList.take b1).sum)).sum =
+          (rs.map (fun row => ((row.toList.drop b1).take (b2 - b1)).sum)).sum := by
+    induction rs with
+    | nil => simp
+    | cons row rest ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rw [← ih, ← row_range row b1 b2 hb]
+      simp only [sub_eq_add_neg, neg_add_rev]
+      ac_rfl
+  unfold rect
+  rw [take_split v.toList a1 a2 ha]
+  simp only [List.map_append, List.sum_append]
+  rw [← hrow rows]
+  exact corners _ _ _ _
+
+/-- The generated four-corner query returns the direct sum of the sliced rows and columns. -/
+theorem sum2_slice_spec {T : Type} [AddCommGroup T] [Inhabited T]
+    (t : cp.CumulativeSum2D T) (v : Array (Array T)) (h : Rep2 t v) (a1 b1 a2 b2 : Int)
+    (h1 : 0 ≤ a1) (h2 : a1 ≤ a2) (h3 : a2 ≤ v.size) (h4 : 0 ≤ b1) (h5 : b1 ≤ b2)
+    (h6 : b2 ≤ v[0]!.size) (t0 : Nat) :
+    ⦃fun c => ⌜c = t0⌝⦄ cp.CumulativeSum2D.sum_int_int_int_int t a1 b1 a2 b2
+    ⦃⇓ r c => ⌜r.1 = (((v.toList.drop a1.toNat).take (a2 - a1).toNat).map
+        (fun row => ((row.toList.drop b1.toNat).take (b2 - b1).toNat).sum)).sum ∧
+      r.2 = t ∧ c = t0 + 1⌝⦄ := by
+  obtain ⟨r, ticks, run, result, self, cost⟩ :=
+    run_of_triple (sum2_range_spec t v h a1 b1 a2 b2 h1 h2 h3 h4 h5 h6 t0)
+  apply triple_of_run r ticks run
+  refine ⟨?_, self, cost⟩
+  rw [result, rect_subtract_eq_slice v _ _ _ _ (by omega) (by omega)]
+  rw [show (a2 - a1).toNat = a2.toNat - a1.toNat by omega,
+      show (b2 - b1).toNat = b2.toNat - b1.toNat by omega]
+
 end Proofs.Cpp.CumulativeSum

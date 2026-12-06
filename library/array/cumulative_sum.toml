@@ -10,9 +10,9 @@ tests = ["tests/cumulative_sum.cpp"]
 sanitizers = true
 spec = "docs/cumulative_sum.md"
 standard = "c++23"
-source_sha256 = "19ceef8d1ef80c51087f87408c5b6ab02be541894ac4ca9e3f7c85dfa2ba74c9"
+source_sha256 = "bdf1a8d633551879482ee682d54793b5cfb54d308b7250d6f3ff96ab1a7c38d8"
 public_declarations = ["ClassTemplateDecl:CumulativeSum", "ClassTemplateDecl:CumulativeSum2D", "ClassTemplateSpecializationDecl:CumulativeSum2D<int>", "ClassTemplateSpecializationDecl:CumulativeSum2D<long long>", "ClassTemplateSpecializationDecl:CumulativeSum<int>", "ClassTemplateSpecializationDecl:CumulativeSum<long long>"]
 
 [diff]
-instances = [{ T = "long long" }, { T = "int" }]
+instances = [{ T = "long long" }, { T = "int" }, { T = "std::int64_t" }]
 cases = "tests/diff/cumulative_sum.py"

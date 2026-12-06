@@ -1,9 +1,19 @@
 #include "../experiments/library/cpp/template/small_template.hpp"
 #include "../library/array/cumulative_sum.hpp"
+#include <cstdint>
 #include <random>
+#include <type_traits>
+#include <utility>
 #include <vector>
 
+static_assert(std::is_same_v<decltype(std::declval<cp::CumulativeSum<> &>().sum(0)), std::int64_t>);
+static_assert(std::is_same_v<decltype(std::declval<cp::CumulativeSum2D<> &>().sum(0, 0)), std::int64_t>);
+
 int main() {
+    cp::CumulativeSum<> default_one(std::vector<std::int64_t>{3, 1, -4, 2});
+    assert(default_one.sum(4) == 2 && default_one.sum(1, 3) == -3);
+    cp::CumulativeSum2D<> default_two(std::vector<std::vector<std::int64_t>>{{3, 1}, {-4, 2}});
+    assert(default_two.sum(2, 2) == 2 && default_two.sum(0, 1, 2, 2) == 3);
     std::mt19937_64 random(20261014);
     for (int n : {0, 1, 2, 3, 10, 100, 1000}) {
         std::vector<long long> a(n);

@@ -1,5 +1,6 @@
 #pragma once
 #include <cassert>
+#include <cstdint>
 #include <vector>
 
 namespace cp {
@@ -15,7 +16,7 @@ namespace cp {
  * 部分和 O(1)
  * @tparam T
  */
-template <class T = long long> class CumulativeSum {
+template <class T = std::int64_t> class CumulativeSum {
   std::vector<T> cs;
   int n;
 
@@ -45,7 +46,7 @@ public:
  * 部分和 O(1)
  * @tparam T
  */
-template <class T = long long> class CumulativeSum2D {
+template <class T = std::int64_t> class CumulativeSum2D {
   std::vector<std::vector<T>> cs;
   int n, m;
 

@@ -11,7 +11,7 @@
 | algebraic_structure/group.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | 原本3クラスとqualified opを維持。全23入口の生成・値/停止/定数仕事量、群の法則・論理セル上界を証明。単体cpp/10型bridge、公開全体監査・全56部品gate成功。浮動小数（float/double/long double）の各演算の丸め誤差と法則からのずれも証明（2026-12-02） |
 | algebraic_structure/monoid.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | `monoid`。Mul/Max/Min全3クラス、public x・値/default/e・hidden/qualified opと元のstd::int64_t既定型・任意Tを保持。純粋モデルの結合則・範囲条件付き単位元・停止・O(1)仕事量/追加領域、型ごとの数値traitsと機械翻訳を用意。旧専用証明を撤去し共有補題とテスト参照を分離。浮動小数のMulの丸め誤差・結合のずれと、無限大を含むMax/Minの単位元を証明（2026-12-02）。全56部品・313検査と固定仕様・Lean再生126module・独立kernel44069宣言が成功。実|
 | algebraic_structure/monoid_lazy.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | 元の4ファミリー・汎用 `apply<M>` と旧公開の平坦な API を維持。構築・更新・合成の値と停止を生成モデルで検証 |
-| array/cumulative_sum.hpp | 済（新方式） | `cumulative_sum`。原本の1次元・2次元両クラスと全メソッドを移植。可換加法モノイドで構築と累積和、可換群で区間和を証明。差分テストは `long long` と `int`（`docs/cumulative_sum.md`） |
+| array/cumulative_sum.hpp | 済（新方式） | `cumulative_sum`。原本の既定型 `std::int64_t`、1次元・2次元両クラスと全メソッドを維持。可換加法モノイドで構築と累積和、可換群で区間和を証明。差分テストは `long long`・`int`・`std::int64_t`（`docs/cumulative_sum.md`） |
 | array/doubling.hpp | 済 | `doubling`, `bit_width_u64`。2026-11-10に「元のソースからの変更」を文書化し、元の関数の逐語コピーとの差分テストを追加 |
 | array/element_count.hpp | 済（新方式） | `element_count`。入力の `const T &v` を維持し、原本が要素型に使っていた `T` を `typename T::value_type` に修正。決定可能な等値比較を持つ任意の要素型で連の値と長さ、線形手数を証明（`docs/element_count.md`） |
 | array/search_util.hpp | 済（2026-11-12、新方式。任意の `T`） | `search_util`（`count`、`counts`、`lower_bound_index`）。`run_length` も `counts` と同じ集計を別の形で持つ |
