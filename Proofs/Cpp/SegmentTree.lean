@@ -62,12 +62,8 @@ theorem get_spec (m : Mon M) (st : cp.SegmentTree M) (v : List M) (hv : Valid m 
     simpa using hv.leaf idx.toNat (by omega)
   · omega
 
-/-- `product_all()` for `n ≥ 1`. -/
-theorem product_all_spec (m : Mon M) (st : cp.SegmentTree M) (v : List M) (hv : Valid m st v) (hne : v ≠ [])
-    (t0 : Nat) :
-    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.product_all st
-    ⦃⇓ r c => ⌜r.1 = rf m (fun i => v[i]!) 0 v.length ∧ r.2 = st ∧ c = t0 + 1⌝⦄ := by
-  mvcgen [cp.SegmentTree.product_all]
+theorem root_value (m : Mon M) (st : cp.SegmentTree M) (v : List M) (hv : Valid m st v) (hne : v ≠ []) :
+    get st.node 1 = rf m (fun i => v[i]!) 0 v.length := by
   rcases hv.shape with ⟨h1, _⟩ | ⟨hN, hh, hle, -⟩
   · exact absurd h1 hne
   have hNpos : 2 ≤ st.n_node.toNat := by
@@ -81,7 +77,6 @@ theorem product_all_spec (m : Mon M) (st : cp.SegmentTree M) (v : List M) (hv : 
   rw [← hN] at hroot
   rw [show st.n_node.toNat + v.length - st.n_node.toNat = v.length by omega,
     show 2 * st.n_node.toNat - st.n_node.toNat = st.n_node.toNat by omega] at hpad
-  refine ⟨?_, rfl, by omega⟩
   rw [get_eq, show (1 : Int).toNat = 1 from rfl, ← hroot, hpad]
   have := rf_shift m (fun i => st.node[i]!) st.n_node.toNat v.length 0
   simp only [Nat.add_zero] at this
@@ -89,6 +84,26 @@ theorem product_all_spec (m : Mon M) (st : cp.SegmentTree M) (v : List M) (hv : 
   apply rf_congr
   intro j _ hj
   exact hv.leaf j (by omega)
+
+/-- The full product is the identity for an empty tree. -/
+theorem product_all_spec (m : Mon M) (st : cp.SegmentTree M) (v : List M) (hv : Valid m st v)
+    (cE cOp : Nat) (ops : Ops m cE cOp) (t0 : Nat) :
+    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.product_all st
+    ⦃⇓ r c => ⌜r.1 = rf m (fun i => v[i]!) 0 v.length ∧ r.2 = st ∧
+      c = t0 + 1 + if v.isEmpty then cE else 0⌝⦄ := by
+  have hE : ∀ {Q : PostCond M PS}, ⦃fun t => Q.1 m.e (t + cE)⦄
+      (Cpp.StaticCall.call (name := "e") (T := M) (R := M)) ⦃Q⦄ := ops.e
+  have hn := hv.n
+  mvcgen [cp.SegmentTree.product_all, hE]
+  all_goals simp +zetaDelta at *
+  case vc1.isTrue =>
+    have empty : v = [] := List.eq_nil_of_length_eq_zero (by omega)
+    simp [empty, rf, *]
+  case vc2.isFalse =>
+    have nonempty : v ≠ [] := by
+      intro h
+      exact ‹¬ st.n = 0› (by simpa [h] using hn)
+    exact ⟨by simpa using root_value m st v hv nonempty, by simp [nonempty, *]⟩
 
 end Proofs.Cpp.SegmentTree
 

@@ -21,6 +21,7 @@ def new(command, n):
 
 
 new("new SegmentTree.init_0", 0)
+lines.append("do SegmentTree.product_all 0")
 for _ in range(40):
     n = rng.randint(0, 40)
     r = rng.random()
@@ -36,7 +37,7 @@ for _ in range(2000):
         lines.append(f"do SegmentTree.set_ {k} {rng.randrange(n)} {value()}")
     elif op < 0.45 and n > 0:
         lines.append(f"do SegmentTree.get_ {k} {rng.randrange(n)}")
-    elif op < 0.55 and n > 0:
+    elif op < 0.55:
         lines.append(f"do SegmentTree.product_all {k}")
     else:
         l = rng.randint(0, n)

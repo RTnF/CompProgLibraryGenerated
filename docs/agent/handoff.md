@@ -1,7 +1,16 @@
 # 作業引き継ぎ
 
+## 2026-12-06 空の SegmentTree の全積
+
+- 原本 `experiments/library/cpp/segment_tree/segment_tree.hpp` と公開版の `product_all()` を修正。空の木では `M::e()` を返す。原本18宣言を再抽出し、名前空間と標準名前修飾を除いたクラス本体の一致を確認した。
+- Lean の `product_all_spec` は空・非空の結果と手数を証明し、`Proofs.Cpp.SegmentTree` のビルドが成功。原本の空構築子3経路と非空の ASan/UBSan、公開版の登録 C++ 検査、生成差分3型各2,042件に成功。全体の台帳再生成ログは `/tmp/cplg-stree-empty-statements.log`。ここまで作業ツリーにあり、未 push。
+- 103部品の全件検証 `python3 tools/check_public.py --mode all --jobs 2 --timeout-seconds 6600` に成功。独立カーネルで59,759宣言を確認。ログは `/tmp/cplg-segment-tree-empty-full.log`。
+- 旧版 `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の `allProduct()` にも同じ不具合がある。`.cache/wip/library3_segment_tree_empty/` の修正案は原本のサニタイザ検査に成功し、既存の名前変更を除くと公開クラス本体と一致。`CumulativeSum` と `CumulativeSum2D` の既定型は原本の `ll = int64_t` と公開版の `long long` が異なる。`.cache/wip/cumulative_sum_default_type/` の試作は既存の生成モデルと本体が一致し、既定型と `double` の無作為試験が各1,000件成功。
+- `sort_util` の `compress(x, unzip, offset)` は `x` と `unzip` が別の vector であることを契約とする（ユーザー確認済み）。同一 vector での範囲外読み取りは `/tmp/cplg-sort-alias.log` で再現した。`.cache/wip/sort_util_review/GenericInvPerm.lean` では `inv_perm` を添字変換が有効な任意の型へ一般化し、生成モデル上の停止・結果・手数を型検査済み。
+
 ## 2026-12-06 0-1 BFS の公開登録
 
+- `9fa707f6c5f9e25b0cb17f673ffb673d5e1733f6` を `main` へ push。16シャード、最終証明監査、ヘッダー配布を含む CI が push から8分41秒で成功。公開 ZIP の103ヘッダーが同コミットとバイト単位で一致。[CI](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/47638849098) [配布](https://github.com/RTnF/CompProgLibraryGenerated/releases/tag/headers)
 - `library/graph/bfs01.hpp` と TOML、C++ テストと生成差分ケース、`docs/bfs01.md` を追加。103部品目。 `Proofs/Cpp/Bfs01.lean` の `bfs01_spec` が結果・停止・`9 + 16n + 4m` tick 上界を、`workspace_bound` がループ境界の `m + 4n` 要素上界を示す。隣接リスト構築、行緩和、同じ距離の一層走査も生成モデルと接続。
 - 0-1 BFS の C++・テンプレート先行 include・ASan/UBSan とモデル差分202件が成功。103ヘッダーの配布 ZIP は展開先だけでコンパイル確認済み。3モジュールの増分測定を `benchmarks/local/bfs01-build/timing.txt` に保存。証明台帳は既存宣言ハッシュを維持。103部品の最終監査が成功し、独立カーネルで59,758宣言を確認（`/tmp/cplg-103-audit.log`）。103部品の全件テストも成功（`/tmp/cplg-103-tests.log`）。当初のサンドボックス内実行は ptrace 下の LeakSanitizer の制約で停止したため、通信禁止のテストをサンドボックス外で再実行した。
 - 原本の `search_util.hpp` と `interval_union.hpp` は全手続きについて現行公開実装を照合。整数型と比較可能な独自型の各1,000ケースをサニタイザ付きで原本と比較し、検証台帳へ生成モデル・証明・試験の根拠を登録。

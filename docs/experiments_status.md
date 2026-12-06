@@ -41,7 +41,7 @@
 | number_theory/floor_sum.hpp | 済 | `floor_sum`, `floor_sum_unsigned`, `safe_mod`。2026-11-10に「元のソースからの変更」を文書化（元ヘッダーと同一の生成モデルを毎回照合） |
 | random/xorshift.hpp | 済 | `xorshift` |
 | segment_tree/binary_indexed_tree.hpp | 済 | `fenwick_tree`（クラス。構築子 3 種、`sum(r)`、`sum(l, r)`、`add`。可換加法モノイド・群で証明。差分テストの具体化は `long long` と `int`） |
-| segment_tree/segment_tree.hpp | 済（新方式、2026-11-19） | `segment_tree`（クラス `SegmentTree<M>` 全体: 構築子3種・`set`・`get`・`product`・`product_all`・`search_prod_right`・`search_prod_left`。元の本体のまま、任意のモノイド `M` と任意の述語について結果・停止・計算量を証明。`docs/segment_tree.md`）。`segtree_sum` は同じ原本から和だけを切り出した旧部品で、整理は未了 |
+| segment_tree/segment_tree.hpp | 済（新方式、2026-11-19） | `segment_tree`（クラス `SegmentTree<M>` 全体: 構築子3種・`set`・`get`・`product`・`product_all`・`search_prod_right`・`search_prod_left`。元の本体のまま、任意のモノイド `M` と任意の述語について結果・停止・計算量を証明。空木の全積は原本と公開版で単位元に修正（2026-12-06、`docs/segment_tree.md`）。`segtree_sum` は同じ原本から和だけを切り出した旧部品で、整理は未了 |
 | segment_tree/lazy_segment_tree.hpp | 済（新方式、2026-11-20） | `lazy_segment_tree`（クラス `LazySegmentTree<M, F>` 全体: 構築子3種・`set`・`get`・`product`・`product_all`・`update(idx, f)`・`update(l, r, f)`・`search_prod_right`/`left`。元の任意のモノイドと作用のオブジェクトの木のまま。`M`・`F` は汎用の `Act` で証明し、差分テストは `monoid_lazy` の `RangeAddRangeSum`・`RangeSetRangeSum`。`docs/lazy_segment_tree.md`） |
 | segment_tree/segment_tree_beats*.hpp | 済（新方式） | 2026-11-21: `segment_tree_beats.hpp` を新方式で再公開した（`library/segment_tree/segment_tree_beats.hpp`）。API・型・入力範囲は元のままで、構築子だけを同じ値を作る再帰 `_build` に書き換えた（`docs/segment_tree_beats.md`）。構築と 6 操作を `Proofs/Cpp/SegmentTreeBeats.lean` で証明（各操作 `O(n)`。償却 `O(log^2 n)` は未証明）。2026-11-21: `segment_tree_beats_sum.hpp` も同じ形で公開（`library/segment_tree/segment_tree_beats_sum.hpp`、区間和 `calc_sum` を含む全 API、`docs/segment_tree_beats_sum.md`） |
 | set/set.hpp | 移植・AVL 版公開済（CI 確認済） | `library/set/tree_set.hpp`。重複・不在削除・節点の寿命・コピーを修正。非 const 比較とコピーのキー型を維持。部分木サイズ付き AVL 木で順位・k番目・上下検索を追加。生成モデルで挿入・削除後の平衡、各問い合わせの正しさ、最悪時対数手数を証明 |
@@ -54,7 +54,7 @@
 
 ## experiments/library3/cpp（旧版）
 
-`library3` は `library` の旧版で、同じ名前の機能を持つ。`library` 側の公開部品と重複する場合は、命名規則を含めて `library/` を優先する（AGENTS.md 方針）。`Group`, `Monoid`, `CumulativeSum`, `SortUtil`, `BellmanFord`, `Dijkstra`, `GraphL`, `GraphM`, `Lowlink`, `Prim`, `TopologicalSort`, `UnionFind`, `WarshallFloyd`, `ModInt`, `Factorize`, `IsPrime`, `SegmentTree` は上の表の同名ヘッダーと同じ状況。`Mapping`（アフィン写像など）は `library/algebraic_structure/group.hpp` と一部対応するが、下表のAPI/型の差が未解消。`Geometry/Point` は整数の点で象限を `int8_t` に持つ（`int8_t` は生成器の型表に無く、象限による `operator<` の比較も未対応）ため未。
+`library3` は `library` の旧版。機能が重複する場合は `library/` の公開 API を優先する。対応表に、統合先と原本の API を保持した公開部品を示す。
 
 ### library3 の対応表（2026-10-12 時点で全ファイルを確認）
 
@@ -74,13 +74,13 @@
 | Graph/GraphL.hpp, Lowlink.hpp, Prim.hpp | `library/graph/graph_list.hpp`（`ListGraph`・`Edge`、`lowlink`・`prim`） | 統合済み（`addEdge` などは library の命名 `add_edge`。`lowlink` は原本の平行辺の誤判定を修正済み、`docs/agent/fixes.md`）。原本との無作為比較 `tests/test_library3_rest_original.py`で一致を確認（2026-12-02） |
 | ModInt/ModInt.hpp | `library/modint/modint.hpp` | 統合済み（新版を採用。`get`・`set`（符号付き/なし）・`++`/`--`・四則・負指数の `pow`・`inv`・`==`/`!=`・入出力は新版にもあり証明済み）。原本との無作為比較 `tests/test_library3_rest_original.py`で一致を確認（2026-12-02） |
 | NumberTheory/Factorize.hpp, IsPrime.hpp | `library/number_theory/factorize.hpp`・`is_prime.hpp` | 統合済み（同じ Pollard の rho と Miller–Rabin。`__uint128_t` は 2 倍法、`isPrime` は `is_prime`）。原本との無作為比較 `tests/test_library3_rest_original.py`で一致を確認（2026-12-02） |
-| SegmentTree/SegmentTree.hpp | `library/segment_tree/segment_tree.hpp` | 統合済み（任意のモノイドの `SegmentTree<M>`、2026-11-19）。原本との無作為比較 `tests/test_library3_rest_original.py`で一致を確認（2026-12-02） |
+| SegmentTree/SegmentTree.hpp | `library/segment_tree/segment_tree.hpp` | 非空の木は原本との無作為比較 `tests/test_library3_rest_original.py` で一致（2026-12-02）。空木では公開版の `product_all()` は単位元を返す。旧版原本の `allProduct()` には範囲外読み取りが残る（2026-12-06）。 |
 | Template/*（MMTemplate.cpp, Template.cpp, SmallTemplate.hpp） | 対象外 | テンプレート（マクロ・`using`）で、ライブラリではない。`tests/` はこの中の `small_template.hpp` を先に include する |
 | Verify/*.test.cpp, VerifyIgnored/, VerifyManually/ | 対象外 | 外部のジャッジの問題を使う確認用で、テストはコンテストサイトと通信しない規則（AGENTS.md）により公開側のテストには使わない。対応する手元のテストは `tests/*.cpp` |
 
 ## 共通の変換器について
 
-公開部品はすべて共通の変換器 `verifier/nested_ir.py`（`lower_source`/`emit_lean`）で C++ から Lean のモデルを生成する。部品ごとの TOML の `bridge = "verifier/nested_bridge.py"` は、その共通変換器へ入る入口の名前であり、特定の部品に特化していない（`merge_sort` と `associative_array` の専用ブリッジは削除した）。
+公開部品は `verifier/lean_translate.py` が C++ の Clang AST から Lean モデルを生成する。TOML の `bridge = "verifier/model_bridge.py"` が公開宣言とソースのハッシュ、再生成モデル、C++ と Lean の差分結果を照合する。翻訳の対応範囲は `docs/translation.md` に記載する。
 
 
 ## 規則違反の一覧（AGENTS.md の「クラスとしてまとめる」「元の汎用性を保つ」）

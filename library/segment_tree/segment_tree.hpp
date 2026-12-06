@@ -4,11 +4,11 @@
 
 namespace cp {
 
-// Derived from experiments/library/cpp/segment_tree/segment_tree.hpp: the class is unchanged; only the namespace, the
-// standard headers and std:: qualification are added. M is a monoid class with a static M::e() and an op(M, M) found by
+// Derived from experiments/library/cpp/segment_tree/segment_tree.hpp. M is a monoid class with a static M::e() and
+// an op(M, M) found by
 // argument-dependent lookup (for example the classes of algebraic_structure/monoid.hpp). The operations of M and the
-// predicates f of the searches must be pure. Preconditions: n <= 2^29 (so that 2 * n_node fits in int); product_all()
-// needs n >= 1; the searches need f(M::e()) == true (checked by assert). Time: construction O(n), set/product/searches
+// predicates f of the searches must be pure. Preconditions: n <= 2^29 (so that 2 * n_node fits in int).
+// product_all() returns M::e() for an empty tree. The searches need f(M::e()) == true. Time: construction O(n), set/product/searches
 // O(log n) calls of op and f, get/product_all O(1).
 
 /**
@@ -88,7 +88,12 @@ public:
    *
    * @returns op(v[0] ... v[n-1])
    */
-  M product_all() { return node[1]; }
+  M product_all() {
+    if (n == 0) {
+      return M::e();
+    }
+    return node[1];
+  }
 
   /**
    * @brief 二分探索 O(log n) lからの総積がfを満たさなくなるr

@@ -10,7 +10,7 @@ tests = ["tests/segment_tree.cpp"]
 sanitizers = true
 spec = "docs/segment_tree.md"
 standard = "c++23"
-source_sha256 = "7e3d44e3e47eff87a6baae9b311b2a45aa6cb3c85ba65ecd08aeb092c2d5893f"
+source_sha256 = "0cc8948b0979f5eddc0dcf69704034a4e9ca8e6517271d15dea66d459f9d5b0c"
 public_declarations = ["ClassTemplateDecl:SegmentTree"]
 
 [diff]

@@ -267,9 +267,9 @@ const/mutableの両targetで旧scalar memory/binding/slotと既存scalar読取�
 
 左辺スカラー演算のコンパイル失敗、負の除数に対する符号正規化不足、自己除算の参照別名による不具合を原本で再現して修正した。詳細は `docs/agent/fixes.md`。`tests/test_ratio_original_api.py` はint/long longの360入力について、左辺スカラー4演算と自己除算をPython Fractionと比較し、ASan/UBSan付きで成功した。原本API全体の新方式の証明・公開移植は未完了である。
 
-## 2026-11-19: SegmentTree の `n = 0` での `product_all`（前提に含める、未修正）
+## 2026-11-19: SegmentTree の空木の全積
 
-`experiments/library/cpp/segment_tree/segment_tree.hpp` で `n = 0` のとき `n_node = 0`、`node` は空になり、`product_all()` が `node[1]` を読む（範囲外、未定義動作）。公開版 `library/segment_tree/segment_tree.hpp` も元のままで、`product_all` の前提を `n ≥ 1` とした（`Proofs/Cpp/SegmentTree.lean` の `product_all_spec`、`docs/segment_tree.md`）。`product(0, 0)` と探索は `n = 0` でも正しい。
+`experiments/library/cpp/segment_tree/segment_tree.hpp` は要素数 0 のときに空の配列の `node[1]` を読んでいた。2026-12-06 に原本と公開版を修正し、空木の `product_all()` は単位元を返すようにした。旧版の `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の `allProduct()` にも同じ範囲外読み取りが残る。
 
 ## 2026-11-20: LazySegmentTree の `n = 0` での `product_all` と、余りの葉への作用（前提に含める、未修正）
 
@@ -299,4 +299,4 @@ const/mutableの両targetで旧scalar memory/binding/slotと既存scalar読取�
 - `Graph/GraphL.hpp`・`Graph/GraphM.hpp` の `static const Cost UNREACHABLE = ...;`（クラス内の初期化子だけで定義がない）: `vector<Cost>(n, UNREACHABLE)` などの ODR 使用でリンクに失敗する（`-O1` の g++ で `undefined reference to GraphM<long>::UNREACHABLE`）。公開版はクラス外で定義する。
 - `Graph/GraphM.hpp`・`WarshallFloyd.hpp` の親の行列は対角だけ初期化され、元の辺の親が `-1` のままなので、最後の一歩が元の辺の最短路を `getShortestPath` が空で返す（新版にもあった不具合で、公開版 `MatrixGraph` で修正済み、`docs/agent/fixes.md` 2026-11-25）。
 - `Graph/Lowlink.hpp` は新版と同じく平行辺の橋を誤判定する（公開版で修正済み、`docs/agent/fixes.md`）。
-- `SegmentTree/SegmentTree.hpp` の `allProduct()` は `n = 0` で範囲外を読む（新版・公開版も同じで、公開版は `n ≥ 1` を前提に書く）。`Array/CumulativeSum.hpp` の `CumulativeSum2D` は空の行列を `assert` で拒む（公開版は空も受け付ける）。
+- 旧版 `SegmentTree/SegmentTree.hpp` の `allProduct()` は `n = 0` で範囲外を読む。新版の原本と公開版は2026-12-06に修正済み。旧版・新版・公開版の `CumulativeSum2D` は、行数と列数が正であることを前提とする。

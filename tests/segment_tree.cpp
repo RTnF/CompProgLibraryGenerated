@@ -33,7 +33,7 @@ template <class M, class Gen> void run(std::mt19937 &rng, Gen value) {
       } else if (t == 2) {
         int l = rng() % (n + 1), r = l + rng() % (n - l + 1);
         assert(st.product(l, r).x == fold(v, l, r).x);
-        if (n > 0) assert(st.product_all().x == fold(v, 0, n).x);
+        assert(st.product_all().x == fold(v, 0, n).x);
       } else {
         long long k = (long long)(rng() % 7) - 3;
         bool monotone = rng() % 2;
@@ -63,6 +63,7 @@ int main() {
   run<cp::MonoidMin<long long>>(rng, [&] { return (long long)(rng() % 21) - 10; });
   run<cp::MonoidMul<long long>>(rng, [&] { return (long long)(rng() % 3) - 1; });
   cp::SegmentTree<cp::MonoidMax<long long>> empty;
+  assert(empty.product_all().x == cp::MonoidMax<long long>::e().x);
   assert(empty.product(0, 0).x == cp::MonoidMax<long long>::e().x);
   assert(empty.search_prod_right(0, [](cp::MonoidMax<long long>) { return true; }) == 0);
   assert(empty.search_prod_left(0, [](cp::MonoidMax<long long>) { return true; }) == 0);
