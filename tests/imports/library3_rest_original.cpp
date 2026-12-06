@@ -148,8 +148,15 @@ void matrix_graphs() {
 }
 
 void segment_trees() {
+  assert(SegmentTree<SumM>().allProduct().x == SumM::e().x);
+  assert(SegmentTree<SumM>(0).allProduct().x == SumM::e().x);
+  assert(SegmentTree<SumM>(std::vector<SumM>{}).allProduct().x == SumM::e().x);
   for (int it = 0; it < 200; it++) {
     int n = (int)rnd(0, 40);
+    SegmentTree<SumM> filled(n);
+    cp::SegmentTree<SumM> filled_public(n);
+    assert(filled.allProduct().x == filled_public.allProduct().x);
+    for (int i = 0; i < n; ++i) assert(filled.get(i).x == filled_public.get(i).x);
     std::vector<SumM> v(n);
     for (auto &x : v) x.x = rnd(-100, 100);
     SegmentTree<SumM> a(v);
@@ -166,7 +173,7 @@ void segment_trees() {
       } else if (k == 2) {
         int l = (int)rnd(0, n), r = (int)rnd(l, n);
         assert(a.product(l, r).x == b.product(l, r).x);
-        if (n >= 1) assert(a.allProduct().x == b.product_all().x);  // both need n >= 1 (node[1])
+        assert(a.allProduct().x == b.allProduct().x);
       } else {
         long long lim = rnd(0, 300);
         auto f = [&](SumM s) { return s.x <= lim; };
@@ -174,8 +181,8 @@ void segment_trees() {
         for (auto &x : v) x.x = std::abs(x.x);
         SegmentTree<SumM> pa(v);
         cp::SegmentTree<SumM> pb(v);
-        assert(pa.searchProdRight(l, f) == pb.search_prod_right(l, f));
-        assert(pa.searchProdLeft(r, f) == pb.search_prod_left(r, f));
+        assert(pa.searchProdRight(l, f) == pb.searchProdRight(l, f));
+        assert(pa.searchProdLeft(r, f) == pb.searchProdLeft(r, f));
       }
     }
   }

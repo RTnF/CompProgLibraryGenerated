@@ -95,6 +95,7 @@ public:
     return node[1];
   }
 
+private:
   /**
    * @brief 二分探索 O(log n) lからの総積がfを満たさなくなるr
    * @tparam F
@@ -103,7 +104,7 @@ public:
    * @return [l, n]から1つ, f(op(v[l] ... v[r-1])) == true && f(op(v[l] ...
    * v[r])) == false
    */
-  template <class F> int search_prod_right(int l, F f) {
+  template <class F> int search_prod_right_impl(int l, F &f) {
     assert(0 <= l && l <= n);
     assert(f(M::e()));
     if (l == n) {
@@ -139,7 +140,7 @@ public:
    * @return [0, r]から1つ、f(op(v[l] ... v[r-1])) == true && f(op(v[l-1] ...
    * v[r-1])) == false
    */
-  template <class F> int search_prod_left(int r, F f) {
+  template <class F> int search_prod_left_impl(int r, F &f) {
     assert(0 <= r && r <= n);
     assert(f(M::e()));
     if (r == 0) {
@@ -166,6 +167,18 @@ public:
     } while ((r & -r) != r);
     return 0;
   }
+public:
+  // The implementation takes f by reference so neither public spelling copies it again.
+  template <class F> int search_prod_right(int l, F f) { return search_prod_right_impl(l, f); }
+
+  template <class F> int search_prod_left(int r, F f) { return search_prod_left_impl(r, f); }
+
+  // Compatibility with the original library3 API.
+  M allProduct() { return product_all(); }
+
+  template <class F> int searchProdRight(int l, F f) { return search_prod_right_impl(l, f); }
+
+  template <class F> int searchProdLeft(int r, F f) { return search_prod_left_impl(r, f); }
 };
 
 }  // namespace cp

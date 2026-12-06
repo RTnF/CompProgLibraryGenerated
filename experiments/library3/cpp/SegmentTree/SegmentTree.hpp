@@ -78,7 +78,12 @@ public:
    * @brief 総積
    * @return op(v[0] ... v[n-1])
    */
-    M allProduct() { return node[1]; }
+    M allProduct() {
+        if (n == 0) {
+            return M::e();
+        }
+        return node[1];
+    }
 
     /**
    * @brief 二分探索 O(log n) lからの総積がfを満たさなくなるr

@@ -1,6 +1,8 @@
 # segment_tree
 
-`library/segment_tree/segment_tree.hpp` は元の `experiments/library/cpp/segment_tree/segment_tree.hpp` のクラス `SegmentTree<M>`（ACL 方式の非再帰セグメント木）そのものである。元のソースからの変更は、名前空間 `cp`、標準ヘッダの include、`std::` の修飾だけで、原本のメンバーと修正済みの本体を維持（構築子 3 種、`set`、`get`、`product`、`product_all`、`search_prod_right`、`search_prod_left`）。
+`library/segment_tree/segment_tree.hpp` の `cp::SegmentTree<M>` は ACL 方式の非再帰セグメント木。新版原本 `experiments/library/cpp/segment_tree/segment_tree.hpp` の構築子3種、`set`、`get`、`product`、`product_all`、`search_prod_right`、`search_prod_left` と、旧版原本 `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の `allProduct`、`searchProdRight`、`searchProdLeft` を提供する。
+
+元のソースからの変更は、名前空間 `cp`、標準ヘッダの明示、`std::` の修飾、空木の全積の修正と検索実装の共有。どちらの綴りも述語を値で受け取り、共有する検索本体には受け取った述語を参照で渡す。
 
 ## 前提
 
@@ -17,6 +19,7 @@
 - `product_spec`: `v[l] * ... * v[r-1]`（`rf`）、時間 `O(log n)`（`op` の呼び出し回数と手数）。
 - `set_spec`: `Valid` が `v.set idx val` に対して保たれる。時間 `O(log n)`。
 - `search_right_spec`: 戻り値 `r` は `l ≤ r ≤ n`、`p(v[l] * ... * v[r-1]) = true`、かつ `r = n` または `p(v[l] * ... * v[r]) = false`。`search_left_spec` は対称（`l` を返し、`p(v[l..r)) = true`、かつ `l = 0` または `p(v[l-1..r)) = false`）。どちらも時間 `O(log n)`（`op` と `f` の呼び出しを含む）。
+- `allProduct_spec` は旧名でも同じ全積を返すことを示す。`searchProdRight_eq` と `searchProdLeft_eq` は各旧名の生成モデルが新版の名前と定義上等しいことを示す。
 - 数学の補題は `Proofs/Cpp/Lib/SegmentTreeMath.lean`（区間積 `rf`、木の不変条件、二分探索の不変条件 `RInv`/`DInv`/`LInv`/`DLInv`、2 冪の高さの補題）。
 
 ## 検証

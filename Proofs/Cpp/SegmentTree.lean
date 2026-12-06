@@ -819,15 +819,15 @@ theorem pow_cond (r : Int) (hr : 0 ≤ r) :
   rw [← lowb_eq_self_iff (r.toNat + 1) (by omega)]
   omega
 
-theorem search_right_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Type} [Cpp.Invoke1 F M Bool]
+theorem search_right_impl_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Type} [Cpp.Invoke1 F M Bool]
     (p : M → Bool) (cF : Nat) (f : F)
     (hF : ∀ x, ∀ {Q : PostCond Bool PS}, ⦃fun t => Q.1 (p x) (t + cF)⦄
       (Cpp.Invoke1.call (A := M) (R := Bool) f x) ⦃Q⦄)
     (st : cp.SegmentTree M) (v : List M) (hv : Valid m st v) (hsmall : v.length ≤ 2 ^ 29)
     (l : Int) (h0 : 0 ≤ l) (hl : l ≤ v.length) (hpe : p m.e = true) (t0 : Nat) :
-    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.search_prod_right st l f
+    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.search_prod_right_impl st l f
     ⦃⇓ r c => ⌜l ≤ r.1 ∧ r.1 ≤ v.length ∧ p (rf m (fun i => v[i]!) l.toNat (r.1 - l).toNat) = true ∧
-      (r.1 = v.length ∨ p (rf m (fun i => v[i]!) l.toNat (r.1 + 1 - l).toNat) = false) ∧ r.2 = st ∧
+      (r.1 = v.length ∨ p (rf m (fun i => v[i]!) l.toNat (r.1 + 1 - l).toNat) = false) ∧ r.2.2 = st ∧
       c ≤ t0 + 4 + 2 * cE + 2 * cF + cOp + (st.h_node.toNat + 1) * (4 + 4 * cOp + 2 * cF)⌝⦄ := by
   have hE : ∀ {Q : PostCond M PS}, ⦃fun t => Q.1 m.e (t + cE)⦄
       (Cpp.StaticCall.call (name := "e") (T := M) (R := M)) ⦃Q⦄ := hO.e
@@ -848,12 +848,12 @@ theorem search_right_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Ty
     rcases hv.shape with ⟨h1, -⟩ | ⟨h1, h2, h3, -⟩
     · exact Or.inr h1
     · exact Or.inl ⟨h1, h2, h3⟩
-  mvcgen [cp.SegmentTree.search_prod_right, hE, hOp, hF]
+  mvcgen [cp.SegmentTree.search_prod_right_impl, hE, hOp, hF]
   case vc2.inv =>
     exact ⟨fun ⟨ret, l', sm⟩ c => ⌜ret = none ∧ 0 ≤ l' ∧ ∃ t k, RInv m a N p S l'.toNat sm t ∧
               k ≤ t + (if l'.toNat % 2 = 0 then 1 else 0) ∧ c ≤ B + D * k + t⌝,
            fun ⟨ret, _, _⟩ c => ⌜match ret with
-              | some r => ∃ x : Nat, r = ((x : Int) - st.n_node, st) ∧ S ≤ x ∧ x < 2 * N ∧
+              | some r => ∃ x : Nat, r = ((x : Int) - st.n_node, f, st) ∧ S ≤ x ∧ x < 2 * N ∧
                   p (rf m a S (x - S)) = true ∧ p (rf m a S (x + 1 - S)) = false ∧
                   c ≤ B + D * h + h + 3 + cOp + cF + h * E
               | none => p (rf m a S (2 * N - S)) = true ∧ c ≤ B + D * (h + 1) + h⌝,
@@ -876,8 +876,8 @@ theorem search_right_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Ty
            fun ⟨ld, _⟩ => 2 * N - ld.toNat⟩
   all_goals simp +zetaDelta at *
   all_goals try (
-    generalize (‹Option (ℤ × cp.SegmentTree M) × ℤ × M›).2.2 = smo at *
-    generalize (‹Option (ℤ × cp.SegmentTree M) × ℤ × M›).2.1 = lo at *)
+    generalize (‹Option (ℤ × F × cp.SegmentTree M) × ℤ × M›).2.2 = smo at *
+    generalize (‹Option (ℤ × F × cp.SegmentTree M) × ℤ × M›).2.1 = lo at *)
   case vc1.isTrue.isTrue.isTrue =>
     subst ‹l = st.n›
     refine ⟨le_refl _, by omega, by simp [rf]; exact hpe, Or.inl (by omega), ?_⟩
@@ -1085,15 +1085,15 @@ theorem three_le_of (x : Int) (hx1 : 1 ≤ x) (hpow : ¬ ∃ k, x.toNat = 2 ^ k)
   have := hev (by omega)
   omega
 
-theorem search_left_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Type} [Cpp.Invoke1 F M Bool]
+theorem search_left_impl_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Type} [Cpp.Invoke1 F M Bool]
     (p : M → Bool) (cF : Nat) (f : F)
     (hF : ∀ x, ∀ {Q : PostCond Bool PS}, ⦃fun t => Q.1 (p x) (t + cF)⦄
       (Cpp.Invoke1.call (A := M) (R := Bool) f x) ⦃Q⦄)
     (st : cp.SegmentTree M) (v : List M) (hv : Valid m st v) (hsmall : v.length ≤ 2 ^ 29)
     (r : Int) (h0 : 0 ≤ r) (hr : r ≤ v.length) (hpe : p m.e = true) (t0 : Nat) :
-    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.search_prod_left st r f
+    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.search_prod_left_impl st r f
     ⦃⇓ res c => ⌜0 ≤ res.1 ∧ res.1 ≤ r ∧ p (rf m (fun i => v[i]!) res.1.toNat (r - res.1).toNat) = true ∧
-      (res.1 = 0 ∨ p (rf m (fun i => v[i]!) (res.1 - 1).toNat (r - res.1 + 1).toNat) = false) ∧ res.2 = st ∧
+      (res.1 = 0 ∨ p (rf m (fun i => v[i]!) (res.1 - 1).toNat (r - res.1 + 1).toNat) = false) ∧ res.2.2 = st ∧
       c ≤ t0 + 4 + 2 * cE + 2 * cF + cOp + (st.h_node.toNat + 1) * (4 + 4 * cOp + 2 * cF)⌝⦄ := by
   have hE : ∀ {Q : PostCond M PS}, ⦃fun t => Q.1 m.e (t + cE)⦄
       (Cpp.StaticCall.call (name := "e") (T := M) (R := M)) ⦃Q⦄ := hO.e
@@ -1114,12 +1114,12 @@ theorem search_left_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Typ
     rcases hv.shape with ⟨h1, -⟩ | ⟨h1, h2, h3, -⟩
     · exact Or.inr h1
     · exact Or.inl ⟨h1, h2, h3⟩
-  mvcgen [cp.SegmentTree.search_prod_left, hE, hOp, hF]
+  mvcgen [cp.SegmentTree.search_prod_left_impl, hE, hOp, hF]
   case vc2.inv =>
     exact ⟨fun ⟨ret, rr, sm⟩ c => ⌜ret = none ∧ 1 ≤ rr ∧ ∃ t k, LInv m a N p R (rr.toNat - 1) sm t ∧
               k ≤ t + (if (rr.toNat - 1) % 2 = 1 ∧ 1 < rr.toNat - 1 then 1 else 0) ∧ c ≤ B + D * k + t⌝,
            fun ⟨ret, _, _⟩ c => ⌜match ret with
-              | some res => ∃ x : Nat, res = ((x : Int) + 1 - st.n_node, st) ∧ N ≤ x ∧ x < R ∧
+              | some res => ∃ x : Nat, res = ((x : Int) + 1 - st.n_node, f, st) ∧ N ≤ x ∧ x < R ∧
                   p (rf m a (x + 1) (R - (x + 1))) = true ∧ p (rf m a x (R - x)) = false ∧
                   c ≤ B + D * h + h + 3 + cOp + cF + h * E
               | none => p (rf m a N (R - N)) = true ∧ c ≤ B + D * (h + 1) + h⌝,
@@ -1143,8 +1143,8 @@ theorem search_left_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Typ
            fun ⟨xd, _⟩ => 2 * N - xd.toNat⟩
   all_goals simp +zetaDelta at *
   all_goals try (
-    generalize (‹Option (ℤ × cp.SegmentTree M) × ℤ × M›).2.2 = smo at *
-    generalize (‹Option (ℤ × cp.SegmentTree M) × ℤ × M›).2.1 = ro at *)
+    generalize (‹Option (ℤ × F × cp.SegmentTree M) × ℤ × M›).2.2 = smo at *
+    generalize (‹Option (ℤ × F × cp.SegmentTree M) × ℤ × M›).2.1 = ro at *)
   case vc1.isTrue.isTrue.isTrue =>
     subst ‹r = 0›
     simp [rf, hpe]
@@ -1296,5 +1296,70 @@ theorem search_left_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Typ
     omega
   case vc19.isFalse =>
     omega
+
+private theorem receiver_eta (st : cp.SegmentTree M) :
+    (⟨st.n, st.n_node, st.h_node, st.node⟩ : cp.SegmentTree M) = st := by cases st; rfl
+
+theorem search_right_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Type} [Cpp.Invoke1 F M Bool]
+    (p : M → Bool) (cF : Nat) (f : F)
+    (hF : ∀ x, ∀ {Q : PostCond Bool PS}, ⦃fun t => Q.1 (p x) (t + cF)⦄
+      (Cpp.Invoke1.call (A := M) (R := Bool) f x) ⦃Q⦄)
+    (st : cp.SegmentTree M) (v : List M) (hv : Valid m st v) (hsmall : v.length ≤ 2 ^ 29)
+    (l : Int) (h0 : 0 ≤ l) (hl : l ≤ v.length) (hpe : p m.e = true) (t0 : Nat) :
+    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.search_prod_right st l f
+    ⦃⇓ r c => ⌜l ≤ r.1 ∧ r.1 ≤ v.length ∧ p (rf m (fun i => v[i]!) l.toNat (r.1 - l).toNat) = true ∧
+      (r.1 = v.length ∨ p (rf m (fun i => v[i]!) l.toNat (r.1 + 1 - l).toNat) = false) ∧ r.2 = st ∧
+      c ≤ t0 + 5 + 2 * cE + 2 * cF + cOp + (st.h_node.toNat + 1) * (4 + 4 * cOp + 2 * cF)⌝⦄ := by
+  have W := fun (Q : PostCond (Int × F × cp.SegmentTree M) PS) =>
+    wp_of_triple (Q := Q)
+      (fun t => search_right_impl_spec m cE cOp hO p cF f hF st v hv hsmall l h0 hl hpe t)
+  mvcgen [cp.SegmentTree.search_prod_right]
+  all_goals simp +zetaDelta [receiver_eta] at *
+  refine Triple.iff.mp (W _ _) _ ?_
+  simp +zetaDelta
+  intro _ _ _ _ hlo hhi hyes hnext hstate hcost
+  exact ⟨hlo, hhi, hyes, hnext, hstate, by omega⟩
+
+theorem searchProdRight_eq {F : Type} [Cpp.Invoke1 F M Bool]
+    (st : cp.SegmentTree M) (i : Int) (f : F) :
+    cp.SegmentTree.searchProdRight st i f = cp.SegmentTree.search_prod_right st i f := rfl
+
+theorem search_left_spec (m : Mon M) (cE cOp : Nat) (hO : Ops m cE cOp) {F : Type} [Cpp.Invoke1 F M Bool]
+    (p : M → Bool) (cF : Nat) (f : F)
+    (hF : ∀ x, ∀ {Q : PostCond Bool PS}, ⦃fun t => Q.1 (p x) (t + cF)⦄
+      (Cpp.Invoke1.call (A := M) (R := Bool) f x) ⦃Q⦄)
+    (st : cp.SegmentTree M) (v : List M) (hv : Valid m st v) (hsmall : v.length ≤ 2 ^ 29)
+    (r : Int) (h0 : 0 ≤ r) (hr : r ≤ v.length) (hpe : p m.e = true) (t0 : Nat) :
+    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.search_prod_left st r f
+    ⦃⇓ res c => ⌜0 ≤ res.1 ∧ res.1 ≤ r ∧ p (rf m (fun i => v[i]!) res.1.toNat (r - res.1).toNat) = true ∧
+      (res.1 = 0 ∨ p (rf m (fun i => v[i]!) (res.1 - 1).toNat (r - res.1 + 1).toNat) = false) ∧ res.2 = st ∧
+      c ≤ t0 + 5 + 2 * cE + 2 * cF + cOp + (st.h_node.toNat + 1) * (4 + 4 * cOp + 2 * cF)⌝⦄ := by
+  have W := fun (Q : PostCond (Int × F × cp.SegmentTree M) PS) =>
+    wp_of_triple (Q := Q)
+      (fun t => search_left_impl_spec m cE cOp hO p cF f hF st v hv hsmall r h0 hr hpe t)
+  mvcgen [cp.SegmentTree.search_prod_left]
+  all_goals simp +zetaDelta [receiver_eta] at *
+  refine Triple.iff.mp (W _ _) _ ?_
+  simp +zetaDelta
+  intro _ _ _ _ hlo hhi hyes hnext hstate hcost
+  exact ⟨hlo, hhi, hyes, hnext, hstate, by omega⟩
+
+theorem searchProdLeft_eq {F : Type} [Cpp.Invoke1 F M Bool]
+    (st : cp.SegmentTree M) (i : Int) (f : F) :
+    cp.SegmentTree.searchProdLeft st i f = cp.SegmentTree.search_prod_left st i f := rfl
+
+theorem allProduct_spec (m : Mon M) (st : cp.SegmentTree M) (v : List M) (hv : Valid m st v)
+    (cE cOp : Nat) (ops : Ops m cE cOp) (t0 : Nat) :
+    ⦃fun c => ⌜c = t0⌝⦄ cp.SegmentTree.allProduct st
+    ⦃⇓ r c => ⌜r.1 = rf m (fun i => v[i]!) 0 v.length ∧ r.2 = st ∧
+      c = t0 + 2 + if v.isEmpty then cE else 0⌝⦄ := by
+  have W := fun (Q : PostCond (M × cp.SegmentTree M) PS) =>
+    wp_of_triple (Q := Q) (fun t => product_all_spec m st v hv cE cOp ops t)
+  mvcgen [cp.SegmentTree.allProduct]
+  all_goals simp +zetaDelta [receiver_eta] at *
+  refine Triple.iff.mp (W _ _) _ ?_
+  simp +zetaDelta
+  intro _ _ _ hv hs hc
+  exact ⟨hv, hs, by omega⟩
 
 end Proofs.Cpp.SegmentTree

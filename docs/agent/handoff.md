@@ -1,10 +1,25 @@
 # 作業引き継ぎ
 
+## 2026-12-07 旧版 SegmentTree の全件検証中に進めた作業
+
+- 累積和の原本は両系列とも既定型が `ll = std::int64_t`。公開版だけ `long long` だった。`.cache/wip/cumulative_sum_default_type/restore.patch` に型復元、既定型回帰、差分対象 `std::int64_t` と 2 次元の領域・矩形和証明をまとめた。修正前後で生成 Lean 本体がバイト一致し、両原本との ASan/UBSan 比較が既定型と `double` で各1,000件ずつ成功。`Storage.lean` と `RectangleRange.lean` は、構築後の `(n + 1)(m + 1)` 要素と、矩形問合せが添字で切り出した要素の直接和を返すことを示す。
+- `sort_util` は入力と出力が別の vector というユーザー承認済み契約で進める。`.cache/wip/sort_util_review/` で、弱順序の同値な要素の安定性、逆置換、汎用型の圧縮結果を型検査。独自の比較型・座標型・添字型で原本比較2,000件を ASan/UBSan で確認。`std::stable_sort` にはメモリが十分な場合と不足時の異なる比較回数の上界がある。低メモリ時を含める変換試作と新しい手数を型検査した。[C++ 標準草案](https://eel.is/c++draft/stable.sort)
+- `experiments/library/cpp/algebraic_structure/group.hpp` の原本30 AST 宣言が公開版にあることを確認。両者を全 API について `int`・`double`・`long double` の各2,000件で ASan/UBSan 比較。成果は `.cache/wip/original_group_review/compare.cpp`。
+- 二部マッチングは公開 API の承認待ち。`.cache/wip/bipartite_matching/Optimality.lean` で増加路がないときの最大性と、交互探索に閉じた到達集合で検査できる十分条件を型検査。反復 BFS/DFS の C++ 試作は空部・重複辺を含む5,000件と左・右各10万頂点の長い増加路で ASan/UBSan を通過し、204件で生成モデルと一致。生成モデルの `seed_layers_ready` は初期キューに未マッチ左頂点が重複なく入り、初期化が `1 + 3n` tick 以下になることを示す。`Phases.lean` は最短増加路が伸び、残りのマッチ数との積が頂点数以下なら平方根の段数上界を導く。この2つの条件を生成ループで証明する作業は残る。
+
+## 2026-12-06 旧版 SegmentTree の全積と公開 API
+
+- 開発中の変更は `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の原本1件。空の `allProduct()` を修正し、公開クラスに `allProduct`・`searchProdRight`・`searchProdLeft` を追加。探索本体は新旧名で共有し、値で受け取った述語を参照で渡す。コピーもムーブもできない述語の回帰を追加した。
+- 登録 Lean のビルド、公開 C++ のサニタイザとテンプレート先行 include、旧版原本との全 API 比較、探索の新旧名4,000ケースの生成モデル照合、全積の生成差分、配布 ZIP の検査が成功。Clang で原本18宣言のシグネチャを照合し、原本台帳137件を検査済み。証明台帳を全体で再生成し、変更は SegmentTree の宣言に限られることを確認。`benchmarks/local/library3-segment-tree-build/timing.txt` にビルド時間を保存。
+- 2026-12-07、103部品の全件検証に成功。独立カーネルで59,806宣言を確認。ログは `/tmp/cplg-library3-stree-full.log`。
+- Aho–Corasick の `.cache/wip/aho_corasick/OutputLaws.lean` は、失敗先から最長の終端接尾辞を選ぶ規則、終端列に重複がないこと、パターン ID の出力がその位置の接尾辞と一致すること、終端列の長さが出力数 + 1 以下であることを型検査済み。公開 API と生成モデルによる検証は未確定。
+
 ## 2026-12-06 空の SegmentTree の全積
 
 - 原本 `experiments/library/cpp/segment_tree/segment_tree.hpp` と公開版の `product_all()` を修正。空の木では `M::e()` を返す。原本18宣言を再抽出し、名前空間と標準名前修飾を除いたクラス本体の一致を確認した。
 - Lean の `product_all_spec` は空・非空の結果と手数を証明し、`Proofs.Cpp.SegmentTree` のビルドが成功。原本の空構築子3経路と非空の ASan/UBSan、公開版の登録 C++ 検査、生成差分3型各2,042件に成功。全体の台帳再生成ログは `/tmp/cplg-stree-empty-statements.log`。ここまで作業ツリーにあり、未 push。
 - 103部品の全件検証 `python3 tools/check_public.py --mode all --jobs 2 --timeout-seconds 6600` に成功。独立カーネルで59,759宣言を確認。ログは `/tmp/cplg-segment-tree-empty-full.log`。
+- `c14edb8e715e31a5978bd377be6ccb36a709e3d7` を push。16シャード、最終監査、配布が push から12分56秒で成功。公開 ZIP の103ヘッダーは同コミットとバイト単位で一致。[CI](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/47653261108) [配布](https://github.com/RTnF/CompProgLibraryGenerated/releases/tag/headers)
 - 旧版 `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の `allProduct()` にも同じ不具合がある。`.cache/wip/library3_segment_tree_empty/` の修正案は原本のサニタイザ検査に成功し、既存の名前変更を除くと公開クラス本体と一致。`CumulativeSum` と `CumulativeSum2D` の既定型は原本の `ll = int64_t` と公開版の `long long` が異なる。`.cache/wip/cumulative_sum_default_type/` の試作は既存の生成モデルと本体が一致し、既定型と `double` の無作為試験が各1,000件成功。
 - `sort_util` の `compress(x, unzip, offset)` は `x` と `unzip` が別の vector であることを契約とする（ユーザー確認済み）。同一 vector での範囲外読み取りは `/tmp/cplg-sort-alias.log` で再現した。`.cache/wip/sort_util_review/GenericInvPerm.lean` では `inv_perm` を添字変換が有効な任意の型へ一般化し、生成モデル上の停止・結果・手数を型検査済み。
 

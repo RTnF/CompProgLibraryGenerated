@@ -26,7 +26,8 @@ int main() {
         return mono ? x.x <= k : (x.x % 3 + 3) % 3 != (k + 3) % 3;
       };
       int a = (int)next(n + 1);
-      std::cout << st.search_prod_right(a, f) << ' ' << st.search_prod_left(a, f) << '\n';
+      std::cout << st.search_prod_right(a, f) << ' ' << st.search_prod_left(a, f) << ' '
+                << st.searchProdRight(a, f) << ' ' << st.searchProdLeft(a, f) << '\n';
     }
   }
 }

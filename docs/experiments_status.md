@@ -74,7 +74,7 @@
 | Graph/GraphL.hpp, Lowlink.hpp, Prim.hpp | `library/graph/graph_list.hpp`（`ListGraph`・`Edge`、`lowlink`・`prim`） | 統合済み（`addEdge` などは library の命名 `add_edge`。`lowlink` は原本の平行辺の誤判定を修正済み、`docs/agent/fixes.md`）。原本との無作為比較 `tests/test_library3_rest_original.py`で一致を確認（2026-12-02） |
 | ModInt/ModInt.hpp | `library/modint/modint.hpp` | 統合済み（新版を採用。`get`・`set`（符号付き/なし）・`++`/`--`・四則・負指数の `pow`・`inv`・`==`/`!=`・入出力は新版にもあり証明済み）。原本との無作為比較 `tests/test_library3_rest_original.py`で一致を確認（2026-12-02） |
 | NumberTheory/Factorize.hpp, IsPrime.hpp | `library/number_theory/factorize.hpp`・`is_prime.hpp` | 統合済み（同じ Pollard の rho と Miller–Rabin。`__uint128_t` は 2 倍法、`isPrime` は `is_prime`）。原本との無作為比較 `tests/test_library3_rest_original.py`で一致を確認（2026-12-02） |
-| SegmentTree/SegmentTree.hpp | `library/segment_tree/segment_tree.hpp` | 非空の木は原本との無作為比較 `tests/test_library3_rest_original.py` で一致（2026-12-02）。空木では公開版の `product_all()` は単位元を返す。旧版原本の `allProduct()` には範囲外読み取りが残る（2026-12-06）。 |
+| SegmentTree/SegmentTree.hpp | `library/segment_tree/segment_tree.hpp` | `allProduct`・`searchProdRight`・`searchProdLeft` を含む全 API を維持。原本と公開版の空木の全積は単位元。旧名の生成モデルと Lean 証明あり（2026-12-06）。 |
 | Template/*（MMTemplate.cpp, Template.cpp, SmallTemplate.hpp） | 対象外 | テンプレート（マクロ・`using`）で、ライブラリではない。`tests/` はこの中の `small_template.hpp` を先に include する |
 | Verify/*.test.cpp, VerifyIgnored/, VerifyManually/ | 対象外 | 外部のジャッジの問題を使う確認用で、テストはコンテストサイトと通信しない規則（AGENTS.md）により公開側のテストには使わない。対応する手元のテストは `tests/*.cpp` |
 

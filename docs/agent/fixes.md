@@ -46,6 +46,7 @@
 | 2026-11-30 | `experiments/library/cpp/tree/tree.hpp` の `Tree::cost_depth_`（`build_depth`・`height`・`distance`） | `Cost = long long` で費用の和が `int` の範囲を超えると、費用の深さ・高さ・距離が誤る（費用 `3000000000` の辺で負の値） | 表が `vector<vector<int>>` で、`dc + e.cost` を `int` に代入していた | 表を `vector<vector<Cost>>` にした（`library/tree/tree.hpp`） | `tests/tree.cpp` の大きな費用のケースと、費用の深さを距離とする Lean 証明（`Proofs/Cpp/Tree/BuildDepth.lean`、`Proofs/Math/TreeSearchSpec.lean`） |
 | 2026-11-30 | `experiments/library/cpp/tree/tree.hpp` の `Tree::build_ancestor` | 1頂点の木で `build_ancestor()` が `doubling` の `assert(kmax > 0)` に失敗する | 段数に `n_ - 1 = 0` を渡していた | 段数を `max(n_ - 1, 1)` にした | `tests/tree.cpp` の1頂点のケースと `build_ancestor` の Lean 証明（`Proofs/Cpp/Tree/Lca.lean`、`Ready.lean`） |
 | 2026-12-06 | `experiments/library/cpp/segment_tree/segment_tree.hpp` と `library/segment_tree/segment_tree.hpp` の `SegmentTree::product_all` | 空木の全積を求めると範囲外読み取り | 空の `node` から `node[1]` を読んでいた | 空木では `M::e()` を返す | `tests/segment_tree.cpp` の空木、`tests/diff/segment_tree.py` の既定構築と全積、`Proofs/Cpp/SegmentTree.lean` の `product_all_spec` |
+| 2026-12-06 | `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の `SegmentTree::allProduct` | 空木の全積を求めると範囲外読み取り | 空の `node` から `node[1]` を読んでいた | 空木では `M::e()` を返す | `tests/imports/library3_rest_original.cpp` の空木3構築経路、公開版の `Proofs/Cpp/SegmentTree.lean` の `allProduct_spec` |
 
 ## 付記（直したのではなく、前提に含めたもの）
 

@@ -148,7 +148,7 @@ def cp.SegmentTree.product_all {M : Type} [Inhabited M] [Cpp.StaticCall "e" M M]
     return (t1, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
   return ((Cpp.get node 1), (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
 
-def cp.SegmentTree.search_prod_right {M : Type} {F : Type} [Inhabited M] [Cpp.AdlCall2 "op" M M M] [Cpp.Invoke1 F M Bool] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) (l : Int) (f : F) : Cpp.M (Int × (cp.SegmentTree M)) := do
+def cp.SegmentTree.search_prod_right_impl {M : Type} {F : Type} [Inhabited M] [Cpp.AdlCall2 "op" M M M] [Cpp.Invoke1 F M Bool] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) (l : Int) (f : F) : Cpp.M (Int × F × (cp.SegmentTree M)) := do
   Cpp.tick
   let mut n := self.n
   let mut n_node := self.n_node
@@ -160,7 +160,7 @@ def cp.SegmentTree.search_prod_right {M : Type} {F : Type} [Inhabited M] [Cpp.Ad
   let t2 ← Cpp.Invoke1.call (A := M) (R := Bool) f t1
   Cpp.check t2
   if (decide (l = n)) then
-    return (n, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+    return (n, f, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
   l := (l + n_node)
   let t3 ← Cpp.StaticCall.call (name := "e") (T := M) (R := M)
   let mut sm : M := t3
@@ -183,14 +183,14 @@ def cp.SegmentTree.search_prod_right {M : Type} {F : Type} [Inhabited M] [Cpp.Ad
           let t8 ← Cpp.AdlCall2.call (name := "op") (A := M) (B := M) (R := M) sm (Cpp.get node l)
           sm := t8
           l := (l + 1)
-      return ((l - n_node), (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+      return ((l - n_node), f, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
     let t9 ← Cpp.AdlCall2.call (name := "op") (A := M) (B := M) (R := M) sm (Cpp.get node l)
     sm := t9
     l := (l + 1)
     if !(decide ((Cpp.land l (-l)) ≠ l)) then break
-  return (n, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+  return (n, f, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
 
-def cp.SegmentTree.search_prod_left {M : Type} {F : Type} [Inhabited M] [Cpp.AdlCall2 "op" M M M] [Cpp.Invoke1 F M Bool] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) (r : Int) (f : F) : Cpp.M (Int × (cp.SegmentTree M)) := do
+def cp.SegmentTree.search_prod_left_impl {M : Type} {F : Type} [Inhabited M] [Cpp.AdlCall2 "op" M M M] [Cpp.Invoke1 F M Bool] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) (r : Int) (f : F) : Cpp.M (Int × F × (cp.SegmentTree M)) := do
   Cpp.tick
   let mut n := self.n
   let mut n_node := self.n_node
@@ -202,7 +202,7 @@ def cp.SegmentTree.search_prod_left {M : Type} {F : Type} [Inhabited M] [Cpp.Adl
   let t2 ← Cpp.Invoke1.call (A := M) (R := Bool) f t1
   Cpp.check t2
   if (decide (r = 0)) then
-    return (0, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+    return (0, f, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
   r := (r + n_node)
   let t3 ← Cpp.StaticCall.call (name := "e") (T := M) (R := M)
   let mut sm : M := t3
@@ -226,10 +226,87 @@ def cp.SegmentTree.search_prod_left {M : Type} {F : Type} [Inhabited M] [Cpp.Adl
           let t8 ← Cpp.AdlCall2.call (name := "op") (A := M) (B := M) (R := M) (Cpp.get node r) sm
           sm := t8
           r := (r - 1)
-      return (((r + 1) - n_node), (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+      return (((r + 1) - n_node), f, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
     let t9 ← Cpp.AdlCall2.call (name := "op") (A := M) (B := M) (R := M) (Cpp.get node r) sm
     sm := t9
     if !(decide ((Cpp.land r (-r)) ≠ r)) then break
-  return (0, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+  return (0, f, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+
+def cp.SegmentTree.search_prod_right {M : Type} {F : Type} [Inhabited M] [Cpp.AdlCall2 "op" M M M] [Cpp.Invoke1 F M Bool] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) (l : Int) (f : F) : Cpp.M (Int × (cp.SegmentTree M)) := do
+  Cpp.tick
+  let mut n := self.n
+  let mut n_node := self.n_node
+  let mut h_node := self.h_node
+  let mut node := self.node
+  let mut l := l
+  let mut f := f
+  let t1 ← cp.SegmentTree.search_prod_right_impl (F := F) (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)) l f
+  f := t1.2.1
+  n := t1.2.2.n
+  n_node := t1.2.2.n_node
+  h_node := t1.2.2.h_node
+  node := t1.2.2.node
+  return (t1.1, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+
+def cp.SegmentTree.search_prod_left {M : Type} {F : Type} [Inhabited M] [Cpp.AdlCall2 "op" M M M] [Cpp.Invoke1 F M Bool] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) (r : Int) (f : F) : Cpp.M (Int × (cp.SegmentTree M)) := do
+  Cpp.tick
+  let mut n := self.n
+  let mut n_node := self.n_node
+  let mut h_node := self.h_node
+  let mut node := self.node
+  let mut r := r
+  let mut f := f
+  let t1 ← cp.SegmentTree.search_prod_left_impl (F := F) (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)) r f
+  f := t1.2.1
+  n := t1.2.2.n
+  n_node := t1.2.2.n_node
+  h_node := t1.2.2.h_node
+  node := t1.2.2.node
+  return (t1.1, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+
+def cp.SegmentTree.allProduct {M : Type} [Inhabited M] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) : Cpp.M (M × (cp.SegmentTree M)) := do
+  Cpp.tick
+  let mut n := self.n
+  let mut n_node := self.n_node
+  let mut h_node := self.h_node
+  let mut node := self.node
+  let t1 ← cp.SegmentTree.product_all (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M))
+  n := t1.2.n
+  n_node := t1.2.n_node
+  h_node := t1.2.h_node
+  node := t1.2.node
+  return (t1.1, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+
+def cp.SegmentTree.searchProdRight {M : Type} {F : Type} [Inhabited M] [Cpp.AdlCall2 "op" M M M] [Cpp.Invoke1 F M Bool] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) (l : Int) (f : F) : Cpp.M (Int × (cp.SegmentTree M)) := do
+  Cpp.tick
+  let mut n := self.n
+  let mut n_node := self.n_node
+  let mut h_node := self.h_node
+  let mut node := self.node
+  let mut l := l
+  let mut f := f
+  let t1 ← cp.SegmentTree.search_prod_right_impl (F := F) (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)) l f
+  f := t1.2.1
+  n := t1.2.2.n
+  n_node := t1.2.2.n_node
+  h_node := t1.2.2.h_node
+  node := t1.2.2.node
+  return (t1.1, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
+
+def cp.SegmentTree.searchProdLeft {M : Type} {F : Type} [Inhabited M] [Cpp.AdlCall2 "op" M M M] [Cpp.Invoke1 F M Bool] [Cpp.StaticCall "e" M M] (self : (cp.SegmentTree M)) (r : Int) (f : F) : Cpp.M (Int × (cp.SegmentTree M)) := do
+  Cpp.tick
+  let mut n := self.n
+  let mut n_node := self.n_node
+  let mut h_node := self.h_node
+  let mut node := self.node
+  let mut r := r
+  let mut f := f
+  let t1 ← cp.SegmentTree.search_prod_left_impl (F := F) (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)) r f
+  f := t1.2.1
+  n := t1.2.2.n
+  n_node := t1.2.2.n_node
+  h_node := t1.2.2.h_node
+  node := t1.2.2.node
+  return (t1.1, (⟨n, n_node, h_node, node⟩ : (cp.SegmentTree M)))
 
 end Proofs.Cpp.Gen

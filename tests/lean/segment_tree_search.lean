@@ -43,4 +43,8 @@ def main : IO Unit := do
       let f : Pred := ⟨k, mono⟩
       let some ((r, _), _) := (cp.SegmentTree.search_prod_right st a f).run 0 | throw (IO.userError "right failed")
       let some ((l, _), _) := (cp.SegmentTree.search_prod_left st a f).run 0 | throw (IO.userError "left failed")
-      IO.println s!"{r} {l}"
+      let some ((legacyR, _), _) := (cp.SegmentTree.searchProdRight st a f).run 0 |
+        throw (IO.userError "legacy right failed")
+      let some ((legacyL, _), _) := (cp.SegmentTree.searchProdLeft st a f).run 0 |
+        throw (IO.userError "legacy left failed")
+      IO.println s!"{r} {l} {legacyR} {legacyL}"

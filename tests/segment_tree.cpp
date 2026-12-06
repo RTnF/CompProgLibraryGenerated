@@ -57,6 +57,14 @@ template <class M, class Gen> void run(std::mt19937 &rng, Gen value) {
   }
 }
 
+struct AtMost {
+  long long limit;
+  explicit AtMost(long long limit) : limit(limit) {}
+  AtMost(const AtMost &) = delete;
+  AtMost(AtMost &&) = delete;
+  bool operator()(cp::MonoidMax<long long> x) & { return x.x <= limit; }
+};
+
 int main() {
   std::mt19937 rng(20261119);
   run<cp::MonoidMax<long long>>(rng, [&] { return (long long)(rng() % 21) - 10; });
@@ -64,8 +72,15 @@ int main() {
   run<cp::MonoidMul<long long>>(rng, [&] { return (long long)(rng() % 3) - 1; });
   cp::SegmentTree<cp::MonoidMax<long long>> empty;
   assert(empty.product_all().x == cp::MonoidMax<long long>::e().x);
+  assert(empty.allProduct().x == cp::MonoidMax<long long>::e().x);
   assert(empty.product(0, 0).x == cp::MonoidMax<long long>::e().x);
   assert(empty.search_prod_right(0, [](cp::MonoidMax<long long>) { return true; }) == 0);
   assert(empty.search_prod_left(0, [](cp::MonoidMax<long long>) { return true; }) == 0);
+  using MaxM = cp::MonoidMax<long long>;
+  cp::SegmentTree<MaxM> st(std::vector<MaxM>{MaxM(1), MaxM(3), MaxM(2)});
+  assert(st.searchProdRight(0, AtMost(2)) == 1);
+  assert(st.searchProdLeft(3, AtMost(2)) == 2);
+  assert(st.search_prod_right(0, AtMost(2)) == 1);
+  assert(st.search_prod_left(3, AtMost(2)) == 2);
   return 0;
 }

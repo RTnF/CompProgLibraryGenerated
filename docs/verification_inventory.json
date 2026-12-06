@@ -28174,7 +28174,7 @@
     },
     {
       "source": "experiments/library3/cpp/SegmentTree/SegmentTree.hpp",
-      "source_sha256": "85ae144eba4db6bc3daf858ddce66ddcbce2b738ffc38030623ed29e3a82f649",
+      "source_sha256": "10123fabecd2338f8e2cec12cfa51ae6cfb00ae2f31964457fd66a7ba25e76c4",
       "series": "experiments/library3",
       "kind": "header",
       "purpose_hint": "セグメント木 based on ACL",
@@ -28190,288 +28190,486 @@
           "line": 9,
           "declaration": "SegmentTree",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXRecordDecl",
           "line": 9,
           "declaration": "class SegmentTree definition",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 15,
           "declaration": "referenced n 'int'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 15,
           "declaration": "referenced n_node 'int'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 15,
           "declaration": "referenced h_node 'int'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 16,
           "declaration": "referenced node 'vector<M>'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 17,
           "declaration": "referenced update 'void (int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 20,
           "declaration": "SegmentTree<M> 'void ()' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 21,
           "declaration": "SegmentTree<M> 'void (int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 22,
           "declaration": "SegmentTree<M> 'void (const vector<M> &)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 39,
           "declaration": "set 'void (int, M)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 49,
           "declaration": "get 'M (int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 58,
           "declaration": "product 'M (int, int)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 81,
           "declaration": "allProduct 'M ()' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
-            "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "review": "ported",
+            "bug": "fixed",
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "FunctionTemplateDecl",
-          "line": 91,
+          "line": 96,
           "declaration": "searchProdRight",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
-          "line": 91,
+          "line": 96,
           "declaration": "searchProdRight 'int (int, F)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "FunctionTemplateDecl",
-          "line": 127,
+          "line": 132,
           "declaration": "searchProdLeft",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
-          "line": 127,
+          "line": 132,
           "declaration": "searchProdLeft 'int (int, F)' implicit-inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/segment_tree/segment_tree.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SegmentTree.lean",
+            "Proofs/Cpp/SegmentTree.lean",
+            "tests/segment_tree.cpp",
+            "tests/diff/segment_tree.py",
+            "tests/test_segment_tree_search.py",
+            "tests/test_library3_rest_original.py",
+            "tests/imports/library3_rest_original.cpp",
+            "docs/segment_tree.md",
+            "docs/agent/fixes.md"
+          ]
         }
       ],
       "declaration_scan": {
@@ -28486,15 +28684,15 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": null,
+      "verification_target": "library/segment_tree/segment_tree.hpp",
       "status": {
-        "review": "pending",
-        "bug": "unknown",
-        "cpp_tested": false,
-        "common_translator": false,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "review": "ported",
+        "bug": "fixed",
+        "cpp_tested": true,
+        "common_translator": true,
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [
         "experiments/library3/cpp/Verify/PointAddRangeSum.test.cpp",
@@ -28503,7 +28701,22 @@
       "duplicate_candidates": [
         "experiments/library/cpp/segment_tree/segment_tree.hpp"
       ],
-      "byte_identical_sources": []
+      "byte_identical_sources": [],
+      "evidence": [
+        "Proofs/Cpp/Gen/SegmentTree.lean",
+        "Proofs/Cpp/SegmentTree.lean",
+        "tests/segment_tree.cpp",
+        "tests/diff/segment_tree.py",
+        "tests/test_segment_tree_search.py",
+        "tests/test_library3_rest_original.py",
+        "tests/imports/library3_rest_original.cpp",
+        "docs/segment_tree.md",
+        "docs/agent/fixes.md"
+      ],
+      "review_notes": [
+        "原本の全APIを同じテンプレートの公開クラスに実装。全積の空木と検索の旧名も生成モデル・Leanで検証。",
+        "原本と公開版を全APIで比較し、構築子3種の空木、非空での更新・区間積・検索をASan/UBSanで検査。"
+      ]
     },
     {
       "source": "experiments/library3/cpp/Template/MMTemplate.cpp",

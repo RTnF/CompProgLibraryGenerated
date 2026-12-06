@@ -269,7 +269,7 @@ const/mutableの両targetで旧scalar memory/binding/slotと既存scalar読取�
 
 ## 2026-11-19: SegmentTree の空木の全積
 
-`experiments/library/cpp/segment_tree/segment_tree.hpp` は要素数 0 のときに空の配列の `node[1]` を読んでいた。2026-12-06 に原本と公開版を修正し、空木の `product_all()` は単位元を返すようにした。旧版の `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の `allProduct()` にも同じ範囲外読み取りが残る。
+`experiments/library/cpp/segment_tree/segment_tree.hpp` と `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` は要素数 0 のときに空の配列の `node[1]` を読んでいた。2026-12-06 に両原本と公開版を修正し、空木の `product_all()` と `allProduct()` は単位元を返すようにした。
 
 ## 2026-11-20: LazySegmentTree の `n = 0` での `product_all` と、余りの葉への作用（前提に含める、未修正）
 
@@ -293,10 +293,10 @@ const/mutableの両targetで旧scalar memory/binding/slotと既存scalar読取�
 
 ## 2026-12-02: library3 の GraphL・GraphM・SegmentTree・CumulativeSum2D（旧版、公開版で回避）
 
-`experiments/library3/cpp` の旧版を公開部品と比べた（`tests/test_library3_rest_original.py`）。旧版のソースは変えず、公開版（新版の原本の移植）が次を回避している。
+`experiments/library3/cpp` の旧版を公開部品と比べた（`tests/test_library3_rest_original.py`）。2026-12-02 の比較で見つかった差と、その後の修正を以下に記録する。
 
 - `Graph/GraphL.hpp` の `NEGATIVE_CYCLE = numeric_limits<Cost>::min()`: `bellmanFord` の 2 段目で負閉路から届く頂点を `min()` にした後、その頂点から出る負の辺の緩和 `dist[e.from] + e.cost` が符号付き整数の溢れ（未定義動作）になる。例: 辺 `0→1 (-1)`, `1→0 (-1)`, `1→2 (-1)` で `bellmanFord(0)`（UBSan が報告）。公開版 `ListGraph` は新版と同じく `min() >> 2`、`UNREACHABLE` も `max() >> 2` を使う（値が違うので、比較テストは名前を対応させる）。
 - `Graph/GraphL.hpp`・`Graph/GraphM.hpp` の `static const Cost UNREACHABLE = ...;`（クラス内の初期化子だけで定義がない）: `vector<Cost>(n, UNREACHABLE)` などの ODR 使用でリンクに失敗する（`-O1` の g++ で `undefined reference to GraphM<long>::UNREACHABLE`）。公開版はクラス外で定義する。
 - `Graph/GraphM.hpp`・`WarshallFloyd.hpp` の親の行列は対角だけ初期化され、元の辺の親が `-1` のままなので、最後の一歩が元の辺の最短路を `getShortestPath` が空で返す（新版にもあった不具合で、公開版 `MatrixGraph` で修正済み、`docs/agent/fixes.md` 2026-11-25）。
 - `Graph/Lowlink.hpp` は新版と同じく平行辺の橋を誤判定する（公開版で修正済み、`docs/agent/fixes.md`）。
-- 旧版 `SegmentTree/SegmentTree.hpp` の `allProduct()` は `n = 0` で範囲外を読む。新版の原本と公開版は2026-12-06に修正済み。旧版・新版・公開版の `CumulativeSum2D` は、行数と列数が正であることを前提とする。
+- 旧版 `SegmentTree/SegmentTree.hpp` の `allProduct()` は `n = 0` で範囲外を読んでいた。2026-12-06 に修正した。旧版・新版・公開版の `CumulativeSum2D` は、行数と列数が正であることを前提とする。

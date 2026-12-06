@@ -10,11 +10,11 @@ tests = ["tests/segment_tree.cpp"]
 sanitizers = true
 spec = "docs/segment_tree.md"
 standard = "c++23"
-source_sha256 = "0cc8948b0979f5eddc0dcf69704034a4e9ca8e6517271d15dea66d459f9d5b0c"
+source_sha256 = "055918088eda3934630a925921c7ec94c03ab8e353a33ff943d56e0fb9f36071"
 public_declarations = ["ClassTemplateDecl:SegmentTree"]
 
 [diff]
 instances = [{ M = "cp::MonoidMax<long long>" }, { M = "cp::MonoidMin<long long>" }, { M = "cp::MonoidMul<long long>" }]
 cases = "tests/diff/segment_tree.py"
 bindings = ["monoid"]
-calls = ["SegmentTree.init_0", "SegmentTree.init_int", "SegmentTree.init_vec", "SegmentTree.set_", "SegmentTree.get_", "SegmentTree.product", "SegmentTree.product_all"]
+calls = ["SegmentTree.init_0", "SegmentTree.init_int", "SegmentTree.init_vec", "SegmentTree.set_", "SegmentTree.get_", "SegmentTree.product", "SegmentTree.product_all", "SegmentTree.allProduct"]
