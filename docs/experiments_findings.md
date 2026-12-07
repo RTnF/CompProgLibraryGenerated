@@ -300,3 +300,7 @@ const/mutableの両targetで旧scalar memory/binding/slotと既存scalar読取�
 - `Graph/GraphM.hpp`・`WarshallFloyd.hpp` の親の行列は対角だけ初期化され、元の辺の親が `-1` のままなので、最後の一歩が元の辺の最短路を `getShortestPath` が空で返す（新版にもあった不具合で、公開版 `MatrixGraph` で修正済み、`docs/agent/fixes.md` 2026-11-25）。
 - `Graph/Lowlink.hpp` は新版と同じく平行辺の橋を誤判定する（公開版で修正済み、`docs/agent/fixes.md`）。
 - 旧版 `SegmentTree/SegmentTree.hpp` の `allProduct()` は `n = 0` で範囲外を読んでいた。2026-12-06 に修正した。旧版・新版・公開版の `CumulativeSum2D` は、行数と列数が正であることを前提とする。
+
+## 2026-12-07 座標圧縮の入力と出力
+
+`array/sort_util.hpp` と旧版 `Array/SortUtil.hpp` の `compress(x, unzip, offset)` は、`x` と `unzip` に同じ vector を渡すと、重複を除いた後も元の長さで `x` を読み取る。`{2, 2, 1}` を両方に渡した例ではコンテナの範囲外読み取りを AddressSanitizer で確認した。ユーザーが承認した呼び出しの契約では `x` と `unzip` は別の vector を参照する。 [公開仕様](sort_util.md)

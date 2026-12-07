@@ -1,12 +1,19 @@
 # 作業引き継ぎ
 
+## 2026-12-07 ソート補助の原本と二部マッチング
+
+- 新版原本 `experiments/library/cpp/array/sort_util.hpp` の移植を更新中。出力付き座標圧縮は入力と出力が異なる vector という承認済み契約。安定ソートのモデル手数に作業用メモリ不足時の `O(n log² n)` を反映し、狭義弱順序の同値なキー、任意の添字変換、圧縮の汎用型について Lean 証明を追加した。公開 C++、テンプレート先行 include、生成モデル照合は通過済み。逆置換・逆添字ソート・圧縮で保持する vector の要素数の上界も型検査した。ローカルのビルド時間は `benchmarks/local/sort-util-build/timing.txt` に記録。公開全件検証のログは `/tmp/cplg-sort-unit-full.log`、台帳の再生成ログは `/tmp/cplg-sort-space-statements.log`。 [C++ 標準草案](https://eel.is/c++draft/stable.sort)
+- 二部マッチングの `AugmentProof.lean` は生成された `augment` の停止、成功時にマッチ数が1増えること、失敗時に相手配列を保持すること、走査前後の辺カーソルを使った手数上界を型検査済み。`LayerLoopProof.lean` は生成された幅優先探索の停止と、増加路が見つからないときの探索済み集合の閉性を示す。`LayerMaximumProof.lean` は同じ判定から任意の実行可能なマッチングの辺数が現在のマッチ数以下であることを示す。これらは `.cache/wip/bipartite_matching/` にあり、公開入口のループとの接続と段数上界は作業中。
+- 二部マッチングの `LayerCostProof.lean` と `LayerReachProof.lean` は生成された幅優先探索の手数上界と、探索で見つけた距離ごとの交互歩道の存在を示す。`AugmentPhaseProof.lean` は1回の深さ優先探索フェーズでマッチ数が減らず、手数が `2 + 6 * 左頂点数 + 3 * 辺数` 以下であることを示す。フェーズを補助関数へ抽出した生成モデルと C++ の公開入口は204ケースで同じ相手配列を返した。 `BlockingProgress.lean` は層を1つ進む残余辺だけの経路を遮断した後に同じ長さの増加路が残らないことを示す。深さ優先探索が遮断を満たすことと全体の段数上界を接続する作業は残る。
+- ソート補助は公開103部品の全件検証に成功し、独立カーネルで59,829宣言を確認した。
+- 累積和 `651184d2dd15e61e9ff42da655371203b407d7c3` の本番 CI は push から13分36秒で成功。配布 ZIP の103ヘッダーを同コミットとバイト照合済み。 [CI](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/47710614682) [配布](https://github.com/RTnF/CompProgLibraryGenerated/releases/tag/headers)
+
 ## 2026-12-07 累積和の既定型復元
 
 - 新版の原本 `experiments/library/cpp/array/cumulative_sum.hpp` に揃えて公開版2クラスの既定型を `std::int64_t` に変更。生成モデルの本体はバイト一致。保持要素数と2次元問合せの直接和の定理と、既定型の C++ 回帰および具体化 `std::int64_t` の差分を登録。証明台帳は累積和の新規宣言のみ追加。103部品の全件検証に成功し、独立カーネルで59,820宣言を確認。ログは `/tmp/cplg-cumulative-default-full.log`。
 - 旧版 `experiments/library3/cpp/SegmentTree/SegmentTree.hpp` の移植を `1307ade2cb3fc039f637e3ac6d7d35fe17ead1d5` で `main` へ push。CI と配布は12分29秒で完了し、ZIP の103ヘッダーが同コミットとバイト単位で一致。 [CI](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/47703243750) [配布](https://github.com/RTnF/CompProgLibraryGenerated/releases/tag/headers)
 - ユーザーは二部最大マッチングで左右の頂点数と0始まりの辺列を受け取り、両側の相手配列（未マッチは `-1`）を返す仕様を承認。空の部と重複辺を許す。反復版 Hopcroft–Karp、目標時間 `O((V + E)√V)`、追加領域 `O(V + E)`。
 - 承認済みの入口を `.cache/wip/bipartite_matching/BipartiteMatching.hpp` に実装し、公開入口から生成モデルと C++ を204ケース照合。`RowsProof.lean` の `make_rows_spec` で辺列から隣接リストへの変換が辺の順序と重複を保持し、`1 + 2 * nLeft + 2 * edges.size` tick で終了することを証明した。探索本体・最大性・全体計算量を生成モデルへ接続してから公開する。
-- 二部マッチングの `StackProof.lean` の `flip_path_stack` は、増加路を表すスタックから生成された `flip_path` が左右の相手配列を整合させ、マッチ数を正確に1増やし、`1 + path.size` tick で終了することを証明。`Cursor.lean` は辺を読むたびに未検査の辺数が1減ることを証明。`AugmentProof.lean` はスタック不変条件と辺の残数を探索ループに接続中。
 
 ## 2026-12-07 旧版 SegmentTree の全件検証中に進めた作業
 

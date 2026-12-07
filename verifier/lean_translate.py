@@ -4258,8 +4258,8 @@ class Fn:
                     self.emit(line)
                 return True
             # std::stable_sort(v.begin(), v.end(), [&](E a, E b) { return e; }): a stable merge sort by the
-            # comparator, O(n log n) comparisons. The comparator must be a lambda whose body is one return of a
-            # pure expression over its parameters and captured variables.
+            # comparator. Budget the standard's O(n log² n) fallback. The comparator must be a lambda
+            # whose body is one return of a pure expression over its parameters and captured variables.
             lam = strip(args[2])
             if lam.get("kind") != "LambdaExpr":
                 raise Unsupported("std::stable_sort comparator other than a lambda")
@@ -4286,7 +4286,7 @@ class Fn:
             self.scopes.pop()
             if pre:
                 raise Unsupported("std::stable_sort comparator with calls or steps")
-            self.emit(f"Cpp.tickN (Cpp.sortCost {cur}.size)")
+            self.emit(f"Cpp.tickN (Cpp.sortCost {cur}.size * (Nat.log2 {cur}.size + 1))")
             for line in self.assign_lines(target, f"(Cpp.stableSortBy (fun {names[0]} {names[1]} => {cmp}) {cur})"):
                 self.emit(line)
             return True

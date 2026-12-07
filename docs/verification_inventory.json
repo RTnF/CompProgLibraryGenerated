@@ -3303,7 +3303,7 @@
           "template_instantiation_review": "pending",
           "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
             "cpp_tested": true,
             "common_translator": true,
@@ -3312,14 +3312,11 @@
             "published": true
           },
           "evidence": [
-            "library/array/sort_util.hpp",
-            "library/array/sort_util.toml",
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
             "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
             "docs/sort_util.md"
-          ],
-          "review_notes": [
-            "2026-10-08: Only the instantiation T = int is published as cp::inv_perm (library/inv_perm.hpp). Proofs.InvPermCall.inv_perm_correct proves, for v.size() < 2^31 with all entries in [0,size) and pairwise distinct, termination, the inverse array (inv[v[j]] = j, untouched targets stay -1, see inv_perm_spec), the work and space bounds, that v is kept and that the result root moves to the caller's scope. Assert failures on violated preconditions are not proved to stop the program, and other caller objects unchanged is not stated. Only the standard axioms are used.",
-            "2026-10-24: Current references follow the merged sort_util header, metadata, test, documentation and generated model. Historical notes are retained; this reference repair does not upgrade the partial review or extend the Lean proof to other template instantiations."
           ]
         },
         {
@@ -3329,7 +3326,7 @@
           "template_instantiation_review": "pending",
           "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "partial",
+            "review": "ported",
             "bug": "unknown",
             "cpp_tested": true,
             "common_translator": true,
@@ -3338,14 +3335,11 @@
             "published": true
           },
           "evidence": [
-            "library/array/sort_util.hpp",
-            "library/array/sort_util.toml",
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
             "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
             "docs/sort_util.md"
-          ],
-          "review_notes": [
-            "2026-10-08: Only the instantiation T = int is published as cp::inv_perm (library/inv_perm.hpp). Proofs.InvPermCall.inv_perm_correct proves, for v.size() < 2^31 with all entries in [0,size) and pairwise distinct, termination, the inverse array (inv[v[j]] = j, untouched targets stay -1, see inv_perm_spec), the work and space bounds, that v is kept and that the result root moves to the caller's scope. Assert failures on violated preconditions are not proved to stop the program, and other caller objects unchanged is not stated. Only the standard axioms are used.",
-            "2026-10-24: Current references follow the merged sort_util header, metadata, test, documentation and generated model. Historical notes are retained; this reference repair does not upgrade the partial review or extend the Lean proof to other template instantiations."
           ]
         },
         {
@@ -3353,144 +3347,207 @@
           "line": 20,
           "declaration": "arg_sort",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 20,
           "declaration": "arg_sort 'vector<int> (const vector<T> &)'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 24,
           "declaration": "operator() 'auto (int, int) const' inline",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         },
         {
           "kind": "FunctionTemplateDecl",
           "line": 30,
           "declaration": "inv_arg_sort",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 30,
           "declaration": "inv_arg_sort 'vector<int> (const vector<T> &)'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         },
         {
           "kind": "FunctionTemplateDecl",
           "line": 38,
           "declaration": "compress",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 38,
           "declaration": "compress 'vector<T> (const vector<T> &, vector<T> &, int)'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
-            "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "review": "ported",
+            "bug": "confirmed",
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         },
         {
           "kind": "FunctionTemplateDecl",
           "line": 53,
           "declaration": "compress",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 53,
           "declaration": "compress 'vector<T> (const vector<T> &, int)'",
           "template_instantiation_review": "pending",
-          "verification_target": null,
+          "verification_target": "library/array/sort_util.hpp",
           "status": {
-            "review": "pending",
-            "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "review": "ported",
+            "bug": "confirmed",
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/SortUtil.lean",
+            "Proofs/Cpp/SortUtil.lean",
+            "tests/sort_util.cpp",
+            "tests/diff/sort_util.py",
+            "docs/sort_util.md"
+          ]
         }
       ],
       "declaration_scan": {
@@ -3505,21 +3562,32 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": null,
+      "verification_target": "library/array/sort_util.hpp",
       "status": {
-        "review": "pending",
-        "bug": "unknown",
-        "cpp_tested": false,
-        "common_translator": false,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "review": "ported",
+        "bug": "confirmed",
+        "cpp_tested": true,
+        "common_translator": true,
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [],
       "duplicate_candidates": [
         "experiments/library3/cpp/Array/SortUtil.hpp"
       ],
-      "byte_identical_sources": []
+      "byte_identical_sources": [],
+      "evidence": [
+        "Proofs/Cpp/Gen/SortUtil.lean",
+        "Proofs/Cpp/SortUtil.lean",
+        "tests/sort_util.cpp",
+        "tests/diff/sort_util.py",
+        "docs/sort_util.md"
+      ],
+      "review_notes": [
+        "Clangで原本11宣言の署名を照合。全5関数本体は名前空間と標準修飾を除いて一致する。",
+        "添字型と狭義弱順序の比較型を含む。出力付きcompressは入力と出力を別々のvectorとする契約。"
+      ]
     },
     {
       "source": "experiments/library/cpp/fps/convolution.hpp",

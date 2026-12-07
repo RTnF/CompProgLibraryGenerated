@@ -42,6 +42,11 @@ void test_inv_perm() {
     }
     // The example from the header comment.
     assert((cp::inv_perm(std::vector<int>{2, 4, 0, 1, 3}) == std::vector<int>{2, 3, 0, 4, 1}));
+    struct Index {
+        int value;
+        operator int() const { return value; }
+    };
+    assert((cp::inv_perm(std::vector<Index>{{2}, {0}, {1}}) == std::vector<int>{1, 2, 0}));
 }
 
 void test_compress() {
@@ -111,6 +116,14 @@ void test_arg_sort() {
     // other element types
     assert((cp::arg_sort(std::vector<std::string>{"b", "a", "b", ""}) == std::vector<int>{3, 1, 0, 2}));
     assert((cp::arg_sort(std::vector<double>{0.5, -1.0, 0.5}) == std::vector<int>{1, 0, 2}));
+    struct Record {
+        int key;
+        int serial;
+        bool operator<(const Record &other) const { return key < other.key; }
+    };
+    const std::vector<Record> records{{3, 8}, {3, 1}, {1, 9}, {5, 0}, {2, 7}};
+    assert((cp::arg_sort(records) == std::vector<int>{2, 4, 0, 1, 3}));
+    assert((cp::inv_arg_sort(records) == std::vector<int>{2, 3, 0, 4, 1}));
 }
 
 void test_sort_vector() {

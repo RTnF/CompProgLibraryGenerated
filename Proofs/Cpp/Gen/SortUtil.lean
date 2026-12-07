@@ -27,7 +27,7 @@ def cp.arg_sort {T : Type} [Inhabited T] [LT T] [DecidableLT T] (v : (Array T)) 
   let mut arg : (Array Int) := (Cpp.replicate t1 (0 : Int))
   Cpp.tickN arg.size
   arg := (Cpp.iota arg.size 0)
-  Cpp.tickN (Cpp.sortCost arg.size)
+  Cpp.tickN (Cpp.sortCost arg.size * (Nat.log2 arg.size + 1))
   arg := (Cpp.stableSortBy (fun a b => (decide ((Cpp.get v a) < (Cpp.get v b)))) arg)
   let t2 := arg
   Cpp.tickN t2.size

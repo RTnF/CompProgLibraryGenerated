@@ -10,7 +10,7 @@ tests = ["tests/sort_util.cpp"]
 sanitizers = true
 spec = "docs/sort_util.md"
 standard = "c++23"
-source_sha256 = "c865b9853956cabfbdc89103c60247b47dc0633b6211557f03d5371e3bb75c8c"
+source_sha256 = "f803721ec9fe19e1a8e86b3f27ddfe18503316ab6c7678e6319c5b9c5d3c5b97"
 public_declarations = ["FunctionTemplateDecl:arg_sort<vector>", "FunctionTemplateDecl:compress<vector>", "FunctionTemplateDecl:dedup_vector<vector>", "FunctionTemplateDecl:inv_arg_sort<vector>", "FunctionTemplateDecl:inv_perm<vector>", "FunctionTemplateDecl:sort_vector<vector>"]
 
 [diff]

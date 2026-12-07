@@ -31,7 +31,7 @@ template std::vector<int> inv_perm<int>(const std::vector<int> &);
 
 // Indices of v in sorted order (a stable sort: equal values keep their index order), e.g.
 // [3, 3, 1, 5, 2] -> [2, 4, 0, 1, 3]. Precondition: v.size() < 2^31; < is a strict weak order on T.
-// Time O(n log n) comparisons.
+// O(n log n) comparisons with enough extra memory, O(n log² n) otherwise.
 template <class T> std::vector<int> arg_sort(const std::vector<T> &v) {
   std::vector<int> arg(v.size());
   std::iota(arg.begin(), arg.end(), 0);
@@ -42,14 +42,14 @@ template <class T> std::vector<int> arg_sort(const std::vector<T> &v) {
 template std::vector<int> arg_sort<long long>(const std::vector<long long> &);
 
 // Where each index moves by the stable sort: the inverse of arg_sort(v), e.g. [3, 3, 1, 5, 2] -> [2, 3, 0, 4, 1].
-// Precondition: v.size() < 2^31. Time O(n log n).
+// Precondition: v.size() < 2^31. Has the same comparison bound as arg_sort.
 template <class T> std::vector<int> inv_arg_sort(const std::vector<T> &v) { return inv_perm(arg_sort(v)); }
 
 template std::vector<int> inv_arg_sort<long long>(const std::vector<long long> &);
 
 // Coordinate compression, e.g. [3, 3, 1, 5, 2] -> [2, 2, 0, 3, 1] + offset. unzip becomes the sorted distinct
 // values of x ([1, 2, 3, 5]); the result has the index of x[i] in unzip plus offset. Preconditions: x.size() < 2^31;
-// T is constructible from the index plus offset. Time O(n log n).
+// T is constructible from the index plus offset, and x and unzip refer to distinct vectors. Time O(n log n).
 template <class T> std::vector<T> compress(const std::vector<T> &x, std::vector<T> &unzip, int offset = 0) {
   int n = x.size();
   std::vector<T> cmp(n);
