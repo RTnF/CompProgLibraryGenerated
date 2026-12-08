@@ -1,6 +1,6 @@
 # group
 
-`cp::GroupSum<T = std::int64_t>`、`GroupMul<T = std::int64_t>`、`GroupAffine<T = std::int64_t>` を1ヘッダで提供する。原本は `experiments/library/cpp/algebraic_structure/group.hpp`。生成モデルは `Proofs/Cpp/Gen/Group.lean`、純粋モデルは `Proofs/Cpp/Lib/GroupMath.lean`、対応証明は `Proofs/Cpp/Group.lean`。作業ツリーでは新方式へ切替済みで、公開全体監査と全56部品の全件gateが成功した。push/release更新は未実施である。
+`cp::GroupSum<T = std::int64_t>`、`GroupMul<T = std::int64_t>`、`GroupAffine<T = std::int64_t>` を公開ヘッダ `library/algebraic_structure/group.hpp` で提供する。原本は `experiments/library/cpp/algebraic_structure/group.hpp`。生成モデルは `Proofs/Cpp/Gen/Group.lean`、純粋モデルは `Proofs/Cpp/Lib/GroupMath.lean`、対応証明は `Proofs/Cpp/Group.lean`。
 
 ## APIと動作
 
@@ -36,6 +36,8 @@ namespace/std名を修飾し、原本のllと同型のstd::int64_tを既定に�
 `tests/group.cpp` はテンプレート先行include・ASan/UBSan、整数境界、署名、コピーを数えるT、暗黙変換、qualified/hidden演算、doubleを含む元APIを検査する。`tests/diff/group.py` の共通非overflow領域で10整数型のC++/Lean差分を行う。static eはnativeと既定構築の差分、個別の対応定理で検査する。signed非単位元のAffine逆演算はconstruction回帰でも検査する。
 
 `tests/test_lean_model_construction.py` は公開ヘッダのfresh翻訳と公開証明・純粋モデルを直接組み合わせる。`test_group_apply_reference.py` は任意の入力値・初期tickについての適用定理と、等しい入力・順序を変えた入力の観測を確認する。const参照のC++型と引数コピーの検査はnative suiteに含む。
+
+原本のクラス、メンバー、hidden friend を含む30件の Clang 宣言を公開ヘッダと照合した。GCC の ASan/UBSan を使い、`int`・`double`・`long double` の各2,000件で原本と公開版を直接比較した。
 
 ## library3旧版との未解消差
 

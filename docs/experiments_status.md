@@ -8,7 +8,7 @@
 
 | 元ヘッダー | 状況 | 公開部品／残りの理由 |
 | --- | --- | --- |
-| algebraic_structure/group.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | 原本3クラスとqualified opを維持。全23入口の生成・値/停止/定数仕事量、群の法則・論理セル上界を証明。単体cpp/10型bridge、公開全体監査・全56部品gate成功。浮動小数（float/double/long double）の各演算の丸め誤差と法則からのずれも証明（2026-12-02） |
+| algebraic_structure/group.hpp | 済（新方式、公開・CI 確認済） | 原本の3クラスと公開版のqualified opを維持。全23入口の生成・値・停止・定数仕事量、群の法則・論理セル上界、浮動小数の丸め誤差を証明。原本30宣言とASan/UBSan付きの6,000ケースを公開版と照合し、台帳更新後に公開103部品の全件検証に成功（2026-12-07）。詳細は `docs/group.md` |
 | algebraic_structure/monoid.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | `monoid`。Mul/Max/Min全3クラス、public x・値/default/e・hidden/qualified opと元のstd::int64_t既定型・任意Tを保持。純粋モデルの結合則・範囲条件付き単位元・停止・O(1)仕事量/追加領域、型ごとの数値traitsと機械翻訳を用意。旧専用証明を撤去し共有補題とテスト参照を分離。浮動小数のMulの丸め誤差・結合のずれと、無限大を含むMax/Minの単位元を証明（2026-12-02）。全56部品・313検査と固定仕様・Lean再生126module・独立kernel44069宣言が成功。実|
 | algebraic_structure/monoid_lazy.hpp | 済（新方式、公開・CI 確認済、2026-12-02 の全件 gate と CI で再確認） | 元の4ファミリー・汎用 `apply<M>` と旧公開の平坦な API を維持。構築・更新・合成の値と停止を生成モデルで検証 |
 | array/cumulative_sum.hpp | 済（新方式） | `cumulative_sum`。原本の既定型 `std::int64_t`、1次元・2次元両クラスと全メソッドを維持。可換加法モノイドで構築と累積和、可換群で区間和を証明。差分テストは `long long`・`int`・`std::int64_t`（`docs/cumulative_sum.md`） |
@@ -39,7 +39,7 @@
 | number_theory/is_prime.hpp | 済 | `library/number_theory/is_prime.hpp`（`mul_mod_u64`・`pow_mod_u64`・`mr_base`・`mr_witness`・`is_prime`）。`__uint128_t` は 2 倍法で置き換えた。素数は常に `true`（無条件）、`true` なら素数は仮説 `MRWitnessSet`（公表済みの計算。未証明）の下で証明 |
 | number_theory/factorize.hpp | 済（新方式） | 2026-11-22: `library/number_theory/factorize.hpp`（`factorize`・`factorize_count`・`divisors` を元の型と同じ結果で公開。ラムダを関数 `factorize_f`・`factorize_rho`・`divisors_dfs` に、`in::factorize` を `factorize_unsorted` にした）。積・昇順・連長圧縮・約数の正しさ（素数性と約数の完全性は `is_prime` と同じ前提 `MRWitnessSet` のもと）と `O(n)` 時間を証明。前提 `n >= 1`（`docs/experiments_findings.md`）。変更点は `docs/factorize.md` |
 | number_theory/floor_sum.hpp | 済 | `floor_sum`, `floor_sum_unsigned`, `safe_mod`。2026-11-10に「元のソースからの変更」を文書化（元ヘッダーと同一の生成モデルを毎回照合） |
-| random/xorshift.hpp | 済 | `xorshift` |
+| random/xorshift.hpp | 一部 | `xorshift` の構築と `get()` は公開済み。整数区間生成と浮動小数生成の5メソッドは移植途中。 [対象範囲](xorshift.md) |
 | segment_tree/binary_indexed_tree.hpp | 済 | `fenwick_tree`（クラス。構築子 3 種、`sum(r)`、`sum(l, r)`、`add`。可換加法モノイド・群で証明。差分テストの具体化は `long long` と `int`） |
 | segment_tree/segment_tree.hpp | 済（新方式、2026-11-19） | `segment_tree`（クラス `SegmentTree<M>` 全体: 構築子3種・`set`・`get`・`product`・`product_all`・`search_prod_right`・`search_prod_left`。元の本体のまま、任意のモノイド `M` と任意の述語について結果・停止・計算量を証明。空木の全積は原本と公開版で単位元に修正（2026-12-06、`docs/segment_tree.md`）。`segtree_sum` は同じ原本から和だけを切り出した旧部品で、整理は未了 |
 | segment_tree/lazy_segment_tree.hpp | 済（新方式、2026-11-20） | `lazy_segment_tree`（クラス `LazySegmentTree<M, F>` 全体: 構築子3種・`set`・`get`・`product`・`product_all`・`update(idx, f)`・`update(l, r, f)`・`search_prod_right`/`left`。元の任意のモノイドと作用のオブジェクトの木のまま。`M`・`F` は汎用の `Act` で証明し、差分テストは `monoid_lazy` の `RangeAddRangeSum`・`RangeSetRangeSum`。`docs/lazy_segment_tree.md`） |
@@ -96,7 +96,7 @@
 - （解消済み 2026-12-02）旧`library3`の`Group`/`Mapping`/`Monoid`の元のAPI（public field、`ide`/`compose`、`apply<U>`、`e().x - x`）を `cp::library3` の部品 `group_library3`・`mapping_library3`・`monoid_library3` として元のまま検証・公開した。
 
 - 型 `T` を `long long` に固定: なし（`run_length`・`bellman_ford`・`dijkstra` も 2026-10-12 にテンプレート化済み。`monoid_lazy` もテンプレート化済み。入れ子の構造体の平らな形は下の「構造を変えている」に残る）。
-- 機能を落としている、または構造を変えている: なし。解消済み（2026-12-02）: `interval`（元の `constexpr` と入出力演算子を復元）、 `Tree`（`tree.hpp` がクラス全体を公開、`tree_root` などの CSR 版は追加の部品）、`bellman_ford`・`dijkstra`（`ListGraph` のメンバーとして元の本体・`NEGATIVE_CYCLE`・`priority_queue` のまま公開、CSR 版は追加の部品）、`floyd_warshall`（`MatrixGraph` が負の辺と親を持つ）、`mat_mul`（`square_matrix` がクラス全体）、`segtree_sum`（`segment_tree` が任意のモノイドのクラス全体）、`monoid_lazy`（証明は任意の `T` で、元の入れ子 API を公開）。
+- 機能を落としている、または構造を変えている: `xorshift` は整数区間生成と浮動小数生成の5メソッドが未移植。解消済み（2026-12-02）: `interval`（元の `constexpr` と入出力演算子を復元）、 `Tree`（`tree.hpp` がクラス全体を公開、`tree_root` などの CSR 版は追加の部品）、`bellman_ford`・`dijkstra`（`ListGraph` のメンバーとして元の本体・`NEGATIVE_CYCLE`・`priority_queue` のまま公開、CSR 版は追加の部品）、`floyd_warshall`（`MatrixGraph` が負の辺と親を持つ）、`mat_mul`（`square_matrix` がクラス全体）、`segtree_sum`（`segment_tree` が任意のモノイドのクラス全体）、`monoid_lazy`（証明は任意の `T` で、元の入れ子 API を公開）。
 - （解消済み 2026-11-19）`segment_tree`: 元の `SegmentTree<M>` のクラス全体（構築子 3 種・`set`・`get`・`product`・`product_all`・`search_prod_right`・`search_prod_left`、任意のモノイド `M`）を新方式で公開した。
 
 - （解消済み 2026-11-11）入力範囲を狭めていた `segment_tree_beats` の公開版（`4*n` を `8*n+8` に変え、長さと子添字を32-bit intのまま計算）は公開を取り下げた。新方式で再公開するときは元の範囲を保つ。
