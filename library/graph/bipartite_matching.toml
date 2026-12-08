@@ -1,0 +1,19 @@
+name = "bipartite_matching"
+source = "graph/bipartite_matching.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.BipartiteMatching"
+proof = "Proofs/Cpp/BipartiteMatching.lean"
+model = "Proofs/Cpp/Gen/BipartiteMatching.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/bipartite_matching.cpp"]
+sanitizers = true
+spec = "docs/bipartite_matching.md"
+standard = "c++23"
+source_sha256 = "32302d0a637e511d5956a47b6f23bd0398c8329fe8f3e2ff201a76cf19bbc571"
+public_declarations = ["FunctionDecl:bipartite_matching", "FunctionDecl:bipartite_matching_detail::alternating_layers", "FunctionDecl:bipartite_matching_detail::augment", "FunctionDecl:bipartite_matching_detail::augment_phase", "FunctionDecl:bipartite_matching_detail::flip_path", "FunctionDecl:bipartite_matching_detail::make_rows", "FunctionDecl:bipartite_matching_detail::scan_layer_row", "FunctionDecl:bipartite_matching_detail::seed_layers", "FunctionDecl:bipartite_matching_detail::solve"]
+
+[diff]
+instances = [{}]
+calls = ["bipartite_matching"]
+cases = "tests/diff/bipartite_matching.py"

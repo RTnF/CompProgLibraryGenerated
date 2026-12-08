@@ -1,11 +1,57 @@
 # 作業引き継ぎ
 
+## 2026-12-08 Xor64 の対数の表引き分岐
+
+- `.cache/wip/xorshift_original_review/LogGeneralArithmetic.lean` は、補償和で最初の大きな丸め誤差が相殺されることを示した。`LogBinary64Rounding.lean` は、その証明が使う丸め条件を有限の二進64ビットモデルから導く。
+- `LogReducedArgument.lean` は FMA と分離演算の縮約誤差を `2^-56` 以下に抑える。分離版は最初の `z - chi` の厳密性を仮定する。`LogReducedPolynomial.lean` と `LogPolynomialEvaluation.lean` は、縮約多項式の解析誤差と演算順に沿った丸め誤差を合わせて `2 * 2^-53` 以下に抑える。
+- `LogTableBranch.lean` の2定理は、表引き分岐の算術について、縮約・表・指数・最初の表値加算に必要な条件の下で、結果が非正で絶対誤差が `60 * 2^-53` 以下になることを示す。依存公理は `propext`、`Classical.choice`、`Quot.sound`。ビット操作による指数と表番号の取り出し、表の各条件との接続、1付近の分岐、対象バイナリの演算順との対応が残る。 [glibc 2.36 の対数実装](https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/sysdeps/ieee754/dbl-64/e_log.c)
+- `check_glibc_log_table.cpp` は全表区間の端付近と区間内の乱数を使った290,640件を、ローカル glibc 2.39 の `log` とビット比較した。AVX2・FMA・FMA4 を無効にした実行は分離演算モデルと、既定の実行は縮約だけを FMA にしたモデルと全件一致した。逆のモデルはそれぞれ1件異なった。CI の Bookworm イメージ上での照合はこれから。
+
+## 2026-12-08 Xor64 の平方根の丸めと glibc 定数表
+
+- `.cache/wip/xorshift_original_review/Binary64Gap.lean` は隣り合う非負表現値の間隔を下側の指数から導いた。指数が切り替わる境界と非正規数の境界を含む。`Binary64Spacing.lean` は `[0, 16)` における最近接表現値との距離を `8 * 2^-53` 以下に抑え、平方根の IEC 60559 最近接丸め契約から必要な誤差上界を導いた。`GeneratedNormalError.lean` はこの定理を使い、平方根に独立の数値誤差条件を要求する代わりに最近接丸めを仮定する。生成証明と種0の証明を再型検査した。
+- `LogSeries.lean` から `GlibcLogCertificates.lean` までで、glibc 2.36 の対数表128件の誤差がそれぞれ `2^-66` 以下、分割した `log 2` の和の誤差が `2^-84` 以下であることを Lean で証明した。`LogRangeReduction.lean` は表、指数、縮約引数、残る丸めの上界を組み合わせて `60 * 2^-53` 以下を導く。独立の有理数検査では、128区間で `|z / c - 1| < 1/256`、8,576組で指数項と表値の加算の表現が厳密であることも確認した。`log` の全入力保証には、C の各分岐で必要な算術上界と1付近の符号の証明が残る。 [glibc 2.36 の対数定数](https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/sysdeps/ieee754/dbl-64/e_log_data.c) [対数本体](https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/sysdeps/ieee754/dbl-64/e_log.c)
+- `check_sincos_constants.py` は110行の正弦・余弦表と `π/2` の分割定数を有理数の区間で検査した。`CosRangeReduction.lean` は `|x| ≤ 2^-27` の分岐で `1` を返す場合の誤差と、象限の変換および角度のずれを誤差上界へ合成する定理を証明した。一般分岐での浮動小数演算の証明は残る。 [glibc 2.36 の余弦本体](https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/sysdeps/ieee754/dbl-64/s_sin.c) [正弦・余弦表](https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/sysdeps/ieee754/dbl-64/sincostab.c)
+- 円周率と対数を追加した候補監査をローカルで実行した。Mathlib と依存パッケージは2,551モジュール。Lean カーネル再生と独立カーネルの348,103宣言が通過した。候補記録は `.cache/wip/xorshift_original_review/mathlib_audit_candidate.json`、実行ログは `/tmp/cplg-xor-mathlib-audit-candidate.log`。公開 CI は GCC 13.3.0 の Bookworm イメージを使用し、手元の差分試験は glibc 2.39 で実施した。CI 上の増分測定とランタイムとの対応確認が残る。
+
+## 2026-12-08 Xor64 の生成モデルに正規乱数の精度証明を接続
+
+- `.cache/wip/xorshift_original_review/NormalArithmetic.lean` は二進64ビットによる角度・平方根の引数・最後の積の丸め誤差を証明した。角度の証明は Mathlib の円周率の前後20桁の評価を使う。
+- `GeneratedNormalError.lean` の `generated_normal_error` は C++ から生成した `get_normal()` に対する定理。非零の種と `NormalLibmAccuracy` の下で、厳密な二つの乱数に対する Box–Muller 式からの絶対誤差が `10^-6` 以下、状態更新が2回、手数が8 tick。精度条件は、対象範囲の `log` が非正かつ絶対誤差 `60 * 2^-53` 以下、`sqrt` が `16 * 2^-53` 以下、`cos` が `8 * 2^-53` 以下。`GeneratedNormalZero.lean` は種0の正の無限大と状態0を標準関数の特殊値の契約から証明する。両定理の依存公理は `propext`、`Classical.choice`、`Quot.sound`。
+- `check_normal_contract.cpp` は GCC 13.3 の glibc 2.39 環境で縮約と数学組込みを切って実行し、種0と、非零の116,384件について結果・状態・各精度条件を照合した。四倍精度の参照との観測最大値は `2^-53` 単位で `log` が31.9978、`sqrt` が7.99907、`cos` が0.50263。最終出力は最大約 `1.054e-8`。公開に向けて対象ランタイムでの一様誤差保証、標準呼出しの正準宣言の特定、Mathlib の追加監査が残る。 [glibc の精度方針](https://sourceware.org/glibc/manual/2.39/html_node/Errors-in-Math-Functions.html)
+- `verification/ListModules.lean` で生成側と証明側を合わせた import 閉包を取得した。全3,814モジュールのうち、現行監査にない Mathlib と依存パッケージのモジュールは592件。差分は `/tmp/cplg-xor-normal-mathlib-new.log`。追加監査と CI の増分実測が必要。
+- `probe_math_declarations.py` の Clang 試作は、同じ AST で `<cmath>` の型指定付き参照と候補の7参照の宣言 ID が一致することを確認した。別定義の `extern "C" log` を与えた試験でも宣言 ID が一致するため、リンク先の数学ライブラリの同一性はこの方法の検査範囲に含まれない。平方根の最近接丸めから誤差を導く `Binary64Gap.lean` と `Binary64Spacing.lean` は型検査調整中。
+
+## 2026-12-08 Xor64 の全ヘッダ生成と区間補間
+
+- `.cache/wip/xorshift_original_review/weighted_candidate.hpp` は幅がオーバーフローする場合に `(1 - unit) * lo + unit * hi` を評価する。試作変換器 `lean_translate_binary64.py` は構築子と6メソッドを `WeightedCandidate.lean` に生成する。有限の値を有理数で表し、無限大と NaN を区別する。符号付きゼロと NaN ペイロードは数値モデルでは区別しない。 `MagnitudeSearch.lean` は `std::nextafter` が使う直前値の探索を証明した。
+- `GeneratedUnit.lean` は引数なしの生成結果と状態更新を単位区間のモデルへ接続した。`WeightedSpec.lean` は有限で昇順の端点に対して区間指定版が半開区間に収まり、状態を1回進めて7 tick 以下で止まることを示す。正規乱数の生成式は `log`・`sqrt`・`cos` の解釈を引数に取り、状態を2回進めて8 tick で止まる。`NormalDomain.lean` は種が非零なら2つの丸めた乱数がともに `[2^-65, 1]` に収まることを生成モデルの状態更新から証明した。
+- `OverflowInterpolation.lean` は幅がオーバーフローするなら端点の符号が逆であり、重み付き補間の各演算が有限に収まることを示す。`GeneratedIntervalError.lean` は、補正後の結果と `lo + (draw / 2^64) * (hi - lo)` の絶対誤差を、上端とその直前値の差および次の算術誤差の大きい方で抑える。幅が有限な場合の算術誤差は `(|lo| + 10 * (hi - lo)) * 2^-53 + 7 * 2^-1075`、幅がオーバーフローする場合は `8 * 2^-53 * (|lo| + |hi|) + 5 * 2^-1075`。有限の幅で最終加算だけがオーバーフローする場合も定理に含む。依存公理は `propext`、`Classical.choice`、`Quot.sound`。
+- 区間指定試作は非正規数、隣接値、幅と最終加算のオーバーフローを含む1,090件で、C++ と生成モデルの出力・状態が一致し、有理数で計算した誤差が上界に収まった。C++ 原本比較は ASan/UBSan で通過し、ptrace 環境では LeakSanitizer を無効にした。既存の Vector・Polygon の生成結果はバイト一致。正式な翻訳規則への移植、正規乱数の数学関数の一様誤差条件、Mathlib の輸入範囲の監査が残る。
+
+## 2026-12-08 Xor64 の二進64ビット境界と正規乱数
+
+- `.cache/wip/xorshift_original_review/full_candidate.hpp` に原本の構築子と6メソッドをそろえた。原本の浮動小数コードは、区間幅がオーバーフローする有限区間と上端へ丸められる入力を持つ。試作は幅のオーバーフロー時に `std::lerp` へ切り替え、上端に達したら `std::nextafter(hi, lo)` を返す。正規乱数は丸めた単位区間の値を直接使い、元の出力と2回の状態更新を保つ。種0の正の無限大も比較対象に含めた。`compare_full.cpp` は ASan/UBSan で成功。通常域、非正規数、隣接値、最大有限値をまたぐ区間と無作為10,000種を検査した。 [C++ の線形補間](https://eel.is/c++draft/c.math.lerp) [次の表現可能値](https://en.cppreference.com/cpp/numeric/math/nextafter)
+- `Binary64.lean` は非正規数の格子丸め、符号付きオーバーフロー、有限の結果の丸め誤差を型検査した。GCC が計算した加減乗除12,480件と Lean の有理数モデルが数値として一致した。`AdjacentBinary64.lean` は有限値のビット順序に対応する単調性と、正負・ゼロの直前の値を証明。`FiniteInterval.lean` は有限の下端と上端に対して直前の値が存在し、有限や無限大の中間値を半開区間内に収め、すでに区間内の表現可能値を保持することを証明した。
+- `RawUnit.lean` は引数なしの補正前の単位区間値の相対誤差を `3 * 2^-53` 以下に抑えた。`NormalError.lean` は対数・平方根・余弦と各演算の誤差条件から、固定した2つの乱数に対する Box–Muller 式の絶対誤差が `10^-6` 以下になることを証明した。glibc 2.39 上の `check_normal_error.cpp` は116,384件で四倍精度の参照と照合し、観測した最大絶対誤差は約 `1.054e-8`。glibc の表は試験で観測した値なので、全入力の誤差条件を満たす根拠には使っていない。 [glibc 2.39 の精度表](https://www.sourceware.org/glibc/manual/2.39/html_node/Errors-in-Math-Functions.html)
+
+## 2026-12-08 二部マッチングの登録と原本調査
+
+- 承認済みの `cp::bipartite_matching` を `library/graph/bipartite_matching.hpp` に追加し、TOML・生成モデル・テスト・仕様・固定仕様台帳を登録した。固定仕様は60定理・122宣言を追加し、既存宣言の変更・削除は0件。
+- 生成幅優先探索の距離と候補マッチングとの差の積を左頂点数で抑えた。生成DFSでは右の相手を更新するたびに旧距離が下がり、同じ長さの経路が残るならその右の相手はフェーズ中ずっと一致する。実際の走査済み辺とスタックを使い、その経路も遮断されることを証明した。探索済み条件、最短距離の伸び、残りのマッチ数の上界を生成ソルバーに接続し、成功フェーズ数を `2 * (Nat.sqrt L + 1)` 以下に抑えた。
+- `Proofs/Cpp/BipartiteMatching.lean` の `bipartite_matching_spec` と `bipartite_matching_time` は、公開入口の停止・最大性・手数上界を示す。補助領域は幅・深さ優先探索のループ境界で辺と戻り値を含め `E + 6L + R` 要素以下。テストは総当たりと比較する5,000件、左右各10万頂点の長い増加路、生成モデルと左右の相手配列を比較する204件。公開形式の対象検査と104ヘッダーの配布ZIP展開先でのコンパイルに成功した。104部品の全件検証で276検査が成功し、独立カーネルで61,258宣言を検査した。ログは `/tmp/cplg-matching-full.log` と `/tmp/cplg-matching-audit.log`。追加6 Lean モジュールの合計は約64秒で、計測は `benchmarks/local/bipartite-matching-build/timing.txt`。作業ツリー上の登録で、まだ push していない。
+- 原本 `random/xorshift.hpp` の公開版から5メソッドが欠けている。整数2メソッドは `.cache/wip/xorshift_original_review/IntegerProof.lean` で生成モデル上の範囲・毎回1状態更新・2 tick を型検査し、5,000種で原本および全幅の独立参照と ASan/UBSan 比較した。`Nonzero.lean` は状態更新の単射性と非零保存を型検査済み。浮動小数の上端丸めと種0の正規生成を再現し、`docs/experiments_findings.md` と違反一覧に記録した。二進64ビットの実験用変換器 `lean_translate_double.py` と `UnitDoubleSpec.lean` は、引数なしの補正候補を生成モデルへ接続し、結果が `[0, 1)` で手数が2 tickになることを型検査した。`UnitDoubleModel.lean` は絶対誤差を `2^-51` で抑える。試作の C++ は原本との9,098件の比較で補正すべき上端以外の結果と状態を保持し、既存の Vector・Polygon のモデル再生成はバイト一致。`IntervalDoubleModel.lean` は指数を制限しない純粋モデル上の区間生成の誤差と、上端の直前の値へ丸めるときの範囲を証明した。二進64ビットの指数境界と正規メソッドの検証、試作の正式な翻訳規則への移植が残る。
+- `group.hpp` の原本照合と全件検証の結果を手書き台帳にも反映した。原本台帳の137件と5テストを再確認した。台帳と文書は作業ツリーにある。
+
 ## 2026-12-07 ソート補助の原本と二部マッチング
 
 - 新版原本 `experiments/library/cpp/array/sort_util.hpp` の移植を更新中。出力付き座標圧縮は入力と出力が異なる vector という承認済み契約。安定ソートのモデル手数に作業用メモリ不足時の `O(n log² n)` を反映し、狭義弱順序の同値なキー、任意の添字変換、圧縮の汎用型について Lean 証明を追加した。公開 C++、テンプレート先行 include、生成モデル照合は通過済み。逆置換・逆添字ソート・圧縮で保持する vector の要素数の上界も型検査した。ローカルのビルド時間は `benchmarks/local/sort-util-build/timing.txt` に記録。公開全件検証のログは `/tmp/cplg-sort-unit-full.log`、台帳の再生成ログは `/tmp/cplg-sort-space-statements.log`。 [C++ 標準草案](https://eel.is/c++draft/stable.sort)
 - 二部マッチングの `AugmentProof.lean` は生成された `augment` の停止、成功時にマッチ数が1増えること、失敗時に相手配列を保持すること、走査前後の辺カーソルを使った手数上界を型検査済み。`LayerLoopProof.lean` は生成された幅優先探索の停止と、増加路が見つからないときの探索済み集合の閉性を示す。`LayerMaximumProof.lean` は同じ判定から任意の実行可能なマッチングの辺数が現在のマッチ数以下であることを示す。これらは `.cache/wip/bipartite_matching/` にあり、公開入口のループとの接続と段数上界は作業中。
 - 二部マッチングの `LayerCostProof.lean` と `LayerReachProof.lean` は生成された幅優先探索の手数上界と、探索で見つけた距離ごとの交互歩道の存在を示す。`AugmentPhaseProof.lean` は1回の深さ優先探索フェーズでマッチ数が減らず、手数が `2 + 6 * 左頂点数 + 3 * 辺数` 以下であることを示す。フェーズを補助関数へ抽出した生成モデルと C++ の公開入口は204ケースで同じ相手配列を返した。 `BlockingProgress.lean` は層を1つ進む残余辺だけの経路を遮断した後に同じ長さの増加路が残らないことを示す。深さ優先探索が遮断を満たすことと全体の段数上界を接続する作業は残る。
-- ソート補助は公開103部品の全件検証に成功し、独立カーネルで59,829宣言を確認した。
+- ソート補助は公開103部品の全件検証に成功し、独立カーネルで59,829宣言を確認した。`f28757c9885282328e911b83c0285e273d87ab76` を push し、全18ジョブと配布が12分35秒で成功。配布 ZIP の103ヘッダーが同コミットとバイト単位で一致。 [CI](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/47842952053) [配布](https://github.com/RTnF/CompProgLibraryGenerated/releases/tag/headers)
+- ソート補助の CI 中に新版原本 `experiments/library/cpp/algebraic_structure/group.hpp` と公開版を再照合した。原本30宣言、`int`・`double`・`long double` 計6,000件の ASan/UBSan 比較、公開 C++ とモデル照合、原本台帳137件と台帳テスト5件が成功。台帳追記後に公開103部品の全件再検証にも成功した。未コミットの変更はこの原本の台帳行と文書を含む。全件検証のログは `/tmp/cplg-group-inventory-full.log`。
+- 二部マッチングの `VerifiedPublicProof.lean` の `bipartite_matching_spec` は、入力辺の範囲と生成モデルの燃料条件下で、公開入口の停止、左右の相手配列の整合性、辺列に対する最大性を示す。Lean の型検査に成功し、依存公理は `propext`、`Classical.choice`、`Quot.sound`。`RowsCountProof.lean` で隣接リストの総要素数が入力辺数と一致し、`LayerSuffixLinkProof.lean` で幅優先探索が返した層に沿う増加路の存在を確認した。`AugmentFailureProof.lean` が単一の深さ優先探索の失敗の意味を、`PhaseProgressProof.lean` が生成されたフェーズでのマッチ数の増加を証明する。
+- `WorkspaceProof.lean` は幅・深さ優先探索のループ境界で作業配列と相手配列を含めて `E + 6 * 左頂点数 + 右頂点数` 要素以下であることを示す。公開登録の残件は、生成コードが各フェーズで最短増加路を遮断することと、最大マッチ数との差を使った平方根の段数上界を接続すること。
 - 累積和 `651184d2dd15e61e9ff42da655371203b407d7c3` の本番 CI は push から13分36秒で成功。配布 ZIP の103ヘッダーを同コミットとバイト照合済み。 [CI](https://github.com/RTnF/CompProgLibraryGenerated/actions/runs/47710614682) [配布](https://github.com/RTnF/CompProgLibraryGenerated/releases/tag/headers)
 
 ## 2026-12-07 累積和の既定型復元

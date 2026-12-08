@@ -29,481 +29,751 @@
           "kind": "ClassTemplateDecl",
           "line": 4,
           "declaration": "GroupSum",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXRecordDecl",
           "line": 4,
           "declaration": "class GroupSum definition",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 5,
           "declaration": "referenced _x 'T'",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 8,
           "declaration": "GroupSum<T> 'void (T)' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 9,
           "declaration": "GroupSum<T> 'void ()' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 10,
           "declaration": "x 'T () const' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 11,
           "declaration": "referenced e 'GroupSum<T> ()' static implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 12,
           "declaration": "friend_undeclared op 'GroupSum<T> (const GroupSum<T> &, const GroupSum<T> &)' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 15,
           "declaration": "inv 'GroupSum<T> () const' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "ClassTemplateDecl",
           "line": 18,
           "declaration": "GroupMul",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXRecordDecl",
           "line": 18,
           "declaration": "class GroupMul definition",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 19,
           "declaration": "referenced _x 'T'",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 22,
           "declaration": "GroupMul<T> 'void (T)' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 23,
           "declaration": "GroupMul<T> 'void ()' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 24,
           "declaration": "x 'T () const' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 25,
           "declaration": "referenced e 'GroupMul<T> ()' static implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 26,
           "declaration": "friend_undeclared op 'GroupMul<T> (const GroupMul<T> &, const GroupMul<T> &)' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 29,
           "declaration": "inv 'GroupMul<T> () const' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "ClassTemplateDecl",
           "line": 33,
           "declaration": "GroupAffine",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXRecordDecl",
           "line": 33,
           "declaration": "class GroupAffine definition",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 34,
           "declaration": "referenced _a 'T'",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "FieldDecl",
           "line": 34,
           "declaration": "referenced _b 'T'",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 37,
           "declaration": "GroupAffine<T> 'void (T, T)' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXConstructorDecl",
           "line": 38,
           "declaration": "GroupAffine<T> 'void ()' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 39,
           "declaration": "a 'T () const' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 40,
           "declaration": "b 'T () const' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 41,
           "declaration": "referenced e 'GroupAffine<T> ()' static implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "FunctionDecl",
           "line": 42,
           "declaration": "friend_undeclared op 'GroupAffine<T> (const GroupAffine<T> &, const GroupAffine<T> &)' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 45,
           "declaration": "inv 'GroupAffine<T> () const' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         },
         {
           "kind": "CXXMethodDecl",
           "line": 46,
           "declaration": "apply 'T (const T &) const' implicit-inline",
-          "template_instantiation_review": "pending",
-          "verification_target": null,
+          "template_instantiation_review": "generic_model",
+          "verification_target": "library/algebraic_structure/group.hpp",
           "status": {
-            "review": "pending",
+            "review": "ported",
             "bug": "unknown",
-            "cpp_tested": false,
-            "common_translator": false,
-            "lean_proved": false,
-            "include_verified": false,
-            "published": false
-          }
+            "cpp_tested": true,
+            "common_translator": true,
+            "lean_proved": true,
+            "include_verified": true,
+            "published": true
+          },
+          "evidence": [
+            "Proofs/Cpp/Gen/Group.lean",
+            "Proofs/Cpp/Group.lean",
+            "Proofs/Cpp/Lib/GroupMath.lean",
+            "tests/group.cpp",
+            "tests/diff/group.py",
+            "tests/test_group_apply_reference.py",
+            "docs/group.md"
+          ]
         }
       ],
       "declaration_scan": {
@@ -518,15 +788,15 @@
       },
       "problem_url": null,
       "ignored_driver": false,
-      "verification_target": null,
+      "verification_target": "library/algebraic_structure/group.hpp",
       "status": {
-        "review": "pending",
+        "review": "ported",
         "bug": "unknown",
-        "cpp_tested": false,
-        "common_translator": false,
-        "lean_proved": false,
-        "include_verified": false,
-        "published": false
+        "cpp_tested": true,
+        "common_translator": true,
+        "lean_proved": true,
+        "include_verified": true,
+        "published": true
       },
       "including_drivers": [
         "experiments/library/cpp/verify/point_add_range_sum.test.cpp",
@@ -538,7 +808,20 @@
         "experiments/library3/cpp/AlgebraicStructure/Group.hpp",
         "experiments/library3/cpp/AlgebraicStructure/Monoid.hpp"
       ],
-      "byte_identical_sources": []
+      "byte_identical_sources": [],
+      "evidence": [
+        "Proofs/Cpp/Gen/Group.lean",
+        "Proofs/Cpp/Group.lean",
+        "Proofs/Cpp/Lib/GroupMath.lean",
+        "tests/group.cpp",
+        "tests/diff/group.py",
+        "tests/test_group_apply_reference.py",
+        "docs/group.md"
+      ],
+      "review_notes": [
+        "Clangで原本30宣言が公開版に対応することを確認。既定型・委譲構築・hidden friend・applyのconst参照を保持。",
+        "int・double・long doubleの各2,000件で原本と公開版をASan/UBSan付きで比較。整数除算・任意型の論理領域と浮動小数の丸め誤差はdocs/group.mdを参照。"
+      ]
     },
     {
       "source": "experiments/library/cpp/algebraic_structure/monoid.hpp",
