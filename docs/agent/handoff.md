@@ -6,6 +6,10 @@
 - 第8弾の承認（4件すべて）: nearest_smaller と largest_rectangle、rollback_union_find（unite/same/size/root、snapshot/rollback、経路圧縮なし）、eulerian_trail（有向・無向、頂点列と辺番号列、なければ存在しないことを返す、Hierholzer の明示スタック）、形式的冪級数 inv/log/exp（ニュートン法と NTT、O(n log n)）。順序は nearest_smaller → rollback_union_find → eulerian_trail → 形式的冪級数。
 - `library/array/nearest_smaller.hpp`。`Proofs/Cpp/NearestSmaller.lean` 1 ファイル。左右は、処理順から添字への写像 `p` を引数にした共通の補題で証明した。
 
+- nearest_smaller を push（777eb93、CI 48427066152）。全体ゲートは 114 部品で成功。
+- rollback_union_find: `Proofs/Cpp/RollbackUnionFind.lean` 1 ファイル（`WeightedUnionFind` の補題を使う）。
+- eulerian_trail: `Proofs/Math/EulerMath.lean`（グラフの補題）と `Proofs/Cpp/EulerianTrail.lean`。有向・無向は次数の差の測り方だけが違う共通の補題で示す。道がないことは、次数の条件と連結性の必要性から示す。
+
 ## 2026-12-10 第7弾: bitwise_convolution（第7弾の最後）
 
 - `library/fps/bitwise_convolution.hpp`（zeta/möbius、Walsh–Hadamard、OR/AND/XOR 畳み込みの 8 関数）。`Proofs/Math/BitwiseMath.lean`（約 2 秒）、`Proofs/Cpp/BitwiseConvolution.lean`（約 8 秒）。

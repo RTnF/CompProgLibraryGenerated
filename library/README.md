@@ -7,7 +7,7 @@
 | `algebraic_structure/` | `group`, `monoid`, `monoid_lazy` |
 | `array/` | `cumulative_sum`, `doubling`, `element_count`, `inversion_count`, `lis`, `mo_order`, `nearest_smaller`, `search_util`, `sliding_window`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum`, `wavelet_matrix` |
 | `fps/` | `bitwise_convolution`, `convolution`, `lagrange_interpolation` |
-| `graph/` | `bellman_ford`, `bfs01`, `bipartite_matching`, `csr_build`, `dijkstra`, `floyd_warshall`, `kruskal`, `lowlink`, `prim`, `scc`, `topological_sort`, `two_sat` |
+| `graph/` | `bellman_ford`, `bfs01`, `bipartite_matching`, `csr_build`, `dijkstra`, `eulerian_trail`, `floyd_warshall`, `kruskal`, `lowlink`, `prim`, `scc`, `topological_sort`, `two_sat` |
 | `interval/` | `interval`, `interval_union` |
 | `modint/` | `combination`, `dynamic_modint`, `mod61`, `modint` |
 | `number/` | `extrema`, `gauss`, `ratio`, `square_matrix`, `xor_basis` |
@@ -17,7 +17,7 @@
 | `set/` | `binary_trie` |
 | `string/` | `aho_corasick`, `lcp_array`, `manacher`, `prefix_function`, `rolling_hash`, `run_length`, `suffix_array`, `z_algorithm` |
 | `tree/` | `centroid_decomposition`, `hld`, `tree_ancestor`, `tree_arc_costs`, `tree_arcs`, `tree_distance`, `tree_edges`, `tree_find_root`, `tree_full_dp`, `tree_height`, `tree_lca_same_depth`, `tree_order`, `tree_path`, `tree_root` |
-| `union_find/` | `union_find`, `weighted_union_find` |
+| `union_find/` | `rollback_union_find`, `union_find`, `weighted_union_find` |
 
 利用例: `#include "library/segment_tree/fenwick_tree.hpp"`。リポジトリルートを include path に指定する。テンプレートを先行includeする検査は、現在も `experiments/library/cpp/template/small_template.hpp` を使う。テンプレート自身の原本検証は継続中。
 

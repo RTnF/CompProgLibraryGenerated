@@ -473,3 +473,6 @@ import Proofs.Cpp.LagrangeInterpolation
 import Proofs.Math.BitwiseMath
 import Proofs.Cpp.BitwiseConvolution
 import Proofs.Cpp.NearestSmaller
+import Proofs.Cpp.RollbackUnionFind
+import Proofs.Math.EulerMath
+import Proofs.Cpp.EulerianTrail

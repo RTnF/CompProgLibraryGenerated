@@ -1,0 +1,18 @@
+name = "rollback_union_find"
+source = "union_find/rollback_union_find.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.RollbackUnionFind"
+proof = "Proofs/Cpp/RollbackUnionFind.lean"
+model = "Proofs/Cpp/Gen/RollbackUnionFind.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/rollback_union_find.cpp"]
+sanitizers = true
+spec = "docs/rollback_union_find.md"
+standard = "c++23"
+source_sha256 = "63294c891606aaafcf1b7ee7dbefd1c7d205354b98ef5afd630df85abe4117bf"
+public_declarations = ["CXXRecordDecl:RollbackUnionFind"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/rollback_union_find.py"

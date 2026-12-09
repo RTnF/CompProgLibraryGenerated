@@ -1,0 +1,19 @@
+name = "eulerian_trail"
+source = "graph/eulerian_trail.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.EulerianTrail"
+proof = "Proofs/Cpp/EulerianTrail.lean"
+model = "Proofs/Cpp/Gen/EulerianTrail.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/eulerian_trail.cpp"]
+sanitizers = true
+spec = "docs/eulerian_trail.md"
+standard = "c++23"
+source_sha256 = "481b915b4af67a4275e6bae591a56feac9d1344e59f8e6b70bbcfac8c650899c"
+public_declarations = ["FunctionDecl:eulerian_walk", "FunctionDecl:eulerian_trail_directed", "FunctionDecl:eulerian_trail_undirected"]
+
+[diff]
+instances = [{}]
+calls = ["eulerian_trail_directed", "eulerian_trail_undirected"]
+cases = "tests/diff/eulerian_trail.py"
