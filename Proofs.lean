@@ -168,6 +168,8 @@ import Proofs.Math.InversionMath
 import Proofs.Cpp.InversionCount
 import Proofs.Math.DiscreteLogMath
 import Proofs.Cpp.DiscreteLog
+import Proofs.Math.WaveletMath
+import Proofs.Cpp.WaveletMatrix
 import Proofs.Math.KruskalMath
 import Proofs.Cpp.Hld
 import Proofs.Math.HldMath

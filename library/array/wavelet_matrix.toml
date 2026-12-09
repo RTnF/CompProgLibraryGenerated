@@ -1,0 +1,23 @@
+name = "wavelet_matrix"
+source = "array/wavelet_matrix.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.WaveletMatrix"
+proof = "Proofs/Cpp/WaveletMatrix.lean"
+model = "Proofs/Cpp/Gen/WaveletMatrix.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/wavelet_matrix.cpp"]
+sanitizers = true
+spec = "docs/wavelet_matrix.md"
+standard = "c++23"
+source_sha256 = "19d4185b23ea4497313a7eeebf78a907c93e0a2e8948104f24ec48e7c26512d1"
+public_declarations = ["ClassTemplateDecl:WaveletMatrix"]
+
+[diff]
+instances = [
+  { B = "30", case_args = "30" },
+  { B = "3", case_args = "3" },
+  { B = "62", case_args = "62" },
+  { B = "1", case_args = "1" },
+]
+cases = "tests/diff/wavelet_matrix.py"

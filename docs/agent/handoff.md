@@ -1,5 +1,13 @@
 # 作業引き継ぎ
 
+## 2026-12-09 第6弾: wavelet_matrix
+
+- `library/array/wavelet_matrix.hpp`（`template <int B = 30> struct WaveletMatrix`、`count_less`/`count`/`kth_smallest`）。`Proofs/Math/WaveletMath.lean`（`lv`・`rank`・`level_step`）、`Proofs/Cpp/WaveletMatrix.lean`（`WInv`、`init_spec`、`count_less_spec`、`count_spec`、`kth_smallest_spec`）。ファイル全体で約7秒。
+- 構築の証明は段ごとの不変条件 `OInv`、0 を数えるループ `Z1`、安定な分割のループ `Z2`（`z2_zero`/`z2_one`/`z2_done`）を独立の補題にして、mvcgen の各ケースは補題の適用だけにした。
+- `decide (…) = true` が `simpa` で落ちないとき（Decidable インスタンスの違い）は `of_decide_eq_true`/`of_decide_eq_false` を使う。
+- 2回目の呼び出しが ∀ の下に残る（`count` が `count_less` を2回呼ぶ）ときは、`simp only [WP.bind]` の後に `Triple.iff.mp (f_wp …)` を手で当てる。
+- 差分テストは長さ 12 以下（モデルの行の書き込みが行長に比例するため）。
+
 ## 2026-12-09 第6弾: discrete_log
 
 - inversion_count を push（767721e、CI 48217203991 成功 11 分、106 部品）。
