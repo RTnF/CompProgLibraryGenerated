@@ -476,3 +476,5 @@ import Proofs.Cpp.NearestSmaller
 import Proofs.Cpp.RollbackUnionFind
 import Proofs.Math.EulerMath
 import Proofs.Cpp.EulerianTrail
+import Proofs.Math.FpsMath
+import Proofs.Cpp.FormalPowerSeries

@@ -3706,8 +3706,8 @@ class Fn:
         m = re.fullmatch(r"const\s+(\w+)<(.*)>", qual)
         cname, given = m.group(1), split_args(m.group(2))
         info = self.tr.classes.get(cname)
-        template = next((d for d in self.tr.decls if d.get("kind") == "ClassTemplateDecl" and d.get("name") == cname),
-                        None)
+        template = next((d for decls in (self.tr.decls, *(decls for decls, _ in self.tr.external)) for d in decls
+                         if d.get("kind") == "ClassTemplateDecl" and d.get("name") == cname), None)
         if info is None or template is None or len(given) > len(info.tparams):
             raise Unsupported(f"static local of {qual}")
         params = [p for p in inner(template) if p.get("kind") in ("TemplateTypeParmDecl", "NonTypeTemplateParmDecl")]
@@ -4970,12 +4970,13 @@ class Translator:
                 values[name] = ty
         return names, values, constraints
 
-    def inline_template_static_constants(self):
+    def inline_template_static_constants(self, decls=None):
         """`static const T NAME;` in a class template with the out-of-line definition
         `template <...> const T C<...>::NAME = e;` becomes the static member function `T NAME() { return e; }` of the
         model (one step per use); its uses call it."""
+        decls = self.decls if decls is None else decls
         members = {}
-        for node in self.decls:
+        for node in decls:
             if node.get("kind") != "ClassTemplateDecl":
                 continue
             rec = next((c for c in inner(node) if c.get("kind") == "CXXRecordDecl" and c.get("completeDefinition")), None)
@@ -5000,7 +5001,7 @@ class Translator:
         if not members:
             return
         kept = []
-        for node in self.decls:
+        for node in decls:
             if node.get("kind") == "VarDecl" and node.get("previousDecl") in members and len(inner(node)) >= 1:
                 rec, c = members.pop(node["previousDecl"])
                 init = [x for x in inner(node) if x.get("kind") != "NestedNameSpecifier"]
@@ -5015,7 +5016,7 @@ class Translator:
                 self.static_constant_methods.add(node["previousDecl"])
                 continue
             kept.append(node)
-        self.decls[:] = kept
+        decls[:] = kept
 
     def collect_constant(self, node):
         """Direct literals and fully initialized fixed arrays of direct literals."""
@@ -5219,6 +5220,7 @@ class Translator:
 
     def collect(self):
         for decls, data in self.external:
+            self.inline_template_static_constants(decls)
             for node in decls:
                 if node.get("lean_cpp_name"):
                     raise Unsupported("dependency functions in child namespaces")
@@ -5266,6 +5268,16 @@ class Translator:
                             del self.order[mark:]
                         finally:
                             self.source_bytes = main_source
+                elif kind == "VarTemplateDecl" and self.dependency_templates:
+                    mark = len(self.order)
+                    main_source, self.source_bytes = self.source_bytes, data
+                    try:
+                        self.collect_function(self.var_template_function(node), [])
+                    finally:
+                        self.source_bytes = main_source
+                    for _, item in self.order[mark:]:
+                        self.external_items.add(id(item))
+                        self.item_sources[id(item)] = data
                 elif kind == "FunctionTemplateDecl" and node.get("name") in ("operator<<", "operator>>"):
                     continue   # stream operators of a dependency are outside the models (docs/translation.md)
                 elif kind == "FunctionTemplateDecl" and self.dependency_templates:

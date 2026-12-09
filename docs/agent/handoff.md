@@ -9,6 +9,7 @@
 - nearest_smaller を push（777eb93、CI 48427066152）。全体ゲートは 114 部品で成功。
 - rollback_union_find: `Proofs/Cpp/RollbackUnionFind.lean` 1 ファイル（`WeightedUnionFind` の補題を使う）。
 - eulerian_trail: `Proofs/Math/EulerMath.lean`（グラフの補題）と `Proofs/Cpp/EulerianTrail.lean`。有向・無向は次数の差の測り方だけが違う共通の補題で示す。道がないことは、次数の条件と連結性の必要性から示す。
+- formal_power_series: `Proofs/Math/FpsMath.lean`（多項式の `x^n` を法とする合同）と `Proofs/Cpp/FormalPowerSeries.lean`。変換器は、依存部品の変数テンプレート、クラステンプレートの静的定数、静的局所変数の型を扱うよう拡張した。`check_public --mode cpp --component X` は、依存部品も `--component` に並べないと `unknown dependency` で失敗する。
 
 ## 2026-12-10 第7弾: bitwise_convolution（第7弾の最後）
 
