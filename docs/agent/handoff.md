@@ -1,5 +1,12 @@
 # 作業引き継ぎ
 
+## 2026-12-10 第7弾: bitwise_convolution（第7弾の最後）
+
+- `library/fps/bitwise_convolution.hpp`（zeta/möbius、Walsh–Hadamard、OR/AND/XOR 畳み込みの 8 関数）。`Proofs/Math/BitwiseMath.lean`（約 2 秒）、`Proofs/Cpp/BitwiseConvolution.lean`（約 8 秒）。
+- 逆変換は、1 ビットのパスの可換性と逆から示す（包除原理の和は計算しない）。畳み込みは、乗法的な核を持つ変換の一般形 `transform_conv` から示す。
+- `xor_convolution` は `n` の逆元が要る（奇素数の `ModInt`）。`long long` では使えない。
+- `Proofs.Cpp.Gen.Modint` を import すると `Field` が衝突するので `_root_.Field` と書く。
+
 ## 2026-12-10 第7弾: lagrange_interpolation
 
 - `library/fps/lagrange_interpolation.hpp`（`Combination` に依存）。`Proofs/Math/LagrangeMath.lean`、`Proofs/Cpp/LagrangeInterpolation.lean`。

@@ -1,0 +1,24 @@
+name = "bitwise_convolution"
+source = "fps/bitwise_convolution.hpp"
+dependencies = ["modint"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.BitwiseConvolution"
+proof = "Proofs/Cpp/BitwiseConvolution.lean"
+model = "Proofs/Cpp/Gen/BitwiseConvolution.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/bitwise_convolution.cpp"]
+sanitizers = true
+spec = "docs/bitwise_convolution.md"
+standard = "c++23"
+source_sha256 = "6faef6a0768177dc572321bd353be68307ee96c0da4b3e4dfd9ee9299379c7a6"
+public_declarations = ["FunctionTemplateDecl:subset_zeta<vector>", "FunctionTemplateDecl:subset_mobius<vector>", "FunctionTemplateDecl:superset_zeta<vector>", "FunctionTemplateDecl:superset_mobius<vector>", "FunctionTemplateDecl:walsh_hadamard<vector>", "FunctionTemplateDecl:or_convolution<vector>", "FunctionTemplateDecl:and_convolution<vector>", "FunctionTemplateDecl:xor_convolution<vector>"]
+
+[diff]
+bindings = ["modint"]
+instances = [
+  { T = "long long", case_args = "i64" },
+  { T = "cp::ModInt<998244353u>", case_args = "mod" },
+]
+calls = ["subset_zeta", "subset_mobius", "superset_zeta", "superset_mobius", "walsh_hadamard", "or_convolution", "and_convolution", "xor_convolution"]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps", "Proofs.Cpp.CombinationOps"]
+cases = "tests/diff/bitwise_convolution.py"

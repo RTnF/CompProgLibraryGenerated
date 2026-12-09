@@ -6,7 +6,7 @@
 | --- | --- |
 | `algebraic_structure/` | `group`, `monoid`, `monoid_lazy` |
 | `array/` | `cumulative_sum`, `doubling`, `element_count`, `inversion_count`, `lis`, `mo_order`, `search_util`, `sliding_window`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum`, `wavelet_matrix` |
-| `fps/` | `convolution`, `lagrange_interpolation` |
+| `fps/` | `bitwise_convolution`, `convolution`, `lagrange_interpolation` |
 | `graph/` | `bellman_ford`, `bfs01`, `bipartite_matching`, `csr_build`, `dijkstra`, `floyd_warshall`, `kruskal`, `lowlink`, `prim`, `scc`, `topological_sort`, `two_sat` |
 | `interval/` | `interval`, `interval_union` |
 | `modint/` | `combination`, `dynamic_modint`, `mod61`, `modint` |
