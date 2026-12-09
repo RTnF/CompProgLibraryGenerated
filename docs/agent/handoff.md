@@ -1,5 +1,13 @@
 # 作業引き継ぎ
 
+## 2026-12-09 Aho-Corasick（第5弾の最後）
+
+- xorshift を push（88a5a58）。gate 104部品成功。
+- `library/string/aho_corasick.hpp`（クラス `cp::AhoCorasick`、整数列・文字列の構築と `count_all`）を公開。構築は `add`（1パターン挿入）・`link_row`（1行の補完と子の失敗リンク）・`link`（根の行＋BFS）に分割し、それぞれの仕様を証明。
+- Lean: `Proofs/Math/AhoCorasickMath.lean`、`Proofs/Cpp/AhoCorasickTrie.lean`（`Shape`・`add_spec`）、`AhoCorasickLink.lean`（`LInv`・`RInv`・`link_spec` で `Ready`）、`AhoCorasickCount.lean`（`count_all_spec`）、入口 `AhoCorasick.lean`（構築2種・`symbols`・文字列版、`Spec` の別名）。
+- while ループ内の別関数呼び出しは `Triple.iff.mp (wp_of_triple (fun t => spec ...)) s ?_` で処理し、仮定付きの仕様を mvcgen に渡さない。ループ燃料のため `link_spec` は `節点数 + 1 < fuel` を前提にする（構築の前提ではパターン長の合計 + 2 < fuel）。
+- 次: 第6弾の候補を仕様付きで提案し承認を待つ。
+
 ## 2026-12-09 xorshift の全メソッド公開（experiments 最後の1ファイル）
 
 - 二部マッチングを push（aaac35f, c439245）。CI 48184015983 成功、約14分半。

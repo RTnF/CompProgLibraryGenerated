@@ -14,7 +14,7 @@
 | `random/` | `xorshift` |
 | `segment_tree/` | `fenwick_tree`, `li_chao_tree`, `segtree_sum` |
 | `set/` | `binary_trie` |
-| `string/` | `lcp_array`, `manacher`, `prefix_function`, `rolling_hash`, `run_length`, `suffix_array`, `z_algorithm` |
+| `string/` | `aho_corasick`, `lcp_array`, `manacher`, `prefix_function`, `rolling_hash`, `run_length`, `suffix_array`, `z_algorithm` |
 | `tree/` | `hld`, `tree_ancestor`, `tree_arc_costs`, `tree_arcs`, `tree_distance`, `tree_edges`, `tree_find_root`, `tree_full_dp`, `tree_height`, `tree_lca_same_depth`, `tree_order`, `tree_path`, `tree_root` |
 | `union_find/` | `union_find`, `weighted_union_find` |
 
