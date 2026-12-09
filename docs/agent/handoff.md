@@ -1,5 +1,14 @@
 # 作業引き継ぎ
 
+## 2026-12-09 第6弾: discrete_log
+
+- inversion_count を push（767721e、CI 48217203991 成功 11 分、106 部品）。
+- `library/number_theory/discrete_log.hpp`（k ≤ 32 を直接、以降は BSGS。表は値·2^16+j を整列し `std::lower_bound`、最初の一致を冪乗で確かめる）。giant step は別関数 `discrete_log_giant`、冪乗は `discrete_log_pow`。
+- 証明: `Proofs/Math/DiscreteLogMath.lean`（周期性は gcd(m, x^k) の 2 倍化と totient、素因数分解なし）、`Proofs/Cpp/DiscreteLog.lean`。
+- 部分関数の呼び出しは `@[spec]` ではなく `mvcgen -trivial [f, pow_wp]` のように wp 形の仕様（`⦃fun t => Q.1 (結果) (t + 手数)⦄`、結果が非決定なら `⌜∀ r c, … → (Q.1 r c).down⌝`）を渡すと、呼び出しの後ろのループまで分解される。前提は `vcN.hx` などの副目標になる。
+- `mvcgen` の既定の後処理が `2 ^ 62` の比較で再帰上限に達するので `-trivial` を付け、`post.except` は `simp` で閉じる。
+- 差分テストで法を 2^31 付近にするとモデル評価が 589 秒かかった。10^6 までに抑えて 8 秒。
+
 ## 2026-12-09 第6弾（承認済み4件）: inversion_count
 
 - Aho-Corasick を push（cf4413d、CI 48206944818 成功 11 分、105 部品）。

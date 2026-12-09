@@ -1,0 +1,18 @@
+name = "discrete_log"
+source = "number_theory/discrete_log.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.DiscreteLog"
+proof = "Proofs/Cpp/DiscreteLog.lean"
+model = "Proofs/Cpp/Gen/DiscreteLog.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/discrete_log.cpp"]
+sanitizers = true
+spec = "docs/discrete_log.md"
+standard = "c++23"
+source_sha256 = "aee3a2345e7eb6d9369759625df93e6bd3f37a29246e8d3782f707e94ee60a4c"
+public_declarations = ["FunctionDecl:discrete_log_pow", "FunctionDecl:discrete_log_giant", "FunctionDecl:discrete_log"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/discrete_log.py"
