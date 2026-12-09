@@ -2,7 +2,8 @@
 # The whole of Mathlib does not fit the memory of the export tool, so this list names the areas the proofs use:
 # tactics, naturals and integers (primes, gcd, binomials, factorization, bit operations), ZMod, finite sums and
 # sets, lists, orders, polynomials over a field (roots), finite fields (Fermat, orders of elements), matrices over a
-# field (determinants of block-triangular matrices, rank), square roots of naturals, Euler's totient, list ranges.
+# field (determinants of block-triangular matrices, rank), square roots of naturals, Euler's totient, list ranges,
+# the real logarithm, cosine and square root with the bounds on pi (the binary64 Box-Muller error of xorshift).
 Mathlib.Tactic.Ring
 Mathlib.Tactic.NormNum
 Mathlib.Tactic.Linarith
@@ -31,3 +32,6 @@ Mathlib.Data.Nat.Sqrt
 Mathlib.Data.Nat.Totient
 Mathlib.Data.List.Range
 Mathlib.Data.List.Pairwise
+Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+Mathlib.Analysis.SpecialFunctions.Log.Basic
+Mathlib.Analysis.Real.Pi.Bounds

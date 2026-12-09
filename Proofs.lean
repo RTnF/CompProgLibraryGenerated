@@ -280,6 +280,11 @@ import Proofs.Cpp.VectorFill
 import Proofs.Cpp.VectorMax
 import Proofs.Cpp.VectorMin
 import Proofs.Cpp.VectorSum
+import Proofs.Cpp.Lib.Binary64
+import Proofs.Math.XorshiftMath
+import Proofs.Math.XorshiftNormalMath
+import Proofs.Cpp.XorshiftInterval
+import Proofs.Cpp.XorshiftNormal
 import Proofs.Cpp.Xorshift
 
 import Proofs.Cpp.ListLowlinkCorrect

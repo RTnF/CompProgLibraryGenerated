@@ -1,5 +1,15 @@
 # 作業引き継ぎ
 
+## 2026-12-09 xorshift の全メソッド公開（experiments 最後の1ファイル）
+
+- 二部マッチングを push（aaac35f, c439245）。CI 48184015983 成功、約14分半。
+- 利用者の判断: `log`・`cos` の精度は名前付きの前提 `NormalLibmAccuracy` とする（`is_prime` の `MRWitnessSet` と同じ扱い。`docs/trust_policy.md`）。glibc の対数・余弦の実装そのものの証明（`.cache/wip/xorshift_original_review/Glibc*`・`Log*`・`Cos*`）は打ち切り、公開には使わない。
+- 試作変換器の `double` 対応（`F64`）を `verifier/lean_translate.py` に移した。除算は分母が正の浮動小数リテラルのときだけ。他の104部品の生成モデルはバイト一致（`.cache/wip/regen_check.py`）。
+- Lean: `Proofs/Cpp/Lib/Binary64.lean`（丸め・隣接値・直前値の探索・`F64` 演算、名前空間 `Proofs.Cpp`）、`Proofs/Math/XorshiftMath.lean`・`XorshiftNormalMath.lean`、`Proofs/Cpp/XorshiftInterval.lean`（整数・単位・区間）、`XorshiftNormal.lean`（正規乱数）、公開入口 `Proofs/Cpp/Xorshift.lean`（`interval_fallback`・`draw_time` を追加）。
+- 差分ハーネスに `double` の1トークン入出力（`<奇数の仮数>p<指数>`・`nan`・`inf`・`-inf`）と、Lean の `Float` で同じ C ライブラリを呼ぶ `F64.Libm` を追加。948件一致。
+- 原本 `experiments/library/cpp/random/xorshift.hpp` の区間幅のオーバーフローと上端の丸めを修正（`docs/agent/fixes.md`）。修正後の原本と公開版は20万件でビット一致。
+- Mathlib 監査に `Trigonometric.Bounds`・`Log.Basic`・`Real.Pi.Bounds` を追加（348,103宣言、nanoda 成功）。
+
 ## 2026-12-08 Xor64 の対数の表引き分岐
 
 - `.cache/wip/xorshift_original_review/LogGeneralArithmetic.lean` は、補償和で最初の大きな丸め誤差が相殺されることを示した。`LogBinary64Rounding.lean` は、その証明が使う丸め条件を有限の二進64ビットモデルから導く。

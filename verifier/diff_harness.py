@@ -66,6 +66,7 @@ def type_traits_binding(cpp):
 
 
 CPP_PRELUDE = r"""
+#include <cmath>
 #include <deque>
 #include <iostream>
 #include <limits>
@@ -99,6 +100,14 @@ inline void rd(std::string &s) {
   for (auto &ch : s) rd(ch);
 }
 inline void rd(bool &x) { int v; std::cin >> v; x = v != 0; }
+// A double as one token: nan, inf, -inf, or <odd mantissa>p<exponent> (0p0 for both zeros), exact both ways.
+inline void rd(double &x) {
+  std::string t; std::cin >> t;
+  if (t == "nan") { x = std::numeric_limits<double>::quiet_NaN(); return; }
+  if (t == "inf" || t == "-inf") { x = t[0] == '-' ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity(); return; }
+  const auto at = t.find('p');
+  x = std::ldexp(static_cast<double>(std::stoll(t.substr(0, at))), std::stoi(t.substr(at + 1)));
+}
 template <class X> void rd(std::vector<X> &v) {
   long long n; std::cin >> n; v.assign(n, X());
   for (long long i = 0; i < n; i++) { X e; rd(e); v[i] = e; }
@@ -112,6 +121,16 @@ template <class X> void pr(const X &x) {
 inline void pr(std::strong_ordering x) { std::cout << ' ' << (x < 0 ? -1 : x > 0 ? 1 : 0); }
 #endif
 inline void pr(bool x) { std::cout << ' ' << (x ? 1 : 0); }
+inline void pr(double x) {
+  if (std::isnan(x)) { std::cout << " nan"; return; }
+  if (std::isinf(x)) { std::cout << (x < 0 ? " -inf" : " inf"); return; }
+  int e = 0;
+  long long m = static_cast<long long>(std::ldexp(std::frexp(x, &e), 53));
+  e -= 53;
+  if (m == 0) e = 0;
+  while (m != 0 && m % 2 == 0) { m /= 2; ++e; }
+  std::cout << ' ' << m << 'p' << e;
+}
 template <class X> void pr(const std::vector<X> &v) {
   std::cout << ' ' << v.size();
   for (std::size_t i = 0; i < v.size(); i++) pr((X)v[i]);
@@ -133,6 +152,72 @@ template <class X, std::size_t N> void pr(const X (&a)[N]) {
   for (std::size_t i = 0; i < N; i++) pr(a[i]);
 }
 } // namespace difftest
+"""
+
+
+LEAN_BINARY64_PRELUDE = r"""
+namespace DiffTest
+open Proofs.Cpp
+
+private def pow2Rat (e : Int) : Rat := if 0 ≤ e then ((2 ^ e.toNat : Nat) : Rat) else 1 / ((2 ^ (-e).toNat : Nat) : Rat)
+
+instance : Rd F64 where
+  rd
+    | "nan" :: ts => some (.nan, ts)
+    | "inf" :: ts => some (.posInf, ts)
+    | "-inf" :: ts => some (.negInf, ts)
+    | t :: ts => match t.splitOn "p" with
+      | [m, e] => do
+        let m ← m.toInt?
+        let e ← e.toInt?
+        some (.finite ((m : Rat) * pow2Rat e), ts)
+      | _ => none
+    | [] => none
+
+/-- The odd mantissa and the exponent of a nonzero dyadic rational. -/
+partial def oddForm (m : Int) (e : Int) : Int × Int :=
+  if m ≠ 0 ∧ m % 2 = 0 then oddForm (m / 2) (e + 1) else (m, e)
+
+instance : Pr F64 where
+  pr
+    | .nan => " nan"
+    | .posInf => " inf"
+    | .negInf => " -inf"
+    | .finite q =>
+      if q = 0 then " 0p0" else
+      let (m, e) := oddForm q.num (-(Nat.log2 q.den : Int))
+      s!" {m}p{e}"
+
+def decodeBits (b : UInt64) : F64 :=
+  let n : Nat := b.toNat
+  let sign : Nat := n / 2 ^ 63
+  let exp : Nat := (n / 2 ^ 52) % 2048
+  let man : Nat := n % 2 ^ 52
+  if exp = 2047 then (if man = 0 then (if sign = 1 then .negInf else .posInf) else .nan)
+  else
+    let v : Rat := if exp = 0 then (man : Rat) * pow2Rat (-1074)
+      else ((man + 2 ^ 52 : Nat) : Rat) * pow2Rat ((exp : Int) - 1075)
+    .finite (if sign = 1 then -v else v)
+
+/-- A representable value as a Float: its odd mantissa (below 2^53) scaled by a power of two, both exact. -/
+def toFloat : F64 → Float
+  | .nan => Float.ofBits 0x7ff8000000000000
+  | .posInf => Float.ofBits 0x7ff0000000000000
+  | .negInf => Float.ofBits 0xfff0000000000000
+  | .finite q =>
+    let (m, e) := oddForm q.num (-(Nat.log2 q.den : Int))
+    let a := (Float.ofNat m.natAbs).scaleB e
+    if m < 0 then -a else a
+
+def ofFloat (x : Float) : F64 := decodeBits x.toBits
+
+instance : F64.Libm where
+  log x := ofFloat (Float.log (toFloat x))
+  sqrt x := ofFloat (Float.sqrt (toFloat x))
+  cos x := ofFloat (Float.cos (toFloat x))
+
+end DiffTest
+open Proofs.Cpp (F64)
 """
 
 
@@ -893,6 +978,10 @@ class Harness:
             return "Proofs." + lt.lean_type(ty)
         return lt.lean_type(lt.subst(ty, list(self.lean_instance), [lt.Ty("tparam", v) for v in self.lean_instance.values()]))
 
+    def uses_binary64(self) -> bool:
+        """Whether the model computes with `double` (Proofs/Cpp/Lib/Binary64.lean)."""
+        return any(lt.DOUBLE in (sig.ret, *(p[1] for p in sig.params)) for _, sig in self.callables())
+
     def lean_driver(self) -> str:
         classes = [item for kind, item in self.tr.order if kind == "class" and not item.model_only
                    and (self.selected_calls is None or any(info is item for info, _ in self.callables()))]
@@ -999,7 +1088,7 @@ class Harness:
             remainder_bindings.append(f'local instance cppModToUInt32_{parameter} : '
                                       f'Proofs.Cpp.ModToUInt32 "{parameter}" {self.lean_instance[parameter]} := {value}')
         lines = [f"import {self.lean_module}", *(f"import {mod}" for _, mod in self.bindings),
-                 *(f"import {mod}" for mod in self.lean_imports), LEAN_PRELUDE, streams, integer_ops, *numeric_traits, *type_traits, *remainder_bindings, "open Proofs.Cpp.Gen" + (f" Proofs.Cpp.Gen.{self.cpp_ns}" if self.cpp_ns else ""), *facts,
+                 *(f"import {mod}" for mod in self.lean_imports), LEAN_PRELUDE, *([LEAN_BINARY64_PRELUDE] if self.uses_binary64() else []), streams, integer_ops, *numeric_traits, *type_traits, *remainder_bindings, "open Proofs.Cpp.Gen" + (f" Proofs.Cpp.Gen.{self.cpp_ns}" if self.cpp_ns else ""), *facts,
                  "namespace DiffTest", *self.lean_record_instances(requirements),
                  *self.lean_value_class_printers(), "end DiffTest", "",
                  "structure Objects where"]

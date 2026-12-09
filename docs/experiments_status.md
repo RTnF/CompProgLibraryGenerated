@@ -39,7 +39,7 @@
 | number_theory/is_prime.hpp | 済 | `library/number_theory/is_prime.hpp`（`mul_mod_u64`・`pow_mod_u64`・`mr_base`・`mr_witness`・`is_prime`）。`__uint128_t` は 2 倍法で置き換えた。素数は常に `true`（無条件）、`true` なら素数は仮説 `MRWitnessSet`（公表済みの計算。未証明）の下で証明 |
 | number_theory/factorize.hpp | 済（新方式） | 2026-11-22: `library/number_theory/factorize.hpp`（`factorize`・`factorize_count`・`divisors` を元の型と同じ結果で公開。ラムダを関数 `factorize_f`・`factorize_rho`・`divisors_dfs` に、`in::factorize` を `factorize_unsorted` にした）。積・昇順・連長圧縮・約数の正しさ（素数性と約数の完全性は `is_prime` と同じ前提 `MRWitnessSet` のもと）と `O(n)` 時間を証明。前提 `n >= 1`（`docs/experiments_findings.md`）。変更点は `docs/factorize.md` |
 | number_theory/floor_sum.hpp | 済 | `floor_sum`, `floor_sum_unsigned`, `safe_mod`。2026-11-10に「元のソースからの変更」を文書化（元ヘッダーと同一の生成モデルを毎回照合） |
-| random/xorshift.hpp | 一部 | `xorshift` の構築と `get()` は公開済み。整数区間生成と浮動小数生成の5メソッドは移植途中。 [対象範囲](xorshift.md) |
+| random/xorshift.hpp | 済（新方式、2026-12-09） | `xorshift`（クラス `Xor64` の構築子と6メソッドすべて）。整数区間・単位区間・区間指定の値と範囲、正規乱数の誤差（`log`・`cos` の精度は名前付きの前提 `NormalLibmAccuracy`）、停止と定数手数を証明。原本の区間幅のオーバーフローと上端の丸めを原本・公開版とも修正（`docs/xorshift.md`） |
 | segment_tree/binary_indexed_tree.hpp | 済 | `fenwick_tree`（クラス。構築子 3 種、`sum(r)`、`sum(l, r)`、`add`。可換加法モノイド・群で証明。差分テストの具体化は `long long` と `int`） |
 | segment_tree/segment_tree.hpp | 済（新方式、2026-11-19） | `segment_tree`（クラス `SegmentTree<M>` 全体: 構築子3種・`set`・`get`・`product`・`product_all`・`search_prod_right`・`search_prod_left`。元の本体のまま、任意のモノイド `M` と任意の述語について結果・停止・計算量を証明。空木の全積は原本と公開版で単位元に修正（2026-12-06、`docs/segment_tree.md`）。`segtree_sum` は同じ原本から和だけを切り出した旧部品で、整理は未了 |
 | segment_tree/lazy_segment_tree.hpp | 済（新方式、2026-11-20） | `lazy_segment_tree`（クラス `LazySegmentTree<M, F>` 全体: 構築子3種・`set`・`get`・`product`・`product_all`・`update(idx, f)`・`update(l, r, f)`・`search_prod_right`/`left`。元の任意のモノイドと作用のオブジェクトの木のまま。`M`・`F` は汎用の `Act` で証明し、差分テストは `monoid_lazy` の `RangeAddRangeSum`・`RangeSetRangeSum`。`docs/lazy_segment_tree.md`） |
@@ -96,7 +96,7 @@
 - （解消済み 2026-12-02）旧`library3`の`Group`/`Mapping`/`Monoid`の元のAPI（public field、`ide`/`compose`、`apply<U>`、`e().x - x`）を `cp::library3` の部品 `group_library3`・`mapping_library3`・`monoid_library3` として元のまま検証・公開した。
 
 - 型 `T` を `long long` に固定: なし（`run_length`・`bellman_ford`・`dijkstra` も 2026-10-12 にテンプレート化済み。`monoid_lazy` もテンプレート化済み。入れ子の構造体の平らな形は下の「構造を変えている」に残る）。
-- 機能を落としている、または構造を変えている: `xorshift` は整数区間生成と浮動小数生成の5メソッドが未移植。解消済み（2026-12-02）: `interval`（元の `constexpr` と入出力演算子を復元）、 `Tree`（`tree.hpp` がクラス全体を公開、`tree_root` などの CSR 版は追加の部品）、`bellman_ford`・`dijkstra`（`ListGraph` のメンバーとして元の本体・`NEGATIVE_CYCLE`・`priority_queue` のまま公開、CSR 版は追加の部品）、`floyd_warshall`（`MatrixGraph` が負の辺と親を持つ）、`mat_mul`（`square_matrix` がクラス全体）、`segtree_sum`（`segment_tree` が任意のモノイドのクラス全体）、`monoid_lazy`（証明は任意の `T` で、元の入れ子 API を公開）。
+- 機能を落としている、または構造を変えている: なし。解消済み（2026-12-09）: `xorshift`（整数区間生成と浮動小数生成の5メソッドを公開）。解消済み（2026-12-02）: `interval`（元の `constexpr` と入出力演算子を復元）、 `Tree`（`tree.hpp` がクラス全体を公開、`tree_root` などの CSR 版は追加の部品）、`bellman_ford`・`dijkstra`（`ListGraph` のメンバーとして元の本体・`NEGATIVE_CYCLE`・`priority_queue` のまま公開、CSR 版は追加の部品）、`floyd_warshall`（`MatrixGraph` が負の辺と親を持つ）、`mat_mul`（`square_matrix` がクラス全体）、`segtree_sum`（`segment_tree` が任意のモノイドのクラス全体）、`monoid_lazy`（証明は任意の `T` で、元の入れ子 API を公開）。
 - （解消済み 2026-11-19）`segment_tree`: 元の `SegmentTree<M>` のクラス全体（構築子 3 種・`set`・`get`・`product`・`product_all`・`search_prod_right`・`search_prod_left`、任意のモノイド `M`）を新方式で公開した。
 
 - （解消済み 2026-11-11）入力範囲を狭めていた `segment_tree_beats` の公開版（`4*n` を `8*n+8` に変え、長さと子添字を32-bit intのまま計算）は公開を取り下げた。新方式で再公開するときは元の範囲を保つ。

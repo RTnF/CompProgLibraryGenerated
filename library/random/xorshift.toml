@@ -10,7 +10,7 @@ tests = ["tests/xorshift.cpp"]
 sanitizers = true
 spec = "docs/xorshift.md"
 standard = "c++23"
-source_sha256 = "e87c91791def3ddc7493af95646223b076035701cbd4fba7d4664198d142b691"
+source_sha256 = "bae310e5d1148e3c9e4f75a2745462ff264812722ebdf4723dfba1b3c33379b0"
 public_declarations = ["CXXRecordDecl:Xor64"]
 
 [diff]

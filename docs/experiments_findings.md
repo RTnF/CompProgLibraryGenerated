@@ -5,7 +5,8 @@
 - 原本の `get_int` と `get_ll` は区間幅を符号付きの `ma - mi` で計算する。各符号付き型の最小値と最大値の組で UBSan が桁あふれを検出した。再現コードは `.cache/wip/xorshift_original_review/integer_overflow.cpp`。
 - 原本の `Xor64::get_double()` は生成した整数を `double` に丸めてから `2^64` で割る。生成値が `2^64 - 1` のとき丸めで分子が `2^64` になり、コメントの区間 `[0, 1)` に反して `1.0` を返す。同じ種で `get_double(-2.0, 3.0)` は上端の `3.0` を返す。
 - 種 0 は状態が 0 のままなので、`get_normal()` は `log(0)` を通って正の無限大を返す。
-- GCC 13.3.0 の ASan/UBSan で両方を再現した。再現コードは `.cache/wip/xorshift_original_review/boundaries.cpp`。原本の修正と、該当メソッドの公開移植は作業中。
+- GCC 13.3.0 の ASan/UBSan で両方を再現した。再現コードは `.cache/wip/xorshift_original_review/boundaries.cpp`。
+- 2026-12-09: 区間幅と上端の丸めは原本・公開版とも修正した（`docs/agent/fixes.md`）。種 0 は直さず、`docs/xorshift.md` に正の無限大を返すことを明記した。
 
 ## 2026-11-26: `graph_flow.hpp` の終点と最小費用流の到達判定
 

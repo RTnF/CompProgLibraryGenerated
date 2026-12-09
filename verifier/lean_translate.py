@@ -59,6 +59,7 @@ OSTREAM = Ty("ostream")
 VOID = Ty("void")
 # float, double and long double: exact rationals (Proofs/Cpp/Lib/Real.lean, docs/trust_policy.md section 2)
 REAL = Ty("real")
+DOUBLE = Ty("real", "binary64")
 
 # Child namespaces of cp that hold a whole older library (experiments/library3): their declarations are translated as
 # if they were in cp, into the Lean namespace Proofs.Cpp.Gen.<name> (so that equal class names do not clash).
@@ -139,6 +140,8 @@ def parse_type(text: str, tparams: set[str], classes, value_params=None, aliases
         return BOOL
     if s in REAL_NAMES:
         return REAL
+    if s == "double":
+        return DOUBLE
     if s in ("std::strong_ordering", "strong_ordering"):
         return ORDERING
     if s == "void":
@@ -274,9 +277,29 @@ def parse_type(text: str, tparams: set[str], classes, value_params=None, aliases
     raise Unsupported(f"type {text!r}")
 
 
+def round_floating(ty, expression):
+    rounding = "F64.round" if ty == DOUBLE else "Cpp.roundLD"
+    return f"({rounding} {expression})"
+
+
+def literal_positive(text):
+    """Whether a floating literal denotes a positive value (a literal has no sign of its own)."""
+    text = text.strip().rstrip("fFlL")
+    return (float.fromhex(text) if text[:2].lower() == "0x" else float(text)) > 0
+
+
 def float_literal(text):
     """The exact rational value of a decimal floating literal (`1e-12L`, `0.5`, `2.`) as Lean source."""
-    m = re.fullmatch(r"(\d*)\.?(\d*)(?:[eE]([+-]?\d+))?[fFlL]?", text.strip())
+    text = text.strip()
+    hexadecimal = re.fullmatch(r"0[xX]([0-9a-fA-F]*)(?:\.([0-9a-fA-F]*))?[pP]([+-]?\d+)[fFlL]?", text)
+    if hexadecimal and (hexadecimal[1] or hexadecimal[2]):
+        fraction = hexadecimal[2] or ""
+        numerator = int(hexadecimal[1] + fraction, 16)
+        exponent = int(hexadecimal[3]) - 4 * len(fraction)
+        if exponent >= 0:
+            return f"({numerator << exponent} : Rat)"
+        return f"(({numerator} : Rat) / {1 << -exponent})"
+    m = re.fullmatch(r"(\d*)\.?(\d*)(?:[eE]([+-]?\d+))?[fFlL]?", text)
     if not m or not (m.group(1) or m.group(2)):
         raise Unsupported(f"floating literal {text!r}")
     digits = (m.group(1) or "") + (m.group(2) or "")
@@ -375,6 +398,8 @@ def container_text(text: str, containers) -> str:
 def lean_type(ty: Ty) -> str:
     if ty.kind == "int":
         return "Int"
+    if ty == DOUBLE:
+        return "F64"
     if ty.kind == "real":
         return "Rat"
     if ty.kind == "u32":
@@ -1302,17 +1327,27 @@ class Fn:
             return f"(some {text})", expected
         if ty.kind == "optional" and expected.kind == "bool":
             return f"({text}).isSome", BOOL   # `explicit operator bool`: has_value()
+        if ty == DOUBLE:
+            if expected == BOOL:
+                return f"(!F64.equal {text} (F64.finite 0))", BOOL
+            raise Unsupported("conversion from binary64 to another number type")
         if expected.kind == "real":
-            if ty.kind == "int":
-                return f"(({text} : Int) : Rat)", REAL
-            if ty.kind in ("u32", "u64"):
-                return f"(({text}.toNat : Nat) : Rat)", REAL
-            if ty.kind == "bool":
-                return f"(if {text} then (1 : Rat) else 0)", REAL
-            if ty.kind == "tparam":
+            if ty.kind == "real":
+                value = text
+            elif ty.kind == "int":
+                value = f"(({text} : Int) : Rat)"
+            elif ty.kind in ("u32", "u64"):
+                value = f"(({text}.toNat : Nat) : Rat)"
+            elif ty.kind == "bool":
+                if expected == DOUBLE:
+                    return f"(F64.finite (if {text} then 1 else 0))", expected
+                return f"(if {text} then (1 : Rat) else 0)", expected
+            elif ty.kind == "tparam":
                 self.reqs.add(f"Cpp.ToReal {ty.name}")
-                return f"(Cpp.ToReal.toReal {text})", REAL
-            raise Unsupported(f"conversion of {ty} to a floating type")
+                value = f"(Cpp.ToReal.toReal {text})"
+            else:
+                raise Unsupported(f"conversion of {ty} to a floating type")
+            return (round_floating(expected, value) if expected == DOUBLE else value), expected
         if ty.kind == "real":
             if expected.kind == "tparam":
                 self.reqs.add(f"Cpp.FromReal {expected.name}")
@@ -1437,8 +1472,8 @@ class Fn:
                 return f"({n['value']} : {lean_type(lty)})", lty
             return n["value"], lty
         if kind == "FloatingLiteral":
-            # the long double nearest to the decimal literal
-            return f"(Cpp.roundLD {float_literal(self.tr.span(n))})", REAL
+            ty = self.tr.ty(n["type"]["qualType"], self)
+            return round_floating(ty, float_literal(self.tr.span(n))), ty
         if kind == "CXXBoolLiteralExpr":
             return ("true" if n["value"] else "false"), BOOL
         if kind == "CharacterLiteral":
@@ -1612,6 +1647,8 @@ class Fn:
                 return (result if n.get("isPostfix") else self.read_lvalue(target)), target[3]
             t, ty = self.expr(sub, pre)
             if op == "-":
+                if ty == DOUBLE:
+                    return f"(F64.negate {t})", ty
                 if ty.kind == "tparam":
                     self.need("Neg", ty)
                 if ty.kind in ("u32", "u64"):
@@ -2052,7 +2089,7 @@ class Fn:
             for t in (aty, bty):
                 if t.kind not in ("real", "int", "u32", "u64", "bool", "tparam"):
                     raise Unsupported(f"arithmetic on {t}")
-            return REAL
+            return REAL if REAL in (aty, bty) else DOUBLE
         if aty.kind == "tparam" or bty.kind == "tparam":
             if aty.kind == "tparam" and bty.kind == "tparam" and aty != bty:
                 raise Unsupported(f"operands {aty} and {bty}")
@@ -2105,9 +2142,25 @@ class Fn:
             self.need("DecidableLT", ty)
             return f"(if {at} < {bt} then Ordering.lt else if {bt} < {at} then Ordering.gt else Ordering.eq)", ORDERING
         arith = {"+": "Add", "-": "Sub", "*": "Mul"}
+        if ty == DOUBLE:
+            if op in ("+", "-", "*"):
+                method = {"+": "add", "-": "sub", "*": "mul"}[op]
+                return f"(F64.{method} {at} {bt})", ty
+            if op == "/":
+                token = strip(b)
+                # division is modeled on a positive finite denominator only (Proofs/Cpp/Lib/Binary64.lean)
+                if token.get("kind") != "FloatingLiteral" or not literal_positive(self.tr.span(token)):
+                    raise Unsupported("binary64 division requires a positive floating literal denominator")
+                return f"(F64.divPositive {at} {bt})", ty
+            if op in ("<", ">", "<=", ">=", "==", "!="):
+                method = {"<": "less", "<=": "lessEqual", ">": "less", ">=": "lessEqual",
+                          "==": "equal", "!=": "equal"}[op]
+                left, right = (bt, at) if op in (">", ">=") else (at, bt)
+                operation = f"F64.{method} {left} {right}"
+                return (f"(!{operation})" if op == "!=" else f"({operation})"), BOOL
+            raise Unsupported(f"binary64 operator {op}")
         if ty.kind == "real" and op in ("+", "-", "*", "/"):
-            # long double: the exact result rounded to 64 significant bits (Proofs/Cpp/Lib/Real.lean)
-            return f"(Cpp.roundLD ({at} {op} {bt}))", ty
+            return round_floating(ty, f"({at} {op} {bt})"), ty
         if op in arith:
             if ty.kind == "tparam":
                 self.need(arith[op], ty)
@@ -2923,6 +2976,22 @@ class Fn:
         if any(call_text in (qualified, f"cp::{qualified}", f"::cp::{qualified}")
                for qualified in self.tr.qualified_functions.values()):
             raise Unsupported(f"unresolved child namespace function {call_text}")
+        if name in ("isfinite", "nextafter", "log", "sqrt", "cos") and call_text in (
+                f"std::{name}", f"::std::{name}"):
+            arity = 2 if name == "nextafter" else 1
+            if len(args) != arity or declaration.get("kind") != "FunctionDecl":
+                raise Unsupported(f"unresolved standard binary64 operation std::{name}")
+            formal = [self.expr(arg, pre) for arg in args]
+            if any(ty != DOUBLE for _, ty in formal):
+                raise Unsupported(f"std::{name} requires double arguments")
+            pre.append("Cpp.tick")
+            arguments = " ".join(value for value, _ in formal)
+            if name == "isfinite":
+                return f"(F64.finiteValue {arguments})", BOOL
+            if name == "nextafter":
+                return f"(F64.nextAfter {arguments})", DOUBLE
+            self.reqs.add("F64.Libm")
+            return f"(F64.Libm.{name} {arguments})", DOUBLE
         if name == "bit_ceil" and call_text in ("std::bit_ceil", "::std::bit_ceil"):
             if len(args) != 1 or declaration.get("kind") != "FunctionDecl":
                 raise Unsupported("unresolved standard bit operation std::bit_ceil")
@@ -4981,7 +5050,7 @@ class Translator:
             if literal.get("kind") != "FloatingLiteral" or spelling != " ".join(
                     re.sub(r"\bconst\b", "", type_of_decl(value)).split()):
                 raise Unsupported("floating global constant requires a literal of its type")
-            text = f"(Cpp.roundLD {float_literal(self.span(literal))})"   # the nearest long double
+            text = round_floating(ty, float_literal(self.span(literal)))
             return f"(-{text})" if negative else text
         if ty.kind not in ("int", "u32", "u64", "bool"):
             raise Unsupported("global constant requires a scalar literal")
@@ -6308,6 +6377,8 @@ def translate_file(source: Path, imports: list[str], deps=(), standard=clang_ast
         imports = [*imports, "Proofs.Cpp.Lib.Real"]
     if "Cpp.countrZero " in body:
         imports = [*imports, "Proofs.Cpp.Lib.BitOperations"]
+    if re.search(r"\bF64\.", body):
+        imports = [*imports, "Proofs.Cpp.Lib.Binary64"]
     imp = "\n".join(f"import {m}" for m in ["Proofs.Cpp.Prelude", *imports])
     rel = source.resolve().relative_to(ROOT).as_posix() if source.resolve().is_relative_to(ROOT) else source.name
     ns = transparent_namespace(decls)

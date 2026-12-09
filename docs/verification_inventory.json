@@ -6,6 +6,14 @@
   ],
   "compiler": "GCC 13.3.0 / C++23",
   "ast": "Clang 22.1.4 text AST",
+  "compile_flags": [
+    "-std=c++23",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-pedantic"
+  ],
+  "network_policy": "Linux seccomp socket/connect/send denial inherited by subprocesses",
   "limitations": [
     "Syntax compilation does not prove runtime correctness or instantiate every template member.",
     "Declaration extraction, macro ownership, API/purpose and duplicate candidates require manual review.",
@@ -3403,6 +3411,7 @@
       },
       "including_drivers": [],
       "duplicate_candidates": [],
+      "byte_identical_sources": [],
       "evidence": [
         "Proofs/Cpp/Gen/ElementCount.lean",
         "Proofs/Cpp/ElementCount.lean",
@@ -3412,8 +3421,7 @@
         "tests/imports/element_count.repro.cpp",
         "tools/check_import_element_count.py"
       ],
-      "review_notes": "公開修正版は元のコンテナ型引数と走査を保持し、要素型を T::value_type に修正。任意の要素型で等値比較のモデルを証明し、具体化差分と元の不具合の再現を確認。原本は再現用に保持。",
-      "byte_identical_sources": []
+      "review_notes": "公開修正版は元のコンテナ型引数と走査を保持し、要素型を T::value_type に修正。任意の要素型で等値比較のモデルを証明し、具体化差分と元の不具合の再現を確認。原本は再現用に保持。"
     },
     {
       "source": "experiments/library/cpp/array/search_util.hpp",
@@ -11285,7 +11293,6 @@
         "experiments/library3/cpp/ModInt/ModInt.hpp"
       ],
       "byte_identical_sources": [],
-      "review_notes": "2026-11-17: full original ModInt class API (27 public member/friend declarations), aliases, MAX_FAC=20000003, fac/C/init restored in public lean_model component. Five original bug categories fixed in original and public source. Fresh full-source proofs, public sanitizer/template-first C++ check, and 65-output native/model differential passed. Full 56-component gate, 328 tasks, and independent kernel verification passed. Push, CI timing, and release refresh are pending.",
       "evidence": [
         "library/modint/modint.toml",
         "Proofs/Cpp/Modint.lean",
@@ -11293,7 +11300,8 @@
         "tests/diff/modint.py",
         "docs/modint.md",
         "docs/agent/fixes.md"
-      ]
+      ],
+      "review_notes": "2026-11-17: full original ModInt class API (27 public member/friend declarations), aliases, MAX_FAC=20000003, fac/C/init restored in public lean_model component. Five original bug categories fixed in original and public source. Fresh full-source proofs, public sanitizer/template-first C++ check, and 65-output native/model differential passed. Full 56-component gate, 328 tasks, and independent kernel verification passed. Push, CI timing, and release refresh are pending."
     },
     {
       "source": "experiments/library/cpp/number/ratio.hpp",
@@ -12882,7 +12890,7 @@
     },
     {
       "source": "experiments/library/cpp/random/xorshift.hpp",
-      "source_sha256": "8ef303fe024fc6592d5d8833efda44ebf6f9d92807af1908e58dd3c4d7a6dddb",
+      "source_sha256": "29183ce6ba90e45158f7546fa29ebfa3fff981e56d8d459c2e7f83cede19bd43",
       "series": "experiments/library",
       "kind": "header",
       "purpose_hint": null,
@@ -12926,8 +12934,24 @@
           }
         },
         {
-          "kind": "CXXConstructorDecl",
+          "kind": "CXXMethodDecl",
           "line": 9,
+          "declaration": "used rounded_unit 'double ()' implicit-inline",
+          "template_instantiation_review": "pending",
+          "verification_target": null,
+          "status": {
+            "review": "pending",
+            "bug": "unknown",
+            "cpp_tested": false,
+            "common_translator": false,
+            "lean_proved": false,
+            "include_verified": false,
+            "published": false
+          }
+        },
+        {
+          "kind": "CXXConstructorDecl",
+          "line": 12,
           "declaration": "Xor64 'void (ull)' implicit-inline",
           "template_instantiation_review": "pending",
           "verification_target": null,
@@ -12943,7 +12967,7 @@
         },
         {
           "kind": "CXXMethodDecl",
-          "line": 11,
+          "line": 14,
           "declaration": "used get 'ull ()' implicit-inline",
           "template_instantiation_review": "pending",
           "verification_target": null,
@@ -12959,7 +12983,7 @@
         },
         {
           "kind": "CXXMethodDecl",
-          "line": 17,
+          "line": 20,
           "declaration": "get_int 'int (int, int)' implicit-inline",
           "template_instantiation_review": "pending",
           "verification_target": null,
@@ -12975,7 +12999,7 @@
         },
         {
           "kind": "CXXMethodDecl",
-          "line": 19,
+          "line": 25,
           "declaration": "get_ll 'll (ll, ll)' implicit-inline",
           "template_instantiation_review": "pending",
           "verification_target": null,
@@ -12991,8 +13015,8 @@
         },
         {
           "kind": "CXXMethodDecl",
-          "line": 21,
-          "declaration": "used get_double 'double ()' implicit-inline",
+          "line": 30,
+          "declaration": "get_double 'double ()' implicit-inline",
           "template_instantiation_review": "pending",
           "verification_target": null,
           "status": {
@@ -13007,7 +13031,7 @@
         },
         {
           "kind": "CXXMethodDecl",
-          "line": 23,
+          "line": 35,
           "declaration": "get_double 'double (double, double)' implicit-inline",
           "template_instantiation_review": "pending",
           "verification_target": null,
@@ -13023,7 +13047,7 @@
         },
         {
           "kind": "CXXMethodDecl",
-          "line": 27,
+          "line": 44,
           "declaration": "get_normal 'double ()' implicit-inline",
           "template_instantiation_review": "pending",
           "verification_target": null,
@@ -13322,7 +13346,6 @@
       "including_drivers": [],
       "duplicate_candidates": [],
       "byte_identical_sources": [],
-      "review_notes": "原本の全構築子とメソッドを FenwickTree<T> に移植し、BinaryIndexedTree を型別名として保持。可換加法モノイドと群の契約で証明。構築時の範囲外書き込みは原本も修正済み。",
       "evidence": [
         "Proofs/Cpp/Gen/FenwickTree.lean",
         "Proofs/Cpp/FenwickTree.lean",
@@ -13330,7 +13353,8 @@
         "tests/diff/fenwick_tree.py",
         "docs/fenwick_tree.md",
         "docs/agent/fixes.md"
-      ]
+      ],
+      "review_notes": "原本の全構築子とメソッドを FenwickTree<T> に移植し、BinaryIndexedTree を型別名として保持。可換加法モノイドと群の契約で証明。構築時の範囲外書き込みは原本も修正済み。"
     },
     {
       "source": "experiments/library/cpp/segment_tree/lazy_segment_tree.hpp",
@@ -17092,13 +17116,13 @@
       },
       "including_drivers": [],
       "duplicate_candidates": [],
+      "byte_identical_sources": [],
       "evidence": [
         "tests/imports/element_count.cpp",
         "tools/check_import_element_count.py",
         "docs/verification_inventory.md"
       ],
-      "review_notes": "Exhaustive byte-run tests for lengths 0..8 over three symbols plus NUL/high-byte cases passed, including ASan/UBSan (leak detection disabled). General input bounds and Lean verification are pending.",
-      "byte_identical_sources": []
+      "review_notes": "Exhaustive byte-run tests for lengths 0..8 over three symbols plus NUL/high-byte cases passed, including ASan/UBSan (leak detection disabled). General input bounds and Lean verification are pending."
     },
     {
       "source": "experiments/library/cpp/string/rolling_hash.hpp",
@@ -19666,7 +19690,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -20842,7 +20866,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -21481,11 +21505,11 @@
         "experiments/library3/cpp/ModInt/ModInt.hpp"
       ],
       "byte_identical_sources": [],
-      "review_notes": [
-        "2026-11-08: 利用者によるlowest_common_ancestorの降順上限をancestor_.size()-1にする変更を確認。旧bit_width(du)は親[0,0,1,1]のLCA(2,3)で2行表の行2を読む。原本の全小木/境界木/乱数rootと全頂点対を素朴LCAへ照合し、旧上限だけ戻した負例を検査する。TreeLcaMathのlca_all_rows_spec/all_rows_lca_correct/all_rows_indicesを追加。これは全行降順の数学仕様の証明であり、元class全体のC++生成/寿命・公開移植完了ではない。"
-      ],
       "evidence": [
         "docs/tree_lca_same_depth.md"
+      ],
+      "review_notes": [
+        "2026-11-08: 利用者によるlowest_common_ancestorの降順上限をancestor_.size()-1にする変更を確認。旧bit_width(du)は親[0,0,1,1]のLCA(2,3)で2行表の行2を読む。原本の全小木/境界木/乱数rootと全頂点対を素朴LCAへ照合し、旧上限だけ戻した負例を検査する。TreeLcaMathのlca_all_rows_spec/all_rows_lca_correct/all_rows_indicesを追加。これは全行降順の数学仕様の証明であり、元class全体のC++生成/寿命・公開移植完了ではない。"
       ]
     },
     {
@@ -21943,7 +21967,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/aplusb",
       "ignored_driver": false,
@@ -21981,7 +22005,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "In file included from experiments/library/cpp/verify/ac/combination.test_ac.cpp:2:\nexperiments/library/cpp/modint/modint.hpp:26:89: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   26 |   template <class T, enable_if_t<(is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, __int128>)> * = nullptr>\n      |                                                                                         ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:28:90: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   28 |   template <class U, enable_if_t<!(is_signed_v<U> || std::is_same_v<std::remove_cv_t<U>, __int128>)> * = nullptr>\n      |                                                                                          ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:33:89: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   33 |   template <class T, enable_if_t<(is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, __int128>)> * = nullptr>\n      |                                                                                         ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:37:90: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   37 |   template <class U, enable_if_t<!(is_signed_v<U> || std::is_same_v<std::remove_cv_t<U>, __int128>)> * = nullptr>\n      |                                                                                          ^~~~~~~~\n",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/past202203-open/tasks/past202203_j",
       "ignored_driver": false,
@@ -22019,7 +22043,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "In file included from experiments/library/cpp/fps/convolution.hpp:2,\n                 from experiments/library/cpp/verify/ac/convolution_ll.test_ac.cpp:2:\nexperiments/library/cpp/modint/modint.hpp:26:89: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   26 |   template <class T, enable_if_t<(is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, __int128>)> * = nullptr>\n      |                                                                                         ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:28:90: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   28 |   template <class U, enable_if_t<!(is_signed_v<U> || std::is_same_v<std::remove_cv_t<U>, __int128>)> * = nullptr>\n      |                                                                                          ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:33:89: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   33 |   template <class T, enable_if_t<(is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, __int128>)> * = nullptr>\n      |                                                                                         ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:37:90: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   37 |   template <class U, enable_if_t<!(is_signed_v<U> || std::is_same_v<std::remove_cv_t<U>, __int128>)> * = nullptr>\n      |                                                                                          ^~~~~~~~\n",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/past202203-open/tasks/past202203_n",
       "ignored_driver": false,
@@ -22061,7 +22085,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "In file included from experiments/library/cpp/verify/ac/full_tree_dp.test_ac.cpp:3:\nexperiments/library/cpp/modint/dynamic_modint.hpp:32:89: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   32 |   template <class T, enable_if_t<(is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, __int128>)> * = nullptr>\n      |                                                                                         ^~~~~~~~\nexperiments/library/cpp/modint/dynamic_modint.hpp:34:90: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   34 |   template <class U, enable_if_t<!(is_signed_v<U> || std::is_same_v<std::remove_cv_t<U>, __int128>)> * = nullptr>\n      |                                                                                          ^~~~~~~~\nexperiments/library/cpp/modint/dynamic_modint.hpp:38:89: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   38 |   template <class T, enable_if_t<(is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, __int128>)> * = nullptr> void set(T x_) {\n      |                                                                                         ^~~~~~~~\nexperiments/library/cpp/modint/dynamic_modint.hpp:41:90: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   41 |   template <class U, enable_if_t<!(is_signed_v<U> || std::is_same_v<std::remove_cv_t<U>, __int128>)> * = nullptr> void set(U x_) {\n      |                                                                                          ^~~~~~~~\n",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/dp/tasks/dp_v",
       "ignored_driver": false,
@@ -22099,7 +22123,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/past201912-open/tasks/past201912_k",
       "ignored_driver": false,
@@ -22137,7 +22161,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/past202112-open/tasks/past202112_n",
       "ignored_driver": false,
@@ -22175,7 +22199,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/past202303-open/tasks/past202303_j",
       "ignored_driver": false,
@@ -22213,7 +22237,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/abc141/tasks/abc141_e",
       "ignored_driver": false,
@@ -22255,7 +22279,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/practice2/tasks/practice2_j",
       "ignored_driver": false,
@@ -22293,7 +22317,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/3/GRL_3_A",
       "ignored_driver": false,
@@ -22331,7 +22355,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -22369,7 +22393,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/3/GRL_3_B",
       "ignored_driver": false,
@@ -22407,7 +22431,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/static_convex_hull",
       "ignored_driver": false,
@@ -22445,7 +22469,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/4/GRL_4_A",
       "ignored_driver": false,
@@ -22483,7 +22507,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/cycle_detection",
       "ignored_driver": false,
@@ -22521,7 +22545,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -22559,7 +22583,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/shortest_path",
       "ignored_driver": false,
@@ -22597,7 +22621,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -22635,7 +22659,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/enumerate_quotients",
       "ignored_driver": false,
@@ -22673,7 +22697,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/6/NTL/1/NTL_1_A",
       "ignored_driver": false,
@@ -22711,7 +22735,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/factorize",
       "ignored_driver": false,
@@ -22749,7 +22773,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/primality_test",
       "ignored_driver": false,
@@ -22787,7 +22811,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/jump_on_tree",
       "ignored_driver": false,
@@ -22825,7 +22849,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/lca",
       "ignored_driver": false,
@@ -22863,7 +22887,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/many_aplusb",
       "ignored_driver": false,
@@ -22901,7 +22925,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -22939,7 +22963,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/lesson/1/ALDS1/1/ALDS1_1_D",
       "ignored_driver": false,
@@ -22977,7 +23001,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23015,7 +23039,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23053,7 +23077,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/predecessor_problem",
       "ignored_driver": false,
@@ -23091,7 +23115,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/double_ended_priority_queue",
       "ignored_driver": false,
@@ -23133,7 +23157,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/point_add_range_sum",
       "ignored_driver": false,
@@ -23179,7 +23203,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "In file included from experiments/library/cpp/verify/point_set_range_composite.test.cpp:3:\nexperiments/library/cpp/modint/modint.hpp:26:89: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   26 |   template <class T, enable_if_t<(is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, __int128>)> * = nullptr>\n      |                                                                                         ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:28:90: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   28 |   template <class U, enable_if_t<!(is_signed_v<U> || std::is_same_v<std::remove_cv_t<U>, __int128>)> * = nullptr>\n      |                                                                                          ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:33:89: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   33 |   template <class T, enable_if_t<(is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, __int128>)> * = nullptr>\n      |                                                                                         ^~~~~~~~\nexperiments/library/cpp/modint/modint.hpp:37:90: warning: ISO C++ does not support ‘__int128’ for ‘type name’ [-Wpedantic]\n   37 |   template <class U, enable_if_t<!(is_signed_v<U> || std::is_same_v<std::remove_cv_t<U>, __int128>)> * = nullptr>\n      |                                                                                          ^~~~~~~~\n",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/point_set_range_composite",
       "ignored_driver": false,
@@ -23221,7 +23245,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23263,7 +23287,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23305,7 +23329,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23347,7 +23371,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23385,7 +23409,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23427,7 +23451,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23469,7 +23493,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23511,7 +23535,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23549,7 +23573,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/sort_points_by_argument",
       "ignored_driver": false,
@@ -23587,7 +23611,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/tree_diameter",
       "ignored_driver": false,
@@ -23625,7 +23649,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23663,7 +23687,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -23701,7 +23725,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -24223,6 +24247,7 @@
       },
       "problem_url": null,
       "ignored_driver": false,
+      "verification_target": "library/algebraic_structure/group_library3.hpp",
       "status": {
         "review": "ported",
         "bug": "unknown",
@@ -24252,8 +24277,7 @@
         "tests/test_library3_original.py",
         "tests/imports/library3_original.cpp"
       ],
-      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。",
-      "verification_target": "library/algebraic_structure/group_library3.hpp"
+      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。"
     },
     {
       "source": "experiments/library3/cpp/AlgebraicStructure/Mapping.hpp",
@@ -24589,6 +24613,7 @@
       },
       "problem_url": null,
       "ignored_driver": false,
+      "verification_target": "library/algebraic_structure/mapping_library3.hpp",
       "status": {
         "review": "ported",
         "bug": "unknown",
@@ -24612,8 +24637,7 @@
         "tests/test_library3_original.py",
         "tests/imports/library3_original.cpp"
       ],
-      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。",
-      "verification_target": "library/algebraic_structure/mapping_library3.hpp"
+      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。"
     },
     {
       "source": "experiments/library3/cpp/AlgebraicStructure/Monoid.hpp",
@@ -24837,6 +24861,7 @@
       },
       "problem_url": null,
       "ignored_driver": false,
+      "verification_target": "library/algebraic_structure/monoid_library3.hpp",
       "status": {
         "review": "ported",
         "bug": "unknown",
@@ -24863,8 +24888,7 @@
         "tests/test_library3_original.py",
         "tests/imports/library3_original.cpp"
       ],
-      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。",
-      "verification_target": "library/algebraic_structure/monoid_library3.hpp"
+      "review_notes": "原本のクラス本体と比較し、名前空間と標準テンプレートの include を除き同じ API と実装を確認。"
     },
     {
       "source": "experiments/library3/cpp/Array/CumulativeSum.hpp",
@@ -30130,7 +30154,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -31294,7 +31318,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": null,
       "ignored_driver": false,
@@ -31337,7 +31361,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/aplusb",
       "ignored_driver": false,
@@ -31375,7 +31399,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/3/GRL_3_A",
       "ignored_driver": false,
@@ -31413,7 +31437,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/1/GRL_1_B",
       "ignored_driver": false,
@@ -31451,7 +31475,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/3/GRL_3_B",
       "ignored_driver": false,
@@ -31489,7 +31513,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "In file included from experiments/library3/cpp/Verify/DetectCycleDirected.test.cpp:2:\nexperiments/library3/cpp/Graph/TopologicalSort.hpp: In instantiation of ‘std::vector<int> GraphL<Cost, E>::topologicalSortMinimum() [with Cost = long int; E = Edge<long int>]’:\nexperiments/library3/cpp/Verify/DetectCycleDirected.test.cpp:15:42:   required from here\nexperiments/library3/cpp/Graph/TopologicalSort.hpp:74:27: warning: comparison of integer expressions of different signedness: ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} and ‘int’ [-Wsign-compare]\n   74 |     if(sorted_node.size() != n) {\n      |        ~~~~~~~~~~~~~~~~~~~^~~~\n",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/4/GRL_4_A",
       "ignored_driver": false,
@@ -31527,7 +31551,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/1/GRL_1_A",
       "ignored_driver": false,
@@ -31565,7 +31589,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/shortest_path",
       "ignored_driver": false,
@@ -31603,7 +31627,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/6/NTL/1/NTL_1_A",
       "ignored_driver": false,
@@ -31641,7 +31665,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/factorize",
       "ignored_driver": false,
@@ -31679,7 +31703,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://yukicoder.me/problems/no/3030",
       "ignored_driver": false,
@@ -31717,7 +31741,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/many_aplusb",
       "ignored_driver": false,
@@ -31759,7 +31783,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/point_add_range_sum",
       "ignored_driver": false,
@@ -31805,7 +31829,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/point_set_range_composite",
       "ignored_driver": false,
@@ -31843,7 +31867,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/2/GRL_2_A",
       "ignored_driver": false,
@@ -31885,7 +31909,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://judge.yosupo.jp/problem/sort_points_by_argument",
       "ignored_driver": false,
@@ -31923,7 +31947,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/3/DSL/1/DSL_1_A",
       "ignored_driver": false,
@@ -31961,7 +31985,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/1/GRL_1_C",
       "ignored_driver": false,
@@ -31999,7 +32023,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "In file included from experiments/library3/cpp/VerifyIgnored/TopologicalSort.test.cpp:3:\nexperiments/library3/cpp/Graph/TopologicalSort.hpp: In instantiation of ‘std::vector<int> GraphL<Cost, E>::topologicalSortMinimum() [with Cost = long int; E = Edge<long int>]’:\nexperiments/library3/cpp/VerifyIgnored/TopologicalSort.test.cpp:16:46:   required from here\nexperiments/library3/cpp/Graph/TopologicalSort.hpp:74:27: warning: comparison of integer expressions of different signedness: ‘std::vector<int>::size_type’ {aka ‘long unsigned int’} and ‘int’ [-Wsign-compare]\n   74 |     if(sorted_node.size() != n) {\n      |        ~~~~~~~~~~~~~~~~~~~^~~~\n",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://onlinejudge.u-aizu.ac.jp/courses/library/5/GRL/4/GRL_4_B",
       "ignored_driver": true,
@@ -32037,7 +32061,7 @@
         "status": "passed",
         "exit_code": 0,
         "diagnostics": "",
-        "mode": "compile-and-link"
+        "mode": "syntax-only"
       },
       "problem_url": "https://atcoder.jp/contests/abc036/tasks/abc036_c",
       "ignored_driver": true,
@@ -32057,13 +32081,5 @@
       "duplicate_candidates": [],
       "byte_identical_sources": []
     }
-  ],
-  "compile_flags": [
-    "-std=c++23",
-    "-O2",
-    "-Wall",
-    "-Wextra",
-    "-pedantic"
-  ],
-  "network_policy": "Linux seccomp socket/connect/send denial inherited by subprocesses"
+  ]
 }
