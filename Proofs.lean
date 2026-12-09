@@ -468,3 +468,5 @@ import Proofs.Cpp.Lib.RoundLD
 import Proofs.Cpp.Lib.LongDouble
 import Proofs.Math.GraphMatrixReach
 import Proofs.Cpp.SlidingWindow
+import Proofs.Math.LagrangeMath
+import Proofs.Cpp.LagrangeInterpolation

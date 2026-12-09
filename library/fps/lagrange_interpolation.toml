@@ -1,0 +1,21 @@
+name = "lagrange_interpolation"
+source = "fps/lagrange_interpolation.hpp"
+dependencies = ["modint", "combination"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.LagrangeInterpolation"
+proof = "Proofs/Cpp/LagrangeInterpolation.lean"
+model = "Proofs/Cpp/Gen/LagrangeInterpolation.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/lagrange_interpolation.cpp"]
+sanitizers = true
+spec = "docs/lagrange_interpolation.md"
+standard = "c++23"
+source_sha256 = "1fb8f3b304932b8fd211c15ac401a59754072f86fb8833f3d3e42ef0e79d1afc"
+public_declarations = ["ClassTemplateDecl:Combination", "FunctionTemplateDecl:lagrange_interpolation<vector>"]
+
+[diff]
+bindings = ["modint"]
+instances = [{ mint = "cp::ModInt<998244353u>" }]
+calls = ["lagrange_interpolation"]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps", "Proofs.Cpp.CombinationOps"]
+cases = "tests/diff/lagrange_interpolation.py"

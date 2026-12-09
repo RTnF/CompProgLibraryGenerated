@@ -1,5 +1,11 @@
 # 作業引き継ぎ
 
+## 2026-12-10 第7弾: lagrange_interpolation
+
+- `library/fps/lagrange_interpolation.hpp`（`Combination` に依存）。`Proofs/Math/LagrangeMath.lean`、`Proofs/Cpp/LagrangeInterpolation.lean`。
+- 承認時の「Mathlib の Lagrange 補間と一致」は、`Mathlib.LinearAlgebra.Lagrange` が監査済みの閉包にないため、定義どおりの和（`lagrange_interpolation_spec`）と「n 点を通る次数 n 未満の任意の多項式の値」（`lagrange_interpolation_eval`）で述べた。
+- 変換時の `--dep`/`--import` には TOML の `dependencies` を全部、同じ順に並べる（bridge がその順で再生成して比べる）。
+
 ## 2026-12-10 第7弾: sliding_window
 
 - iroot を push（fad1c4e、ゲート 110 部品）。長いゲートのログは `/tmp` ではなく `.cache/` に置く（WSL の再起動で `/tmp` が消え、ゲートをやり直した）。
