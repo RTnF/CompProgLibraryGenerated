@@ -1,0 +1,18 @@
+name = "centroid_decomposition"
+source = "tree/centroid_decomposition.hpp"
+dependencies = ["csr_build"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.CentroidDecomposition"
+proof = "Proofs/Cpp/CentroidDecomposition.lean"
+model = "Proofs/Cpp/Gen/CentroidDecomposition.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/centroid_decomposition.cpp"]
+sanitizers = true
+spec = "docs/centroid_decomposition.md"
+standard = "c++23"
+source_sha256 = "4e02bad3b9cf60d74bf9aeacf3b58d31e0c9ff870ef5ff920b985d2befabe8b3"
+public_declarations = ["FunctionDecl:csr_build", "FunctionDecl:centroid_find", "FunctionDecl:centroid_decomposition"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/centroid_decomposition.py"

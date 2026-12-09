@@ -1,5 +1,16 @@
 # 作業引き継ぎ
 
+## 2026-12-09 第6弾: centroid_decomposition（第6弾の最後）
+
+- wavelet_matrix を push（cde8e4f、CI 48245771781 成功 11 分 39 秒、108 部品）。
+- `library/tree/centroid_decomposition.hpp`（`centroid_find` と `centroid_decomposition(n, edges)`、明示スタック、依存 `csr_build`）。返り値 `(par, dep)`。
+- 証明: `Proofs/Math/CentroidMath.lean`（成分 `InK`・大きさ `csz`・頂点除去での分割）、`Proofs/Cpp/CentroidDecomposition/{Find,Step,Adj,Spec}.lean`、本体 `Proofs/Cpp/CentroidDecomposition.lean`（`centroid_decomposition_spec`: `CDPost` と手数 `20 (n + m)(log2 n + 2)`）。モジュール全体のビルドは約 23 秒。
+- 前提 `TreeEdges`: 0 を根とする木 `(p, d)` があり、入力の辺が `{c, p c}` と一対一に対応する。`adj_of_csr` が `csr_build` の結果から `Adj` を導く（`SccCsr.csr_arc_iff` と順位の単射性）。
+- 計算量はポテンシャル `pot`（生きている頂点ごとに `(log2 n + 1 - lev)(3 + deg) + 2 + 4 deg`）で示した。各反復で手数以上に減る（`step_pot`）。`lev ≤ log2 n` は `2^dep · csz ≤ n` から出る。
+- mvcgen に暗黙引数つきの仕様を渡すには `have fs := @find_spec' N p d E.rooted hn` として `mvcgen [..., fs]`。仕様の引数 `t` はコードの型（Int）に合わせた版を用意する。前提（`Adj` など）は `vcN.A` などの副目標になる。
+- `check_public.py --component X` は依存部品も `--component` で並べないと `unknown dependency` になる。support の Lean モジュールは `Proofs.lean` にも import が必要。証明本体は Gen モデルを直接 import すること（bridge が確認する）。
+- 証明ソースに `#` を書かない: `#[0]` は `[(0 : Int)].toArray`、`/-! # …` は見出し記号を外す。
+
 ## 2026-12-09 第6弾: wavelet_matrix
 
 - `library/array/wavelet_matrix.hpp`（`template <int B = 30> struct WaveletMatrix`、`count_less`/`count`/`kth_smallest`）。`Proofs/Math/WaveletMath.lean`（`lv`・`rank`・`level_step`）、`Proofs/Cpp/WaveletMatrix.lean`（`WInv`、`init_spec`、`count_less_spec`、`count_spec`、`kth_smallest_spec`）。ファイル全体で約7秒。

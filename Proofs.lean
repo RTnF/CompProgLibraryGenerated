@@ -170,6 +170,12 @@ import Proofs.Math.DiscreteLogMath
 import Proofs.Cpp.DiscreteLog
 import Proofs.Math.WaveletMath
 import Proofs.Cpp.WaveletMatrix
+import Proofs.Math.CentroidMath
+import Proofs.Cpp.CentroidDecomposition
+import Proofs.Cpp.CentroidDecomposition.Find
+import Proofs.Cpp.CentroidDecomposition.Step
+import Proofs.Cpp.CentroidDecomposition.Adj
+import Proofs.Cpp.CentroidDecomposition.Spec
 import Proofs.Math.KruskalMath
 import Proofs.Cpp.Hld
 import Proofs.Math.HldMath
