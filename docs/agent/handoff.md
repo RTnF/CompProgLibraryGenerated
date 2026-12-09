@@ -1,5 +1,12 @@
 # 作業引き継ぎ
 
+## 2026-12-09 第6弾（承認済み4件）: inversion_count
+
+- Aho-Corasick を push（cf4413d、CI 48206944818 成功 11 分、105 部品）。
+- 第6弾の承認（4件すべて）: inversion_count、centroid 分解、discrete_log、wavelet_matrix。順序は inversion_count → discrete_log → wavelet → centroid。
+- `library/array/inversion_count.hpp`（ボトムアップのマージソート、`T` は狭義弱順序 `StrictWeak`）。`Proofs/Math/InversionMath.lean`、`Proofs/Cpp/InversionCount.lean`（`merge_spec`、`inversion_count_spec`）。本体の証明は1宣言が重いので `set_option maxHeartbeats 800000 in`（ファイル全体で約15秒）。
+- mvcgen で別関数呼び出しの引数が `if` の let 変数のときは、整数引数と Nat の等式を受け取る版（`merge_spec_int`）を用意して渡す。omega が大きな文脈で遅いときは算術を独立の補題（`time_step`・`measure_step`）にする。
+
 ## 2026-12-09 Aho-Corasick（第5弾の最後）
 
 - xorshift を push（88a5a58）。gate 104部品成功。

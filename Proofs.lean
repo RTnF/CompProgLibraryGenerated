@@ -164,6 +164,8 @@ import Proofs.Cpp.AhoCorasickCount
 import Proofs.Cpp.AhoCorasickTrie
 import Proofs.Cpp.AhoCorasickLink
 import Proofs.Cpp.AhoCorasick
+import Proofs.Math.InversionMath
+import Proofs.Cpp.InversionCount
 import Proofs.Math.KruskalMath
 import Proofs.Cpp.Hld
 import Proofs.Math.HldMath

@@ -1,0 +1,23 @@
+name = "inversion_count"
+source = "array/inversion_count.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.InversionCount"
+proof = "Proofs/Cpp/InversionCount.lean"
+model = "Proofs/Cpp/Gen/InversionCount.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/inversion_count.cpp"]
+sanitizers = true
+spec = "docs/inversion_count.md"
+standard = "c++23"
+source_sha256 = "54604c78a9d0f1374765a4f05b67369b44dc65163cbe3cc9f1e2c3cbe38c554f"
+public_declarations = ["FunctionTemplateDecl:inversion_count<vector>", "FunctionTemplateDecl:inversion_merge_runs<vector>"]
+
+[diff]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "long long", case_args = "i64" },
+  { T = "unsigned long long", case_args = "u64" },
+]
+calls = ["inversion_count"]
+cases = "tests/diff/inversion_count.py"
