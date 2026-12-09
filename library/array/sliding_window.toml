@@ -1,0 +1,23 @@
+name = "sliding_window"
+source = "array/sliding_window.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.SlidingWindow"
+proof = "Proofs/Cpp/SlidingWindow.lean"
+model = "Proofs/Cpp/Gen/SlidingWindow.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/sliding_window.cpp"]
+sanitizers = true
+spec = "docs/sliding_window.md"
+standard = "c++23"
+source_sha256 = "86e07f89342aa049c67b3d41dcf5651113f1227e56f36a0957c3afff33600bee"
+public_declarations = ["FunctionTemplateDecl:slide_min<vector>", "FunctionTemplateDecl:slide_max<vector>"]
+
+[diff]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "long long", case_args = "i64" },
+  { T = "unsigned long long", case_args = "u64" },
+]
+calls = ["slide_min", "slide_max"]
+cases = "tests/diff/sliding_window.py"

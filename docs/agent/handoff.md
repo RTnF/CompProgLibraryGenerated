@@ -1,5 +1,10 @@
 # 作業引き継ぎ
 
+## 2026-12-10 第7弾: sliding_window
+
+- iroot を push（fad1c4e、ゲート 110 部品）。長いゲートのログは `/tmp` ではなく `.cache/` に置く（WSL の再起動で `/tmp` が消え、ゲートをやり直した）。
+- `library/array/sliding_window.hpp`（`slide_min`、`slide_max`）。`Proofs/Cpp/SlidingWindow.lean` 1 ファイル（約 4 秒）。`slide_max` は順序を逆にした `slide_min` と `rfl` で一致するので、証明は `slide_min` だけで済む。
+
 ## 2026-12-09 第7弾: iroot
 
 - centroid_decomposition を push（1f6c6ae、CI 48288406909 成功 11 分、109 部品）。第6弾完了。
