@@ -176,6 +176,7 @@ import Proofs.Cpp.CentroidDecomposition.Find
 import Proofs.Cpp.CentroidDecomposition.Step
 import Proofs.Cpp.CentroidDecomposition.Adj
 import Proofs.Cpp.CentroidDecomposition.Spec
+import Proofs.Cpp.Iroot
 import Proofs.Math.KruskalMath
 import Proofs.Cpp.Hld
 import Proofs.Math.HldMath

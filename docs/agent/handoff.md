@@ -1,5 +1,13 @@
 # 作業引き継ぎ
 
+## 2026-12-09 第7弾: iroot
+
+- centroid_decomposition を push（1f6c6ae、CI 48288406909 成功 11 分、109 部品）。第6弾完了。
+- 第7弾の承認（4件すべて）: isqrt/iroot、sliding_window（slide_min/slide_max、任意の全順序、deque で O(n)）、lagrange_interpolation（f(0..n-1) mod 素数から f(x) を O(n)、Mathlib の Lagrange 補間と一致）、bitwise_convolution（部分集合の zeta/möbius、AND/OR 畳み込み、XOR は Walsh–Hadamard、長さ 2^k、O(k 2^k)）。順序は iroot → sliding_window → lagrange → bitwise。
+- `library/number_theory/iroot.hpp`（`isqrt`、`iroot_le`、`iroot`）。`Proofs/Cpp/Iroot.lean` 1 ファイル（約 4 秒）。二分探索の回数はポテンシャル `phi g = log2 (g - 1) + 1` で示す。Mathlib の `Nat.log` は監査ログにないので core の `Nat.log2` を使う。
+- 大きな UInt64 リテラル（2^32）はカーネルで重くなるので、C++ 側で `1ULL << 32` と書く（`hi0 : ((1 : UInt64) <<< 32).toNat = 2 ^ 32 := by decide`）。
+- mvcgen の状態の組 `b` について、`b.2.1` が分解由来と let 由来で別の項になり omega が同一視しないことがある。`obtain ⟨P, I, O⟩ := b` で先に分解する。
+
 ## 2026-12-09 第6弾: centroid_decomposition（第6弾の最後）
 
 - wavelet_matrix を push（cde8e4f、CI 48245771781 成功 11 分 39 秒、108 部品）。

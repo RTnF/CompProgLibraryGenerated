@@ -1,0 +1,18 @@
+name = "iroot"
+source = "number_theory/iroot.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Iroot"
+proof = "Proofs/Cpp/Iroot.lean"
+model = "Proofs/Cpp/Gen/Iroot.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/iroot.cpp"]
+sanitizers = true
+spec = "docs/iroot.md"
+standard = "c++23"
+source_sha256 = "167c1cfc61d5256e574485de47cf25256290090bede8b1418e1da9c197f7d205"
+public_declarations = ["FunctionDecl:isqrt", "FunctionDecl:iroot_le", "FunctionDecl:iroot"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/iroot.py"
