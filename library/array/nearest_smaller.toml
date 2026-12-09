@@ -1,0 +1,22 @@
+name = "nearest_smaller"
+source = "array/nearest_smaller.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.NearestSmaller"
+proof = "Proofs/Cpp/NearestSmaller.lean"
+model = "Proofs/Cpp/Gen/NearestSmaller.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/nearest_smaller.cpp"]
+sanitizers = true
+spec = "docs/nearest_smaller.md"
+standard = "c++23"
+source_sha256 = "25f2b362e683dd0df5b6a77e897622ebafa05ad01f1dc6c3b25c030300e04384"
+public_declarations = ["FunctionTemplateDecl:nearest_smaller_left<vector>", "FunctionTemplateDecl:nearest_smaller_right<vector>", "FunctionDecl:largest_rectangle"]
+
+[diff]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "long long", case_args = "i64" },
+]
+calls = ["nearest_smaller_left", "nearest_smaller_right", "largest_rectangle"]
+cases = "tests/diff/nearest_smaller.py"

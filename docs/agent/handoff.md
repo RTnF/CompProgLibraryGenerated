@@ -1,5 +1,11 @@
 # 作業引き継ぎ
 
+## 2026-12-10 第8弾: nearest_smaller
+
+- 第7弾を push（43fe083、CI 48414087546 成功 16 分、113 部品）。第7弾完了。
+- 第8弾の承認（4件すべて）: nearest_smaller と largest_rectangle、rollback_union_find（unite/same/size/root、snapshot/rollback、経路圧縮なし）、eulerian_trail（有向・無向、頂点列と辺番号列、なければ存在しないことを返す、Hierholzer の明示スタック）、形式的冪級数 inv/log/exp（ニュートン法と NTT、O(n log n)）。順序は nearest_smaller → rollback_union_find → eulerian_trail → 形式的冪級数。
+- `library/array/nearest_smaller.hpp`。`Proofs/Cpp/NearestSmaller.lean` 1 ファイル。左右は、処理順から添字への写像 `p` を引数にした共通の補題で証明した。
+
 ## 2026-12-10 第7弾: bitwise_convolution（第7弾の最後）
 
 - `library/fps/bitwise_convolution.hpp`（zeta/möbius、Walsh–Hadamard、OR/AND/XOR 畳み込みの 8 関数）。`Proofs/Math/BitwiseMath.lean`（約 2 秒）、`Proofs/Cpp/BitwiseConvolution.lean`（約 8 秒）。

@@ -472,3 +472,4 @@ import Proofs.Math.LagrangeMath
 import Proofs.Cpp.LagrangeInterpolation
 import Proofs.Math.BitwiseMath
 import Proofs.Cpp.BitwiseConvolution
+import Proofs.Cpp.NearestSmaller
