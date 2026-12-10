@@ -1,0 +1,18 @@
+name = "auxiliary_tree"
+source = "tree/auxiliary_tree.hpp"
+dependencies = ["hld"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.AuxiliaryTree"
+proof = "Proofs/Cpp/AuxiliaryTree.lean"
+model = "Proofs/Cpp/Gen/AuxiliaryTree.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/auxiliary_tree.cpp"]
+sanitizers = true
+spec = "docs/auxiliary_tree.md"
+standard = "c++23"
+source_sha256 = "68c6f54b149f152e6175a9dd4a2dce6222d3f652e9f4021cbeae90fe59363ea9"
+public_declarations = ["CXXRecordDecl:HLD", "FunctionDecl:auxiliary_tree"]
+
+[diff]
+instances = [{}]
+cases = "tests/diff/auxiliary_tree.py"

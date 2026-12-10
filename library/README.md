@@ -16,7 +16,7 @@
 | `segment_tree/` | `fenwick_tree`, `li_chao_tree`, `persistent_segment_tree`, `segtree_sum` |
 | `set/` | `binary_trie` |
 | `string/` | `aho_corasick`, `lcp_array`, `manacher`, `prefix_function`, `rolling_hash`, `run_length`, `suffix_array`, `z_algorithm` |
-| `tree/` | `centroid_decomposition`, `hld`, `tree_ancestor`, `tree_arc_costs`, `tree_arcs`, `tree_distance`, `tree_edges`, `tree_find_root`, `tree_full_dp`, `tree_height`, `tree_lca_same_depth`, `tree_order`, `tree_path`, `tree_root` |
+| `tree/` | `auxiliary_tree`, `centroid_decomposition`, `hld`, `tree_ancestor`, `tree_arc_costs`, `tree_arcs`, `tree_distance`, `tree_edges`, `tree_find_root`, `tree_full_dp`, `tree_height`, `tree_lca_same_depth`, `tree_order`, `tree_path`, `tree_root` |
 | `union_find/` | `rollback_union_find`, `union_find`, `weighted_union_find` |
 
 利用例: `#include "library/segment_tree/fenwick_tree.hpp"`。リポジトリルートを include path に指定する。テンプレートを先行includeする検査は、現在も `experiments/library/cpp/template/small_template.hpp` を使う。テンプレート自身の原本検証は継続中。
