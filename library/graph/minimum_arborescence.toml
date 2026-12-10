@@ -1,0 +1,19 @@
+name = "minimum_arborescence"
+source = "graph/minimum_arborescence.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.MinimumArborescence"
+proof = "Proofs/Cpp/MinimumArborescence.lean"
+model = "Proofs/Cpp/Gen/MinimumArborescence.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/minimum_arborescence.cpp"]
+sanitizers = true
+spec = "docs/minimum_arborescence.md"
+standard = "c++23"
+source_sha256 = "5c274c1ef439884ff53c153e949a7486d0f61e58d4344b9575ae4cb812f0decc"
+public_declarations = ["FunctionDecl:cycle_vertex", "FunctionDecl:all_entered", "FunctionDecl:node_parents", "FunctionDecl:contract_cycle", "FunctionDecl:expand_cycle", "FunctionTemplateDecl:entering_edges<vector>", "FunctionTemplateDecl:reduced_weights<vector>", "FunctionTemplateDecl:minimum_arborescence<int>"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+calls = ["minimum_arborescence"]
+cases = "tests/diff/minimum_arborescence.py"

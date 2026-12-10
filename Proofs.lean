@@ -503,3 +503,5 @@ import Proofs.Math.SubsetSumMath
 import Proofs.Cpp.SubsetSum
 import Proofs.Math.OfflineConnectivityMath
 import Proofs.Cpp.OfflineDynamicConnectivity
+import Proofs.Math.ArborescenceMath
+import Proofs.Cpp.MinimumArborescence
