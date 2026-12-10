@@ -492,3 +492,4 @@ import Proofs.Cpp.BiconnectedComponents
 import Proofs.Math.DivisorMath
 import Proofs.Cpp.DivisorTransform
 import Proofs.Cpp.AuxiliaryTree
+import Proofs.Cpp.SlopeTrick

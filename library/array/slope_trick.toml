@@ -1,0 +1,18 @@
+name = "slope_trick"
+source = "array/slope_trick.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.SlopeTrick"
+proof = "Proofs/Cpp/SlopeTrick.lean"
+model = "Proofs/Cpp/Gen/SlopeTrick.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/slope_trick.cpp"]
+sanitizers = true
+spec = "docs/slope_trick.md"
+standard = "c++23"
+source_sha256 = "244882883b6477cf8032d5bad44ed1c1a01d4043eb840a4181f0b1662089ed61"
+public_declarations = ["ClassTemplateDecl:SlopeTrick"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+cases = "tests/diff/slope_trick.py"
