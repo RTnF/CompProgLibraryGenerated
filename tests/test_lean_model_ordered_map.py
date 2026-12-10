@@ -44,6 +44,31 @@ class OrderedMapTests(unittest.TestCase):
         for operation in ("omapUpper", "omapEnd", "omapSecond", "omapErase", "omapSet"):
             self.assertIn(f"Cpp.{operation}", text)
 
+    def test_non_template_class(self):
+        # The AST resolves the operators of the iterator: `auto` is spelled `iterator` and `->` is a call.
+        text = self.translate("""#include <map>
+namespace cp {
+class S {
+  std::map<long long, int> m;
+
+public:
+  S() {}
+  int f(long long k) {
+    int r = 0;
+    auto it = m.lower_bound(k);
+    if (!(it == m.end()) && it->first == k) {
+      r = it->second;
+    } else {
+      m[k] = r;
+    }
+    return r;
+  }
+};
+}
+""")
+        for operation in ("omapLower", "omapEnd", "omapFirst", "omapSecond", "omapSet"):
+            self.assertIn(f"Cpp.{operation}", text)
+
     def test_rejects(self):
         changes = [
             # an insertion may shift the positions behind an iterator

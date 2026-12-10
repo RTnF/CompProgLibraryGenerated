@@ -1564,6 +1564,17 @@ class Fn:
                     raise Unsupported("static constant of another specialization")
                 return self.call_sig(methods[0], None, [], pre)
             raise Unsupported("dependent scope reference")
+        if kind == "MemberExpr" and n.get("isArrow") and n.get("name") in ("first", "second") and inner(n):
+            # `it->first` / `it->second` of a non-dependent std::map iterator: the resolved `operator->`
+            arrow = strip(inner(n)[0])
+            if arrow.get("kind") == "CXXOperatorCallExpr" and self.operator_name(arrow) == "->":
+                t, bty = self.expr(inner(arrow)[1], pre)
+                if bty.kind != "omap_iter":
+                    raise Unsupported("operator ->")
+                self.need("Inhabited", bty.args[0])
+                self.need("Inhabited", bty.args[1])
+                i = 0 if n["name"] == "first" else 1
+                return f"(Cpp.omap{n['name'].capitalize()} {bty.name} {t})", bty.args[i]
         if kind == "MemberExpr":
             base = strip(inner(n)[0])
             if base.get("kind") == "CXXThisExpr":
@@ -3764,10 +3775,13 @@ class Fn:
             return
         if "&" in qual and not qual.strip().startswith("const") and "const" not in qual:
             raise Unsupported(f"reference variable {name}")
-        if qual.startswith("auto") or qual.startswith("const auto"):
+        # `auto it = m.lower_bound(k);` for a non-dependent std::map: clang spells the deduced type `iterator`.
+        if qual.startswith("auto") or qual.startswith("const auto") or qual in ("iterator", "const_iterator"):
             if not init:
                 raise Unsupported("auto without initializer")
             value, ty = self.expr(init[0], pre)
+            if qual in ("iterator", "const_iterator") and ty.kind != "omap_iter":
+                raise Unsupported(f"type {qual!r}")
         else:
             ty = self.tr.ty(qual, self)
             if init:

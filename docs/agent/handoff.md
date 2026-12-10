@@ -3,6 +3,7 @@
 ## 2026-12-10 第13弾（ユーザ承認: subset_sum、オフライン動的連結性の2件をこの順に）
 
 - 第12弾は 5dda728 まで push 済み（CI 48505210301）。
+- `library/graph/offline_dynamic_connectivity.hpp` を登録済み（第13弾の2件が完了。次は全体ゲートと push の承認）。変換器はテンプレートでないクラスの `std::map` の反復子（`auto it`、`it->first`）を扱うようにした。`check_public.py --mode cpp --component X` は、依存部品も `--component` で並べないと include 検査で unknown dependency になる（全体ゲートでは起きない）。
 - `library/fps/subset_sum.hpp` を登録済み（`Proofs/Math/SubsetSumMath.lean`、`Proofs/Cpp/SubsetSum.lean`）。差分テストの生成器（`verifier/diff_harness.py`）は、引数に現れないテンプレート引数を名前付きで渡すようにした。
 
 ## 2026-12-10 第10弾: interval_set
