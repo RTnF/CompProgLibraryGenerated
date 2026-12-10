@@ -480,3 +480,5 @@ import Proofs.Math.FpsMath
 import Proofs.Cpp.FormalPowerSeries
 import Proofs.Math.LcsMath
 import Proofs.Cpp.Lcs
+import Proofs.Math.LrecMath
+import Proofs.Cpp.LinearRecurrence

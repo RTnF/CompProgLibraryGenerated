@@ -1,0 +1,27 @@
+name = "linear_recurrence"
+source = "fps/linear_recurrence.hpp"
+dependencies = ["modint", "inv_gcd", "safe_mod", "convolution"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.LinearRecurrence"
+proof = "Proofs/Cpp/LinearRecurrence.lean"
+model = "Proofs/Cpp/Gen/LinearRecurrence.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/linear_recurrence.cpp"]
+sanitizers = true
+spec = "docs/linear_recurrence.md"
+standard = "c++23"
+source_sha256 = "21a7babc1ea8c77d135780de57b20b0b36bf5e6d8077745a899d755f71a1930b"
+public_declarations = ["ClassTemplateDecl:ModInt", "ClassTemplateDecl:fft_info", "FunctionDecl:C", "FunctionDecl:convolution_ll", "FunctionDecl:countr_zero_constexpr", "FunctionDecl:init", "FunctionDecl:inv_gcd", "FunctionDecl:pow_mod_constexpr", "FunctionDecl:primitive_root_constexpr", "FunctionDecl:safe_mod", "FunctionTemplateDecl:bostan_mori<vector>", "FunctionTemplateDecl:butterfly<vector>", "FunctionTemplateDecl:butterfly_inv<vector>", "FunctionTemplateDecl:convolution<vector>", "FunctionTemplateDecl:convolution_fft<vector>", "FunctionTemplateDecl:convolution_naive<vector>", "FunctionTemplateDecl:linear_recurrence<vector>", "TypeAliasDecl:mint", "TypeAliasDecl:mint17", "VarDecl:MAX_FAC", "VarDecl:fac", "VarTemplateDecl:primitive_root"]
+
+[dependent_members]
+mod = "unsigned int"
+get = "unsigned int"
+pow = "self"
+inv = "self"
+
+[diff]
+bindings = ["modint"]
+instances = [{ mint = "cp::ModInt<998244353u>" }]
+calls = ["bostan_mori", "linear_recurrence"]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps"]
+cases = "tests/diff/linear_recurrence.py"
