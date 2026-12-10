@@ -478,3 +478,5 @@ import Proofs.Math.EulerMath
 import Proofs.Cpp.EulerianTrail
 import Proofs.Math.FpsMath
 import Proofs.Cpp.FormalPowerSeries
+import Proofs.Math.LcsMath
+import Proofs.Cpp.Lcs

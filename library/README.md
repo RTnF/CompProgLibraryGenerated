@@ -5,7 +5,7 @@
 | ディレクトリ | 部品 |
 | --- | --- |
 | `algebraic_structure/` | `group`, `monoid`, `monoid_lazy` |
-| `array/` | `cumulative_sum`, `doubling`, `element_count`, `inversion_count`, `lis`, `mo_order`, `nearest_smaller`, `search_util`, `sliding_window`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum`, `wavelet_matrix` |
+| `array/` | `cumulative_sum`, `doubling`, `element_count`, `inversion_count`, `lcs`, `lis`, `mo_order`, `nearest_smaller`, `search_util`, `sliding_window`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum`, `wavelet_matrix` |
 | `fps/` | `bitwise_convolution`, `convolution`, `formal_power_series`, `lagrange_interpolation` |
 | `graph/` | `bellman_ford`, `bfs01`, `bipartite_matching`, `csr_build`, `dijkstra`, `eulerian_trail`, `floyd_warshall`, `kruskal`, `lowlink`, `prim`, `scc`, `topological_sort`, `two_sat` |
 | `interval/` | `interval`, `interval_union` |

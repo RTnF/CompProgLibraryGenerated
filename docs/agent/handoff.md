@@ -1,5 +1,11 @@
 # 作業引き継ぎ
 
+## 2026-12-10 第9弾: lcs
+
+- 第8弾を push（d100376、CI 48435428316）。全体ゲートは 117 部品で成功。
+- 第9弾の承認（4件すべて）: lcs / edit_distance、線形漸化式（bostan_mori(P, Q, k)、linear_recurrence(a, c, k)、`k < 2^63`）、永続セグメント木（set / prod / get、モノイドのテンプレート）、ハンガリアン法（n×m、n ≤ m、負のコスト可、O(n²m)）。この順に進める。
+- `library/array/lcs.hpp`。`Proofs/Math/LcsMath.lean`、`Proofs/Cpp/Lcs.lean`。
+
 ## 2026-12-10 第8弾: nearest_smaller
 
 - 第7弾を push（43fe083、CI 48414087546 成功 16 分、113 部品）。第7弾完了。

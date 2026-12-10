@@ -1,0 +1,22 @@
+name = "lcs"
+source = "array/lcs.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Lcs"
+proof = "Proofs/Cpp/Lcs.lean"
+model = "Proofs/Cpp/Gen/Lcs.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/lcs.cpp"]
+sanitizers = true
+spec = "docs/lcs.md"
+standard = "c++23"
+source_sha256 = "0bc17d1c54113661ca4269ed1d6eb20a63e15cccc66ec37e266ddf6975b4eb7b"
+public_declarations = ["FunctionTemplateDecl:lcs<vector>", "FunctionTemplateDecl:edit_distance<vector>"]
+
+[diff]
+instances = [
+  { T = "int", case_args = "i32" },
+  { T = "long long", case_args = "i64" },
+]
+calls = ["lcs", "edit_distance"]
+cases = "tests/diff/lcs.py"
