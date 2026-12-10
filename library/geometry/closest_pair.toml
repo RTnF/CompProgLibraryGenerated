@@ -1,0 +1,19 @@
+name = "closest_pair"
+source = "geometry/closest_pair.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.ClosestPair"
+proof = "Proofs/Cpp/ClosestPair.lean"
+model = "Proofs/Cpp/Gen/ClosestPair.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/closest_pair.cpp"]
+sanitizers = true
+spec = "docs/closest_pair.md"
+standard = "c++23"
+source_sha256 = "795cd9a371dbf112484dff6732345ba6bf2ae31dfd06284225106984be44c0b6"
+public_declarations = ["FunctionTemplateDecl:value_order<vector>", "FunctionTemplateDecl:squared_distance<vector>", "FunctionTemplateDecl:compare_last<vector>", "FunctionTemplateDecl:compare_halves<vector>", "FunctionTemplateDecl:closest_pair<vector>"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+calls = ["closest_pair"]
+cases = "tests/diff/closest_pair.py"
