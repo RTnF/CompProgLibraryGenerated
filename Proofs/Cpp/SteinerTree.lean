@@ -628,7 +628,7 @@ theorem adj_push (hs : adj.size = n) {x : Int} (hx : x.toNat < n) (p : Int × In
   rw [hset, if_neg (Finset.ne_of_mem_erase hy)]
 
 theorem ai_init (n : Nat) : AI n fr to_ cost 0 (Cpp.replicate (n : Int) ([] : List (Int × Int)).toArray) := by
-  have e : ∀ x < n, (Cpp.replicate (n : Int) (([] : List (Int × Int)).toArray))[x]! = #[] := fun x hx => by
+  have e : ∀ x < n, (Cpp.replicate (n : Int) (([] : List (Int × Int)).toArray))[x]! = ([] : List (Int × Int)).toArray := fun x hx => by
     simp [replicate, hx]
   refine ⟨by simp [replicate], fun x hx p => by rw [e x hx]; simp, ?_⟩
   unfold arcs
