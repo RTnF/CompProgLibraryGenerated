@@ -1,0 +1,19 @@
+name = "rectangle_union_area"
+source = "geometry/rectangle_union_area.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.RectangleUnionArea"
+proof = "Proofs/Cpp/RectangleUnionArea.lean"
+model = "Proofs/Cpp/Gen/RectangleUnionArea.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/rectangle_union_area.cpp"]
+sanitizers = true
+spec = "docs/rectangle_union_area.md"
+standard = "c++23"
+source_sha256 = "83ede331c6278dee3957cdc188334be6f638304792ffbb5da53b05ca9ea373b6"
+public_declarations = ["FunctionTemplateDecl:covered_length<vector>", "FunctionTemplateDecl:put_interval<vector>", "FunctionTemplateDecl:put_interval_if<vector>", "FunctionTemplateDecl:cover_level<vector>", "FunctionTemplateDecl:cover_leaves<vector>", "FunctionTemplateDecl:interval_lengths<vector>", "FunctionTemplateDecl:rectangle_union_area<vector>"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+calls = ["rectangle_union_area"]
+cases = "tests/diff/rectangle_union_area.py"
