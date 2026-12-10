@@ -1,0 +1,19 @@
+name = "mod_sqrt"
+source = "number_theory/mod_sqrt.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.ModSqrt"
+proof = "Proofs/Cpp/ModSqrt.lean"
+model = "Proofs/Cpp/Gen/ModSqrt.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/mod_sqrt.cpp"]
+sanitizers = true
+spec = "docs/mod_sqrt.md"
+standard = "c++23"
+source_sha256 = "70ac18f89f3e1af516346e46780731558247f4a8daa6d3a687a0316d41548cc2"
+public_declarations = ["FunctionDecl:mod_sqrt", "FunctionDecl:mod_sqrt_pow"]
+
+[diff]
+instances = [{}]
+calls = ["mod_sqrt", "mod_sqrt_pow"]
+cases = "tests/diff/mod_sqrt.py"

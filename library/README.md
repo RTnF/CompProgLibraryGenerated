@@ -11,7 +11,7 @@
 | `interval/` | `interval`, `interval_set`, `interval_union` |
 | `modint/` | `combination`, `dynamic_modint`, `mod61`, `modint` |
 | `number/` | `extrema`, `gauss`, `ratio`, `square_matrix`, `xor_basis` |
-| `number_theory/` | `bit_width_u64`, `countr_zero`, `crt`, `discrete_log`, `divisor_transform`, `divisors_trial`, `enumerate_quotients`, `euler_phi`, `floor_sum`, `floor_sum_unsigned`, `gcd_u64`, `inv_gcd`, `iroot`, `is_prime`, `pow_mod`, `safe_mod`, `sieve` |
+| `number_theory/` | `bit_width_u64`, `countr_zero`, `crt`, `discrete_log`, `divisor_transform`, `divisors_trial`, `enumerate_quotients`, `euler_phi`, `floor_sum`, `floor_sum_unsigned`, `gcd_u64`, `inv_gcd`, `iroot`, `is_prime`, `mod_sqrt`, `pow_mod`, `safe_mod`, `sieve` |
 | `random/` | `xorshift` |
 | `segment_tree/` | `fenwick_tree`, `fenwick_tree_2d`, `li_chao_tree`, `persistent_segment_tree`, `segtree_sum` |
 | `set/` | `binary_trie` |
