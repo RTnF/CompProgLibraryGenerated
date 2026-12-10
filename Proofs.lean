@@ -493,3 +493,5 @@ import Proofs.Math.DivisorMath
 import Proofs.Cpp.DivisorTransform
 import Proofs.Cpp.AuxiliaryTree
 import Proofs.Cpp.SlopeTrick
+import Proofs.Math.SubsetConvolutionMath
+import Proofs.Cpp.SubsetConvolution

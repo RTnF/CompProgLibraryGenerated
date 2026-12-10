@@ -1,0 +1,24 @@
+name = "subset_convolution"
+source = "fps/subset_convolution.hpp"
+dependencies = ["bitwise_convolution"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.SubsetConvolution"
+proof = "Proofs/Cpp/SubsetConvolution.lean"
+model = "Proofs/Cpp/Gen/SubsetConvolution.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/subset_convolution.cpp"]
+sanitizers = true
+spec = "docs/subset_convolution.md"
+standard = "c++23"
+source_sha256 = "fcbe9c0a420d6b04ed7ac8bb9bade5aed39b5bcbe468bfccd8f33146b5236866"
+public_declarations = ["FunctionTemplateDecl:subset_zeta<vector>", "FunctionTemplateDecl:subset_mobius<vector>", "FunctionTemplateDecl:superset_zeta<vector>", "FunctionTemplateDecl:superset_mobius<vector>", "FunctionTemplateDecl:walsh_hadamard<vector>", "FunctionTemplateDecl:or_convolution<vector>", "FunctionTemplateDecl:and_convolution<vector>", "FunctionTemplateDecl:xor_convolution<vector>", "FunctionTemplateDecl:ranked_zeta<vector>", "FunctionTemplateDecl:subset_convolution<vector>", "FunctionDecl:subset_sizes"]
+
+[diff]
+bindings = ["modint"]
+instances = [
+  { T = "long long", case_args = "i64" },
+  { T = "cp::ModInt<998244353u>", case_args = "mod" },
+]
+calls = ["subset_convolution"]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps", "Proofs.Cpp.CombinationOps"]
+cases = "tests/diff/subset_convolution.py"
