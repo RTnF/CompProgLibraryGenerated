@@ -482,3 +482,6 @@ import Proofs.Math.LcsMath
 import Proofs.Cpp.Lcs
 import Proofs.Math.LrecMath
 import Proofs.Cpp.LinearRecurrence
+import Proofs.Cpp.PersistentSegmentTree
+import Proofs.Math.HungarianMath
+import Proofs.Cpp.Hungarian

@@ -1,0 +1,20 @@
+name = "persistent_segment_tree"
+source = "segment_tree/persistent_segment_tree.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.PersistentSegmentTree"
+proof = "Proofs/Cpp/PersistentSegmentTree.lean"
+model = "Proofs/Cpp/Gen/PersistentSegmentTree.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/persistent_segment_tree.cpp"]
+sanitizers = true
+spec = "docs/persistent_segment_tree.md"
+standard = "c++23"
+source_sha256 = "c80c5c1246d85c4eb089e9db541233d654d4b853fef511d4beabeafef11773ec"
+public_declarations = ["ClassTemplateDecl:PersistentSegmentTree"]
+
+[diff]
+instances = [{ M = "cp::MonoidMax<long long>" }, { M = "cp::MonoidMin<long long>" }, { M = "cp::MonoidMul<long long>" }]
+bindings = ["monoid"]
+calls = ["PersistentSegmentTree.init_int", "PersistentSegmentTree.init_vec", "PersistentSegmentTree.versions", "PersistentSegmentTree.set_", "PersistentSegmentTree.get_", "PersistentSegmentTree.product"]
+cases = "tests/diff/persistent_segment_tree.py"

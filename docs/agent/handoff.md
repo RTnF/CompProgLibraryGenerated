@@ -1,5 +1,12 @@
 # 作業引き継ぎ
 
+## 2026-12-10 第9弾: persistent_segment_tree、hungarian
+
+- lcs と linear_recurrence を push（3e4af60、CI 48444838121）。全体ゲートは 119 部品で成功。
+- `library/segment_tree/persistent_segment_tree.hpp`（`Proofs/Cpp/PersistentSegmentTree.lean`。`Valid m st N vs`: `vs` は版ごとの列）。承認仕様の `prod` は、`SegmentTree` に合わせて `product` という名前にした。
+- `library/graph/hungarian.hpp`（`Proofs/Math/HungarianMath.lean`、`Proofs/Cpp/Hungarian.lean`。双対で最小を示す。while の測度は `shm`）。
+- 第9弾の4件は実装と証明が完了。次は全体ゲート → push → 第10弾の候補を仕様付きで提案する（ユーザの承認が必要）。
+
 ## 2026-12-10 第9弾: lcs
 
 - 第8弾を push（d100376、CI 48435428316 成功 13 分）。全体ゲートは 117 部品で成功。

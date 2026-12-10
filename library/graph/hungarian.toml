@@ -1,0 +1,18 @@
+name = "hungarian"
+source = "graph/hungarian.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.Hungarian"
+proof = "Proofs/Cpp/Hungarian.lean"
+model = "Proofs/Cpp/Gen/Hungarian.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/hungarian.cpp"]
+sanitizers = true
+spec = "docs/hungarian.md"
+standard = "c++23"
+source_sha256 = "17e3f81af36deeff30239878295c521f76875d5e1578153c2f9a3cd3752d77e0"
+public_declarations = ["FunctionTemplateDecl:hungarian<vector>"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+cases = "tests/diff/hungarian.py"
