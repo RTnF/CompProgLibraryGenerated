@@ -1,0 +1,24 @@
+name = "divisor_transform"
+source = "number_theory/divisor_transform.hpp"
+dependencies = ["sieve"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.DivisorTransform"
+proof = "Proofs/Cpp/DivisorTransform.lean"
+model = "Proofs/Cpp/Gen/DivisorTransform.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/divisor_transform.cpp"]
+sanitizers = true
+spec = "docs/divisor_transform.md"
+standard = "c++23"
+source_sha256 = "d44a2358d9489c14fc12f174a74e3eb45241e53b09bf2b722d9aef0da0421339"
+public_declarations = ["CXXRecordDecl:Sieve", "FunctionTemplateDecl:divisor_zeta<vector>", "FunctionTemplateDecl:divisor_mobius<vector>", "FunctionTemplateDecl:multiple_zeta<vector>", "FunctionTemplateDecl:multiple_mobius<vector>", "FunctionTemplateDecl:gcd_convolution<vector>", "FunctionTemplateDecl:lcm_convolution<vector>"]
+
+[diff]
+bindings = ["modint"]
+instances = [
+  { T = "long long", case_args = "i64" },
+  { T = "cp::ModInt<998244353u>", case_args = "mod" },
+]
+calls = ["divisor_zeta", "divisor_mobius", "multiple_zeta", "multiple_mobius", "gcd_convolution", "lcm_convolution"]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps", "Proofs.Cpp.CombinationOps"]
+cases = "tests/diff/divisor_transform.py"

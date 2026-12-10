@@ -489,3 +489,5 @@ import Proofs.Cpp.Hungarian
 import Proofs.Cpp.IntervalSet
 import Proofs.Math.BiconnectedMath
 import Proofs.Cpp.BiconnectedComponents
+import Proofs.Math.DivisorMath
+import Proofs.Cpp.DivisorTransform
