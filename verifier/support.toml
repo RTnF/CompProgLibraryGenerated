@@ -262,6 +262,7 @@ lean_modules = ["Proofs/Cpp/Prelude.lean", "Proofs/Cpp/SegmentTreeBeatsSumCore.l
   "Proofs/Math/DivisorMath.lean",
   "Proofs/Math/SubsetConvolutionMath.lean",
   "Proofs/Math/SteinerMath.lean",
+  "Proofs/Math/SubsetSumMath.lean",
   "Proofs/Math/TreeMultiset/Treap.lean",
   "Proofs/Math/TreeMultiset/TreapClosedRange.lean",
   "Proofs/Math/TreeMultiset/TreapHeap.lean",

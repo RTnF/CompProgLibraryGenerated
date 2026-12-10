@@ -1,0 +1,27 @@
+name = "subset_sum"
+source = "fps/subset_sum.hpp"
+dependencies = ["modint", "inv_gcd", "safe_mod", "convolution", "formal_power_series"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.SubsetSum"
+proof = "Proofs/Cpp/SubsetSum.lean"
+model = "Proofs/Cpp/Gen/SubsetSum.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/subset_sum.cpp"]
+sanitizers = true
+spec = "docs/subset_sum.md"
+standard = "c++23"
+source_sha256 = "e1e1243e0cfb13b74fc4b5b262fd22ce6a280ccdbc5cc40cbd655dbab039acbf"
+public_declarations = ["ClassTemplateDecl:ModInt", "ClassTemplateDecl:fft_info", "FunctionDecl:C", "FunctionDecl:convolution_ll", "FunctionDecl:countr_zero_constexpr", "FunctionDecl:init", "FunctionDecl:inv_gcd", "FunctionDecl:pow_mod_constexpr", "FunctionDecl:primitive_root_constexpr", "FunctionDecl:safe_mod", "FunctionTemplateDecl:butterfly<vector>", "FunctionTemplateDecl:butterfly_inv<vector>", "FunctionTemplateDecl:convolution<vector>", "FunctionTemplateDecl:convolution_fft<vector>", "FunctionTemplateDecl:convolution_naive<vector>", "FunctionTemplateDecl:fps_exp<vector>", "FunctionTemplateDecl:fps_inv<vector>", "FunctionTemplateDecl:fps_log<vector>", "FunctionTemplateDecl:subset_sum<vector>", "TypeAliasDecl:mint", "TypeAliasDecl:mint17", "VarDecl:MAX_FAC", "VarDecl:fac", "VarTemplateDecl:primitive_root"]
+
+[dependent_members]
+mod = "unsigned int"
+get = "unsigned int"
+pow = "self"
+inv = "self"
+
+[diff]
+bindings = ["modint"]
+instances = [{ mint = "cp::ModInt<998244353u>" }]
+calls = ["subset_sum"]
+lean_imports = ["Proofs.Cpp.Convolution.ModIntOps"]
+cases = "tests/diff/subset_sum.py"

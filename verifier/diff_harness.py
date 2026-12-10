@@ -1188,6 +1188,12 @@ class Harness:
             if sig.constraints:
                 value_args += [f"({name} := {self.lean_instance[name]})"
                                for name in sig.tparams if name not in sig.value_params]
+            if info is None:
+                # The template arguments that occur in no parameter (only in the result) are not inferred either.
+                occurring = set(re.findall(r"\w+", repr([pty for _, pty, _ in sig.params])))
+                value_args += [f"({lt.lean_name(name)} := {self.lean_instance[name]})" for name in sig.tparams
+                               if name not in occurring and name in self.lean_instance
+                               and not any(a.startswith(f"({lt.lean_name(name)} :=") for a in value_args)]
             receiver = ["obj"] if info is not None and not sig.is_ctor and not sig.is_static else []
             if info is not None and sig.is_static:
                 # The class template arguments of a static member are not inferred from its arguments.

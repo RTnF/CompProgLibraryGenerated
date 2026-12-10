@@ -1,5 +1,10 @@
 # 作業引き継ぎ
 
+## 2026-12-10 第13弾（ユーザ承認: subset_sum、オフライン動的連結性の2件をこの順に）
+
+- 第12弾は 5dda728 まで push 済み（CI 48505210301）。
+- `library/fps/subset_sum.hpp` を登録済み（`Proofs/Math/SubsetSumMath.lean`、`Proofs/Cpp/SubsetSum.lean`）。差分テストの生成器（`verifier/diff_harness.py`）は、引数に現れないテンプレート引数を名前付きで渡すようにした。
+
 ## 2026-12-10 第10弾: interval_set
 
 - 第9弾の残り（persistent_segment_tree、hungarian）を push（d4c4102、CI 48451539220）。全体ゲートは 121 部品で成功。
