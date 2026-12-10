@@ -496,3 +496,5 @@ import Proofs.Cpp.SlopeTrick
 import Proofs.Math.SubsetConvolutionMath
 import Proofs.Cpp.SubsetConvolution
 import Proofs.Cpp.FenwickTree2d
+import Proofs.Math.SteinerMath
+import Proofs.Cpp.SteinerTree

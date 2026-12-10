@@ -1,0 +1,19 @@
+name = "steiner_tree"
+source = "graph/steiner_tree.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.SteinerTree"
+proof = "Proofs/Cpp/SteinerTree.lean"
+model = "Proofs/Cpp/Gen/SteinerTree.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/steiner_tree.cpp"]
+sanitizers = true
+spec = "docs/steiner_tree.md"
+standard = "c++23"
+source_sha256 = "c7c40c2b17c62df778bf99f551f25a40a95af2c737f64b0455ebaf4aa75aa659"
+public_declarations = ["FunctionTemplateDecl:seeded_dijkstra<vector>", "FunctionTemplateDecl:steiner_tree<int>"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+calls = ["steiner_tree"]
+cases = "tests/diff/steiner_tree.py"
