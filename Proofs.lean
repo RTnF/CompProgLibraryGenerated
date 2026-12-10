@@ -509,3 +509,5 @@ import Proofs.Math.MinCutMath
 import Proofs.Cpp.GlobalMinCut
 import Proofs.Math.RectMath
 import Proofs.Cpp.RectangleUnionArea
+import Proofs.Math.MinPlusMath
+import Proofs.Cpp.MinPlusConvolution

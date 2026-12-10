@@ -1,0 +1,19 @@
+name = "min_plus_convolution"
+source = "array/min_plus_convolution.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.MinPlusConvolution"
+proof = "Proofs/Cpp/MinPlusConvolution.lean"
+model = "Proofs/Cpp/Gen/MinPlusConvolution.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/min_plus_convolution.cpp"]
+sanitizers = true
+spec = "docs/min_plus_convolution.md"
+standard = "c++23"
+source_sha256 = "b9b23593a46a952e9d9d27078dc7c6fab406192eb25037d6dbfe8dd0f85999c0"
+public_declarations = ["FunctionTemplateDecl:best_column<vector>", "FunctionTemplateDecl:fill_rows<vector>", "FunctionTemplateDecl:min_plus_convolution<vector>"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+calls = ["min_plus_convolution"]
+cases = "tests/diff/min_plus_convolution.py"
