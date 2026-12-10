@@ -1,0 +1,18 @@
+name = "fenwick_tree_2d"
+source = "segment_tree/fenwick_tree_2d.hpp"
+dependencies = ["fenwick_tree"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.FenwickTree2d"
+proof = "Proofs/Cpp/FenwickTree2d.lean"
+model = "Proofs/Cpp/Gen/FenwickTree2d.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/fenwick_tree_2d.cpp"]
+sanitizers = true
+spec = "docs/fenwick_tree_2d.md"
+standard = "c++23"
+source_sha256 = "4973920ab8bdcf44d8985b6d1fa0fe2f9e456ae20c09d68457f83100422bd273"
+public_declarations = ["ClassTemplateDecl:FenwickTree", "TypeAliasTemplateDecl:BinaryIndexedTree", "ClassTemplateSpecializationDecl:FenwickTree<long long>", "ClassTemplateDecl:FenwickTree2D"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+cases = "tests/diff/fenwick_tree_2d.py"

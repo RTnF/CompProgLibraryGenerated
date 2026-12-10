@@ -4,7 +4,7 @@
 
 - 第9弾の残り（persistent_segment_tree、hungarian）を push（d4c4102、CI 48451539220）。全体ゲートは 121 部品で成功。
 - 第10弾の承認は3件で、この順に進める: IntervalSet、二辺連結・二重頂点連結成分、約数ゼータ・gcd/lcm 畳み込み。ナップサックは候補に出したが選ばれていない（実装しない）。
-- 第12弾（2026-12-10 ユーザ承認、この順）: `library/fps/subset_convolution.hpp` は登録済み。次は2次元 Fenwick 木、最小シュタイナー木、平方剰余 mod_sqrt。第11弾は 2a62227 まで push 済み。
+- 第12弾（2026-12-10 ユーザ承認、この順）: `library/fps/subset_convolution.hpp` と `library/segment_tree/fenwick_tree_2d.hpp` は登録済み。次は最小シュタイナー木、平方剰余 mod_sqrt。第11弾は 2a62227 まで push 済み。
 - 第11弾（2026-12-10 ユーザ承認: 補助木と Slope Trick の2件）: `library/tree/auxiliary_tree.hpp` と `library/array/slope_trick.hpp` を登録済み。push は毎回ユーザの承認が必要（第10弾は承認を得て 81051bd まで push 済み）。
 - `library/number_theory/divisor_transform.hpp`（約数・倍数のゼータ・メビウス変換、gcd/lcm 畳み込み）。素数の逆数和の上界 `Proofs.DivisorMath.prime_sum_le` を自前で証明した（監査済みの Mathlib の閉包に primorial がないため）。
 - `library/graph/biconnected_components.hpp`（二辺連結・二重頂点連結成分）。数学は `Proofs/Math/BiconnectedMath.lean`（単純閉路の関係の推移律 `onCyc_trans`）。

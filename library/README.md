@@ -13,7 +13,7 @@
 | `number/` | `extrema`, `gauss`, `ratio`, `square_matrix`, `xor_basis` |
 | `number_theory/` | `bit_width_u64`, `countr_zero`, `crt`, `discrete_log`, `divisor_transform`, `divisors_trial`, `enumerate_quotients`, `euler_phi`, `floor_sum`, `floor_sum_unsigned`, `gcd_u64`, `inv_gcd`, `iroot`, `is_prime`, `pow_mod`, `safe_mod`, `sieve` |
 | `random/` | `xorshift` |
-| `segment_tree/` | `fenwick_tree`, `li_chao_tree`, `persistent_segment_tree`, `segtree_sum` |
+| `segment_tree/` | `fenwick_tree`, `fenwick_tree_2d`, `li_chao_tree`, `persistent_segment_tree`, `segtree_sum` |
 | `set/` | `binary_trie` |
 | `string/` | `aho_corasick`, `lcp_array`, `manacher`, `prefix_function`, `rolling_hash`, `run_length`, `suffix_array`, `z_algorithm` |
 | `tree/` | `auxiliary_tree`, `centroid_decomposition`, `hld`, `tree_ancestor`, `tree_arc_costs`, `tree_arcs`, `tree_distance`, `tree_edges`, `tree_find_root`, `tree_full_dp`, `tree_height`, `tree_lca_same_depth`, `tree_order`, `tree_path`, `tree_root` |
