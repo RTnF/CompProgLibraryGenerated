@@ -3,7 +3,7 @@
 ## 2026-12-10 第14弾（ユーザ承認: 最小有向全域木 → 全域最小カット）
 
 - 第13弾は c34b246 まで push 済み（全体ゲート132部品成功）。push は毎回ユーザの承認が必要。
-- `library/graph/minimum_arborescence.hpp` は証明・登録済み。次は全域最小カット。
+- `library/graph/minimum_arborescence.hpp` と `library/graph/global_min_cut.hpp` は証明・登録済み（第14弾の2件が完了）。次は全体ゲートと push の承認。
 - 最小有向全域木: 有向グラフ（負の重みも可）と根 r について、r から全頂点に到達できる有向木の重みの最小値と使う辺。なければ nullopt。Chu-Liu/Edmonds、O(nm)、最小性を証明。
 - 全域最小カット: 重み非負の無向グラフ（n ≥ 2）の頂点を空でない2組に分けるときの辺の重みの和の最小値と分け方。Stoer-Wagner、O(n^3)、最小性を証明。
 

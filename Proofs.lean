@@ -505,3 +505,5 @@ import Proofs.Math.OfflineConnectivityMath
 import Proofs.Cpp.OfflineDynamicConnectivity
 import Proofs.Math.ArborescenceMath
 import Proofs.Cpp.MinimumArborescence
+import Proofs.Math.MinCutMath
+import Proofs.Cpp.GlobalMinCut

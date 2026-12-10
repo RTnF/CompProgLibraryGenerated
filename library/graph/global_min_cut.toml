@@ -1,0 +1,19 @@
+name = "global_min_cut"
+source = "graph/global_min_cut.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.GlobalMinCut"
+proof = "Proofs/Cpp/GlobalMinCut.lean"
+model = "Proofs/Cpp/Gen/GlobalMinCut.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/global_min_cut.cpp"]
+sanitizers = true
+spec = "docs/global_min_cut.md"
+standard = "c++23"
+source_sha256 = "ed136ad4afe7beb9df93976c87eef5ecbf19dc48489224f34fdd764a87eecb07"
+public_declarations = ["FunctionDecl:merge_groups", "FunctionDecl:group_side", "FunctionTemplateDecl:adjacency_order<vector>", "FunctionTemplateDecl:last_weight<vector>", "FunctionTemplateDecl:merge_vertices<vector>", "FunctionTemplateDecl:weight_matrix<int>", "FunctionTemplateDecl:global_min_cut<int>"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+calls = ["global_min_cut"]
+cases = "tests/diff/global_min_cut.py"
