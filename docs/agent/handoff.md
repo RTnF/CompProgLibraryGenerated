@@ -4,6 +4,7 @@
 
 - 第9弾の残り（persistent_segment_tree、hungarian）を push（d4c4102、CI 48451539220）。全体ゲートは 121 部品で成功。
 - 第10弾の承認は3件で、この順に進める: IntervalSet、二辺連結・二重頂点連結成分、約数ゼータ・gcd/lcm 畳み込み。ナップサックは候補に出したが選ばれていない（実装しない）。
+- `library/graph/biconnected_components.hpp`（二辺連結・二重頂点連結成分）。数学は `Proofs/Math/BiconnectedMath.lean`（単純閉路の関係の推移律 `onCyc_trans`）。
 - `library/interval/interval_set.hpp`。変換器に `std::map`（反復子は位置。`docs/translation.md`、`Proofs/Cpp/Lib/OrderedMap.lean`、`tests/test_lean_model_ordered_map.py`）を追加した。
 
 ## 2026-12-10 第9弾: persistent_segment_tree、hungarian

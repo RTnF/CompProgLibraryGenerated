@@ -487,3 +487,5 @@ import Proofs.Cpp.PersistentSegmentTree
 import Proofs.Math.HungarianMath
 import Proofs.Cpp.Hungarian
 import Proofs.Cpp.IntervalSet
+import Proofs.Math.BiconnectedMath
+import Proofs.Cpp.BiconnectedComponents

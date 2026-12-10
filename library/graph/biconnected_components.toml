@@ -1,0 +1,19 @@
+name = "biconnected_components"
+source = "graph/biconnected_components.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.BiconnectedComponents"
+proof = "Proofs/Cpp/BiconnectedComponents.lean"
+model = "Proofs/Cpp/Gen/BiconnectedComponents.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/biconnected_components.cpp"]
+sanitizers = true
+spec = "docs/biconnected_components.md"
+standard = "c++23"
+source_sha256 = "3aabd3a46443c9cfe94854dd9cfad3144159230ecfd439233b7dd6a9119ef86a"
+public_declarations = ["FunctionDecl:dfs_forest", "FunctionDecl:low_ranks", "FunctionDecl:two_edge_components", "FunctionDecl:biconnected_components"]
+
+[diff]
+instances = [{}]
+calls = ["two_edge_components", "biconnected_components"]
+cases = "tests/diff/biconnected_components.py"
