@@ -8,7 +8,7 @@
 | `array/` | `cumulative_sum`, `doubling`, `element_count`, `inversion_count`, `lcs`, `lis`, `mo_order`, `nearest_smaller`, `search_util`, `sliding_window`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum`, `wavelet_matrix` |
 | `fps/` | `bitwise_convolution`, `convolution`, `formal_power_series`, `lagrange_interpolation`, `linear_recurrence` |
 | `graph/` | `bellman_ford`, `bfs01`, `bipartite_matching`, `csr_build`, `dijkstra`, `eulerian_trail`, `floyd_warshall`, `hungarian`, `kruskal`, `lowlink`, `prim`, `scc`, `topological_sort`, `two_sat` |
-| `interval/` | `interval`, `interval_union` |
+| `interval/` | `interval`, `interval_set`, `interval_union` |
 | `modint/` | `combination`, `dynamic_modint`, `mod61`, `modint` |
 | `number/` | `extrema`, `gauss`, `ratio`, `square_matrix`, `xor_basis` |
 | `number_theory/` | `bit_width_u64`, `countr_zero`, `crt`, `discrete_log`, `divisors_trial`, `enumerate_quotients`, `euler_phi`, `floor_sum`, `floor_sum_unsigned`, `gcd_u64`, `inv_gcd`, `iroot`, `is_prime`, `pow_mod`, `safe_mod`, `sieve` |

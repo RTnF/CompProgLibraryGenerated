@@ -1,0 +1,18 @@
+name = "interval_set"
+source = "interval/interval_set.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.IntervalSet"
+proof = "Proofs/Cpp/IntervalSet.lean"
+model = "Proofs/Cpp/Gen/IntervalSet.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/interval_set.cpp"]
+sanitizers = true
+spec = "docs/interval_set.md"
+standard = "c++23"
+source_sha256 = "48946039daaeb1f4b18c8352d02441636454471172a44596d656f955c804a4be"
+public_declarations = ["ClassTemplateDecl:IntervalSet"]
+
+[diff]
+instances = [{ T = "long long" }, { T = "int" }]
+cases = "tests/diff/interval_set.py"

@@ -178,6 +178,15 @@ def parse_type(text: str, tparams: set[str], classes, value_params=None, aliases
         if elem.kind not in ("int", "u32", "u64", "tparam"):
             raise Unsupported("set requires ordered scalar elements")
         return Ty("ordered_set", "less", (elem,))
+    m = re.fullmatch(r"std::map<(.*)>", s)
+    if m:
+        args = split_args(m.group(1))
+        if len(args) != 2:
+            raise Unsupported("map requires the default comparator and allocator")
+        key, value = (parse_type(a, tparams, classes, value_params, aliases) for a in args)
+        if any(t.kind not in ("int", "u32", "u64", "tparam") for t in (key, value)):
+            raise Unsupported("map requires ordered scalar keys and scalar values")
+        return Ty("omap", "less", (key, value))
     m = re.fullmatch(r"std::(priority_queue|stack|queue)<(.*)>", s)
     if m:
         args = split_args(m.group(2))
@@ -447,6 +456,10 @@ def lean_type(ty: Ty) -> str:
         return f"(Option {lean_type(ty.args[0])})"
     if ty.kind == "ordered_set":
         return f"(Cpp.OrderedSet {lean_type(ty.args[0])})"
+    if ty.kind == "omap":
+        return f"(Cpp.OMap {lean_type(ty.args[0])} {lean_type(ty.args[1])})"
+    if ty.kind == "omap_iter":
+        return "Int"   # a position in the map
     if ty.kind == "umap":
         return f"(Cpp.UMap {lean_type(ty.args[0])} {lean_type(ty.args[1])})"
     if ty.kind == "cls":
@@ -1146,6 +1159,7 @@ class Fn:
         self.type_trait_bindings: set[tuple[str, bool, bool]] = set()
         self.used_names: set[str] = set()
         self.floating_constexpr_types: set[str] = set()
+        self.map_iterator: str | None = None   # the only std::map iterator variable of the function
         occupied = local_names(sig.node) | {p[0] for p in sig.params} | set(sig.tparams)
         self.global_names = {}
         for key, (name, _, _) in tr.globals.items():
@@ -1312,6 +1326,8 @@ class Fn:
     def convert(self, text, ty, expected, node=None):
         if expected is None or ty == expected:
             return text, (expected if expected is not None and ty.kind == expected.kind == "int" else ty)
+        if "omap_iter" in (ty.kind, expected.kind) or "omap" in (ty.kind, expected.kind):
+            raise Unsupported("conversion of a std::map or its iterator")
         if ty.kind in ("add_result", "mul_result", "conditional_result") and expected.kind == "tparam":
             self.reqs.add(f"Cpp.Conv {lean_type(ty)} {expected.name}")
             return f"(Cpp.Conv.conv {text} : {expected.name})", expected
@@ -1570,6 +1586,11 @@ class Fn:
                     tmp = self.fresh()
                     pre.append(f"let {tmp} ← Cpp.optionalValue {t}")
                     t, bty = tmp, bty.args[0]
+                if bty.kind == "omap_iter" and n.get("isArrow") and member in ("first", "second"):
+                    self.need("Inhabited", bty.args[0])
+                    self.need("Inhabited", bty.args[1])
+                    i = 0 if member == "first" else 1
+                    return f"(Cpp.omap{member.capitalize()} {bty.name} {t})", bty.args[i]
                 if bty.kind == "pair" and member in ("first", "second"):
                     i = 0 if member == "first" else 1
                     return f"{t}.{i + 1}", bty.args[i]
@@ -1858,6 +1879,85 @@ class Fn:
             raise Unsupported("a moved-from variable is used again")
         return arg
 
+    def omap_change(self, statement, insertion):
+        """Checks of a statement that changes a std::map. Positions stand for iterators, so that an insertion must
+        not be followed by a use of an iterator. A counted loop may read its bound only once."""
+        begin = statement.get("range", {}).get("begin", {}).get("offset")
+        end = statement.get("range", {}).get("end", {}).get("offset")
+        if begin is None or end is None:
+            raise Unsupported("a std::map change without a source position")
+        found = []
+        def walk(x, loops):
+            if not isinstance(x, dict):
+                return
+            if x.get("id") is not None and x.get("id") == statement.get("id"):
+                found.append(x)
+                if any(k in ("ForStmt", "CXXForRangeStmt") for k in loops) or (
+                        insertion and self.map_iterator is not None and loops):
+                    raise Unsupported("a std::map change inside this loop")
+            if (insertion and self.map_iterator is not None and x.get("kind") == "DeclRefExpr"
+                    and x.get("referencedDecl", {}).get("name") == self.map_iterator
+                    and x.get("range", {}).get("begin", {}).get("offset", end + 1) > end):
+                raise Unsupported("a std::map iterator is used after an insertion")
+            kind = x.get("kind")
+            inside = [*loops, kind] if kind in ("ForStmt", "CXXForRangeStmt", "WhileStmt", "DoStmt") else loops
+            for c in inner(x):
+                walk(c, inside)
+        walk(self.sig.node, [])
+        if not found:
+            raise Unsupported("a std::map change outside the function body")
+
+    def omap_stmt(self, n):
+        """`it = m.erase(it);` and `m[k] = v;` for a std::map `m` and its iterator `it`. Returns False for others."""
+        parts = self.assignment_parts(n)
+        if parts is None:
+            return False
+        lhs, rhs = strip(parts[0]), strip(parts[1])
+        if lhs.get("kind") == "ArraySubscriptExpr" or (
+                lhs.get("kind") == "CXXOperatorCallExpr" and self.operator_name(lhs) == "[]"):
+            base, index = self.subscript_parts(lhs)
+            try:
+                target = self.lvalue(base)
+            except Unsupported:
+                return False
+            if target[3].kind != "omap":
+                return False
+            if target[1]:
+                raise Unsupported("a std::map inside another object")
+            self.omap_change(n, True)
+            if self.has_side_effects(index) or self.has_side_effects(rhs):
+                raise Unsupported("a std::map store with a side effect")
+            pre = []
+            key, _ = self.expr(index, pre, target[3].args[0])
+            value, _ = self.expr(rhs, pre, target[3].args[1])
+            tmp = self.fresh()
+            pre.append(f"let {tmp} ← Cpp.omapSet {self.pq_order(target[3])} {self.read_lvalue(target)} {key} {value}")
+            self.flush(pre)
+            for line in self.assign_lines(target, tmp):
+                self.emit(line)
+            return True
+        if lhs.get("kind") != "DeclRefExpr":
+            return False
+        name = lhs["referencedDecl"]["name"]
+        ity = self.lookup(name)
+        if ity is None or ity.kind not in ("omap_iter", "omap"):
+            return False
+        callee = strip(inner(rhs)[0]) if rhs.get("kind") in ("CallExpr", "CXXMemberCallExpr") else {}
+        if ity.kind != "omap_iter" or (callee.get("name") or callee.get("member")) != "erase" or \
+                len(inner(rhs)) != 2 or not inner(callee):
+            raise Unsupported("assignment to a std::map or its iterator")
+        target = self.lvalue(inner(callee)[0])
+        arg = strip(inner(rhs)[1])
+        if target[3].kind != "omap" or target[1] or target[0] != ity.name or arg.get("kind") != "DeclRefExpr" or \
+                arg["referencedDecl"].get("id") != lhs["referencedDecl"].get("id"):
+            raise Unsupported("std::map erase other than it = m.erase(it)")
+        self.omap_change(n, False)
+        tmp = self.fresh()
+        self.emit(f"let {tmp} ← Cpp.omapErase {self.read_lvalue(target)} {self.var_name(name)}")
+        for line in self.assign_lines(target, tmp):
+            self.emit(line)
+        return True
+
     def umap_store(self, statement, lhs, rhs, pre):
         """`m[k] = e` for an unordered_map lvalue `m` (Cpp.umapSet). Returns False for other targets."""
         lh = strip(lhs)
@@ -1944,6 +2044,10 @@ class Fn:
         if aty.kind in ("istream", "ostream"):
             return self.stream_shift(op, a, at, aty, b, pre)
         bt, bty = self.expr(b, pre)
+        if "omap_iter" in (aty.kind, bty.kind):
+            if aty != bty or op not in ("==", "!="):
+                raise Unsupported("operation on std::map iterators")
+            return f"(decide ({at} {'=' if op == '==' else '≠'} {bt}))", BOOL
         if op == "*" and {aty.kind, bty.kind} == {"int", "tparam"}:
             count = a if aty.kind == "int" else b
             if strip(count).get("kind") == "CXXDependentScopeMemberExpr":
@@ -2254,7 +2358,7 @@ class Fn:
         if (ty.kind == "cls" and kind == "CXXUnresolvedConstructExpr" and len(args) == 1
                 and strip(args[0]).get("kind") == "InitListExpr" and n.get("list")):
             args = inner(strip(args[0]))   # `C<T>{a, b}` in a template: the braced arguments
-        if ty.kind in ("pq", "stack", "queue", "umap", "ordered_set") and not args and kind in ("CXXConstructExpr", "InitListExpr"):
+        if ty.kind in ("pq", "stack", "queue", "umap", "omap", "ordered_set") and not args and kind in ("CXXConstructExpr", "InitListExpr"):
             return self.default_value(ty)   # an empty container
         if ty.kind == "optional":
             if kind not in ("InitListExpr", "CXXConstructExpr", "ParenListExpr",
@@ -2516,7 +2620,7 @@ class Fn:
             return f"([] : List {lean_type(ty.args[0])}).toArray"
         if ty.kind == "optional":
             return f"(_root_.Option.none : {lean_type(ty)})"
-        if ty.kind in ("umap", "pq", "stack", "queue", "ordered_set"):
+        if ty.kind in ("umap", "omap", "pq", "stack", "queue", "ordered_set"):
             return f"([] : {lean_type(ty)})"
         if ty.kind == "pair":
             return f"({self.default_value(ty.args[0])}, {self.default_value(ty.args[1])})"
@@ -2822,6 +2926,8 @@ class Fn:
     def self_call(self, name, args, pre):
         if self.cls is None:
             raise Unsupported(f"member call {name} outside a class")
+        if self.map_iterator is not None:
+            raise Unsupported("a member call after the declaration of a std::map iterator")
         sigs = [s for s in self.cls.methods if s.cpp_name == name and not s.is_ctor]
         sig = self.pick(sigs, args, name)
         if sig.is_static:
@@ -2859,6 +2965,26 @@ class Fn:
                 pre.append(f"let {tmp} ← Cpp.orderedSetCount {self.pq_order(bty)} {bt} {value}")
                 return tmp, U64
             raise Unsupported(f"set::{name} in an expression")
+        if bty.kind == "omap":
+            root, path, _, _ = self.lvalue(base)
+            if path:
+                raise Unsupported("a std::map inside another object")
+            ity = Ty("omap_iter", root, bty.args)
+            if name == "size" and not args:
+                return f"(UInt64.ofNat {bt}.length)", U64
+            if name == "empty" and not args:
+                return f"(List.isEmpty {bt})", BOOL
+            if name == "begin" and not args:
+                return "(0 : Int)", ity
+            if name == "end" and not args:
+                return f"(Cpp.omapEnd {bt})", ity
+            if name in ("lower_bound", "upper_bound") and len(args) == 1:
+                value, _ = self.expr(args[0], pre, bty.args[0])
+                tmp = self.fresh()
+                fn = "omapLower" if name == "lower_bound" else "omapUpper"
+                pre.append(f"let {tmp} ← Cpp.{fn} {self.pq_order(bty)} {bt} {value}")
+                return tmp, ity
+            raise Unsupported(f"map::{name} in an expression")
         if bty.kind in ("pq", "stack", "queue"):
             if name == "empty" and not args:
                 return f"(List.isEmpty {bt})", BOOL
@@ -3660,6 +3786,13 @@ class Fn:
                         value = tmp
             else:
                 value = self.default_value(ty)
+        if ty.kind == "omap":
+            raise Unsupported("a local std::map")
+        if ty.kind == "omap_iter":
+            call = strip(init[0])
+            if call.get("kind") not in ("CallExpr", "CXXMemberCallExpr") or self.map_iterator is not None:
+                raise Unsupported("a function has at most one std::map iterator, initialized by a member call")
+            self.map_iterator = name
         self.flush(pre)
         self.declare(name, ty)
         self.emit(f"let mut {self.var_name(name)} : {lean_type(ty)} := {value}")
@@ -3858,6 +3991,8 @@ class Fn:
             self.expr_stmt(outer[1])
             self.expr_stmt(outer[2](outer[0], inner_lhs))
             return
+        if self.omap_stmt(n):
+            return
         if kind == "CXXOperatorCallExpr" and self.operator_name(n) == "=" and \
                 self.umap_store(n, inner(n)[1], inner(n)[2], pre):
             return
@@ -3953,7 +4088,9 @@ class Fn:
                 self.flush(pre)
                 return
             target = self.lvalue(inner(n)[0])
-            if target[3].kind not in ("int", "u32", "u64"):
+            if target[3].kind == "omap_iter" and not target[1]:
+                self.emit("Cpp.tick")
+            elif target[3].kind not in ("int", "u32", "u64"):
                 raise Unsupported("increment of a non-integer")
             current = self.read_lvalue(target)
             sym = "+" if n["opcode"] == "++" else "-"
@@ -6379,6 +6516,8 @@ def translate_file(source: Path, imports: list[str], deps=(), standard=clang_ast
         imports = [*imports, "Proofs.Cpp.Lib.Queue"]
     if re.search(r"Cpp\.(OrderedSet|orderedSet)", body):
         imports = [*imports, "Proofs.Cpp.Lib.OrderedSet"]
+    if re.search(r"Cpp\.(OMap|omap)", body):
+        imports = [*imports, "Proofs.Cpp.Lib.OrderedMap"]
     if "Cpp.optionalValue" in body:
         imports = [*imports, "Proofs.Cpp.Lib.Optional"]
     if "Cpp.bitWidth " in body:
