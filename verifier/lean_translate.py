@@ -6518,7 +6518,8 @@ def translate_file(source: Path, imports: list[str], deps=(), standard=clang_ast
     tr.dependent_members = dict(dependent_members or {})
     body = tr.translate()
     dependent = {"Cpp.ReadField", "Cpp.AddResult", "Cpp.MulResult", "Cpp.AssignResult", "Cpp.ConditionalResult",
-                 "Cpp.StaticCall", "Cpp.AdlCall2", "Cpp.Invoke1", "Cpp.Method0", "Cpp.Method1", "Cpp.ShiftInt",
+                 "Cpp.StaticCall", "Cpp.AdlCall2", "Cpp.Invoke1", "Cpp.Invoke2", "Cpp.Method0", "Cpp.Method1",
+                 "Cpp.ShiftInt",
                  "Cpp.Field", "Cpp.WriteField", "Cpp.ConstructState", "Cpp.Construct"}
     if any(requirement.split()[0] in dependent
            for fn in tr.built_functions.values() for requirement in fn.reqs.items):

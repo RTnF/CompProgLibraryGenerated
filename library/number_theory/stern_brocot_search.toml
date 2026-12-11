@@ -1,0 +1,18 @@
+name = "stern_brocot_search"
+source = "number_theory/stern_brocot_search.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.SternBrocotSearch"
+proof = "Proofs/Cpp/SternBrocotSearch.lean"
+model = "Proofs/Cpp/Gen/SternBrocotSearch.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/stern_brocot_search.cpp"]
+sanitizers = true
+spec = "docs/stern_brocot_search.md"
+standard = "c++23"
+source_sha256 = "ce24aadfb5bf145ba4ca545e37f88432a3a9687171952501b4dc28c1a3e52e78"
+public_declarations = ["FunctionTemplateDecl:stern_brocot_search<long long>"]
+
+[diff]
+instances = [{ F = "difftest::FractionBound" }]
+cases = "tests/diff/stern_brocot_search.py"

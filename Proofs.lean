@@ -527,3 +527,5 @@ import Proofs.Math.TriMath
 import Proofs.Cpp.EnumerateTriangles
 import Proofs.Math.LyndonMath
 import Proofs.Cpp.LyndonFactorization
+import Proofs.Math.SternBrocotMath
+import Proofs.Cpp.SternBrocotSearch

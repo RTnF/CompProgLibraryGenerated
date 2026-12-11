@@ -51,13 +51,51 @@ def cpp_value_type(qual: str, instance: dict) -> str:
 SMALL_UNSIGNED_BINDINGS = {"unsigned char": 8, "unsigned short": 16, "unsigned short int": 16, "char16_t": 16}
 
 
+# Function objects bound to a template parameter: (type name in Lean, C++ definition, Lean definition).
+# FractionBound (u, v, e): p / q -> p v < u q, or p v <= u q if e.
+FUNCTION_OBJECTS = {
+    "difftest::FractionBound": ("DiffTest.FractionBound", """
+namespace difftest {
+struct FractionBound {
+  long long u, v;
+  bool e;
+  bool operator()(long long p, long long q) const {
+    __int128 l = static_cast<__int128>(p) * v, r = static_cast<__int128>(u) * q;
+    return e ? l <= r : l < r;
+  }
+};
+inline void rd(FractionBound &f) { rd(f.u); rd(f.v); rd(f.e); }
+}
+""", """
+structure FractionBound where
+  u : Int
+  v : Int
+  e : Bool
+
+instance : Rd FractionBound where
+  rd ts := do
+    let (u, ts) ← (Rd.rd ts : Option (Int × List String))
+    let (v, ts) ← (Rd.rd ts : Option (Int × List String))
+    let (e, ts) ← (Rd.rd ts : Option (Bool × List String))
+    some (⟨u, v, e⟩, ts)
+
+instance : Proofs.Cpp.Invoke2 FractionBound Int Int Bool where
+  call f p q := pure (if f.e then decide (p * f.v ≤ f.u * q) else decide (p * f.v < f.u * q))
+"""),
+}
+
+
 def instance_type(cpp: str):
+    if cpp in FUNCTION_OBJECTS:
+        return lt.Ty("tparam", FUNCTION_OBJECTS[cpp][0])
     if cpp in SMALL_UNSIGNED_BINDINGS:
         return lt.INT32
     return lt.parse_type(cpp, set(), set())
 
 
 def lean_instance_type(cpp: str) -> str:
+    if cpp in FUNCTION_OBJECTS:
+        return FUNCTION_OBJECTS[cpp][0]
     return lt.lean_type(instance_type(cpp))
 
 
@@ -834,6 +872,7 @@ class Harness:
                          "char" if "char" in self.instance.values() else "signed char"))
                        .replace("@@CHAR_SIGNED@@", "false" if self.stream_unsigned else "true")
                      if self.stream_character else "") if self.has_streams else ""),
+                 *(FUNCTION_OBJECTS[v][1] for v in sorted(set(self.instance.values())) if v in FUNCTION_OBJECTS),
                  *self.cpp_record_io(), *self.cpp_value_class_printers(), "int main() {", "  std::string cmd, name;"]
         classes = [item for kind, item in self.tr.order if kind == "class" and not item.model_only
                    and (self.selected_calls is None or any(info is item for info, _ in self.callables()))]
@@ -1089,7 +1128,9 @@ class Harness:
                                       f'Proofs.Cpp.ModToUInt32 "{parameter}" {self.lean_instance[parameter]} := {value}')
         lines = [f"import {self.lean_module}", *(f"import {mod}" for _, mod in self.bindings),
                  *(f"import {mod}" for mod in self.lean_imports), LEAN_PRELUDE, *([LEAN_BINARY64_PRELUDE] if self.uses_binary64() else []), streams, integer_ops, *numeric_traits, *type_traits, *remainder_bindings, "open Proofs.Cpp.Gen" + (f" Proofs.Cpp.Gen.{self.cpp_ns}" if self.cpp_ns else ""), *facts,
-                 "namespace DiffTest", *self.lean_record_instances(requirements),
+                 "namespace DiffTest",
+                 *(FUNCTION_OBJECTS[v][2] for v in sorted(set(self.instance.values())) if v in FUNCTION_OBJECTS),
+                 *self.lean_record_instances(requirements),
                  *self.lean_value_class_printers(), "end DiffTest", "",
                  "structure Objects where"]
         state_ty = self.tr.global_state_name
