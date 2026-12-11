@@ -12,6 +12,7 @@ import Proofs.Cpp.Lib.MonoidMath
 import Proofs.Cpp.Lib.OrderedMap
 import Proofs.Cpp.Lib.OrderedSet
 import Proofs.Cpp.Lib.PQ
+import Proofs.Cpp.Lib.Popcount
 import Proofs.Cpp.Lib.PrimeCertificate
 import Proofs.Cpp.Lib.Queue
 import Proofs.Cpp.Lib.RatioArithmeticSpace
@@ -515,3 +516,5 @@ import Proofs.Math.ClosestPairMath
 import Proofs.Cpp.ClosestPair
 import Proofs.Math.ChromaticMath
 import Proofs.Cpp.ChromaticNumber
+import Proofs.Math.MaxIndependentMath
+import Proofs.Cpp.MaxIndependentSet

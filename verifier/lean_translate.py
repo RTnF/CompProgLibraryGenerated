@@ -3138,7 +3138,7 @@ class Fn:
             pre.append("Cpp.tick")
             word = "UInt32" if ty.kind == "u32" else "UInt64"
             return f"({word}.ofNat (Cpp.bitCeil {value}.toNat))", ty
-        if name in ("bit_width", "countr_zero") and call_text in (f"std::{name}", f"::std::{name}"):
+        if name in ("bit_width", "countr_zero", "popcount") and call_text in (f"std::{name}", f"::std::{name}"):
             if len(args) != 1 or declaration.get("kind") != "FunctionDecl":
                 raise Unsupported(f"unresolved standard bit operation std::{name}")
             value, ty = self.expr(args[0], pre)
@@ -3149,7 +3149,8 @@ class Fn:
             if name == "bit_width":
                 return f"(Int.ofNat (Cpp.bitWidth {value}.toNat))", INT32
             width = 32 if ty.kind == "u32" else 64
-            return f"(Int.ofNat (Cpp.countrZero {width} {value}.toNat))", INT32
+            function = "popcount" if name == "popcount" else "countrZero"
+            return f"(Int.ofNat (Cpp.{function} {width} {value}.toNat))", INT32
         if name in ("min", "max") and call_text.startswith(f"std::{name}<"):
             raise Unsupported("explicit template arguments of a standard extrema function")
         if name in ("min", "max") and not args and "numeric_limits<" in call_text:
@@ -6542,6 +6543,8 @@ def translate_file(source: Path, imports: list[str], deps=(), standard=clang_ast
         imports = [*imports, "Proofs.Cpp.Lib.Real"]
     if "Cpp.countrZero " in body:
         imports = [*imports, "Proofs.Cpp.Lib.BitOperations"]
+    if "Cpp.popcount " in body:
+        imports = [*imports, "Proofs.Cpp.Lib.Popcount"]
     if re.search(r"\bF64\.", body):
         imports = [*imports, "Proofs.Cpp.Lib.Binary64"]
     imp = "\n".join(f"import {m}" for m in ["Proofs.Cpp.Prelude", *imports])

@@ -185,11 +185,14 @@ namespace cp {
 int width32(unsigned x) { return std::bit_width(x >> 1); }
 int trailing32(unsigned x) { return ::std::countr_zero(x); }
 int trailing64(unsigned long long x) { return std::countr_zero(x); }
+int ones32(unsigned x) { return std::popcount(x); }
+int ones64(long long x) { return std::popcount((unsigned long long)x); }
 }
 """, 'call width32 0\ncall width32 4294967295\n'
      'call trailing32 0\ncall trailing32 2147483648\n'
-     'call trailing64 0\ncall trailing64 9223372036854775808\n',
-     ['ok 0', 'ok 31', 'ok 32', 'ok 31', 'ok 64', 'ok 63'])
+     'call trailing64 0\ncall trailing64 9223372036854775808\n'
+     'call ones32 0\ncall ones32 4294967295\ncall ones64 -1\ncall ones64 1311768467463790320\n',
+     ['ok 0', 'ok 31', 'ok 32', 'ok 31', 'ok 64', 'ok 63', 'ok 0', 'ok 32', 'ok 64', 'ok 32'])
 
     def test_cpp20_spaceship_and_defaulted_field_equality(self):
         self.compare("""#pragma once

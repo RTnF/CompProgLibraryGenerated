@@ -139,7 +139,7 @@ constexprの両分岐をBool分岐として残し、未選択分岐のtraitフ�
 
 ## 固定幅整数のビット演算
 
-`std::bit_width(x)` と `std::countr_zero(x)` は、解決済みの符号なし 32/64 bit の呼び出しを扱う。幅はゼロなら 0、それ以外は `log2(x) + 1`。末尾のゼロ数は上限を型のビット幅とし、ゼロ入力ではその上限を返す。返却型は `int`、呼び出しに 1 tick を課す。[C++23 作業草案の bit.pow.two・bit.count](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf)
+`std::bit_width(x)`・`std::countr_zero(x)`・`std::popcount(x)` は、解決済みの符号なし 32/64 bit の呼び出しを扱う。幅はゼロなら 0、それ以外は `log2(x) + 1`。末尾のゼロ数は上限を型のビット幅とし、ゼロ入力ではその上限を返す。`popcount` は 1 のビットの個数である（`Proofs/Cpp/Lib/Popcount.lean`）。返却型は `int`、呼び出しに 1 tick を課す。[C++23 作業草案の bit.pow.two・bit.count](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/n4950.pdf)
 
 ## 整数GCD・LCMの契約と費用
 

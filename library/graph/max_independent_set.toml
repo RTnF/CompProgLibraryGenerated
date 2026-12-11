@@ -1,0 +1,19 @@
+name = "max_independent_set"
+source = "graph/max_independent_set.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.MaxIndependentSet"
+proof = "Proofs/Cpp/MaxIndependentSet.lean"
+model = "Proofs/Cpp/Gen/MaxIndependentSet.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/max_independent_set.cpp"]
+sanitizers = true
+spec = "docs/max_independent_set.md"
+standard = "c++23"
+source_sha256 = "acccaac476251dcbdf333d286fd331da59a4998abb797b1f1e5a1b8042b02c9b"
+public_declarations = ["FunctionDecl:set_size", "FunctionDecl:branch_vertex", "FunctionDecl:independent_subset", "FunctionDecl:max_independent_set"]
+
+[diff]
+instances = [{}]
+calls = ["max_independent_set"]
+cases = "tests/diff/max_independent_set.py"
