@@ -523,3 +523,5 @@ import Proofs.Math.TreeIsoMath
 import Proofs.Cpp.TreeIsomorphism
 import Proofs.Math.SequenceTreapMath
 import Proofs.Cpp.SequenceTreap
+import Proofs.Math.TriMath
+import Proofs.Cpp.EnumerateTriangles

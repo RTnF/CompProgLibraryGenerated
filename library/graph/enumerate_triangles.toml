@@ -1,0 +1,19 @@
+name = "enumerate_triangles"
+source = "graph/enumerate_triangles.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.EnumerateTriangles"
+proof = "Proofs/Cpp/EnumerateTriangles.lean"
+model = "Proofs/Cpp/Gen/EnumerateTriangles.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/enumerate_triangles.cpp"]
+sanitizers = true
+spec = "docs/enumerate_triangles.md"
+standard = "c++23"
+source_sha256 = "c8f133d42e1f583a9ef4317522c8280ccec7ae2d7568c77fb1c701650f65f98a"
+public_declarations = ["FunctionDecl:enumerate_triangles"]
+
+[diff]
+instances = [{}]
+calls = ["enumerate_triangles"]
+cases = "tests/diff/enumerate_triangles.py"
