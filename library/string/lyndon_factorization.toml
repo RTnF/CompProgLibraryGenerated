@@ -1,0 +1,18 @@
+name = "lyndon_factorization"
+source = "string/lyndon_factorization.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.LyndonFactorization"
+proof = "Proofs/Cpp/LyndonFactorization.lean"
+model = "Proofs/Cpp/Gen/LyndonFactorization.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/lyndon_factorization.cpp"]
+sanitizers = true
+spec = "docs/lyndon_factorization.md"
+standard = "c++23"
+source_sha256 = "c552e2eea6fb7785c264bedb03af34863d50a41b58ec566fcf6859bc7615ab14"
+public_declarations = ["FunctionDecl:lyndon_factorization", "FunctionTemplateDecl:lyndon_factorization<vector>", "FunctionDecl:minimal_rotation", "FunctionTemplateDecl:minimal_rotation<vector>"]
+
+[diff]
+instances = [{ T = "int" }, { T = "unsigned long long" }]
+cases = "tests/diff/lyndon_factorization.py"

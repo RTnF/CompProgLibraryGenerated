@@ -525,3 +525,5 @@ import Proofs.Math.SequenceTreapMath
 import Proofs.Cpp.SequenceTreap
 import Proofs.Math.TriMath
 import Proofs.Cpp.EnumerateTriangles
+import Proofs.Math.LyndonMath
+import Proofs.Cpp.LyndonFactorization

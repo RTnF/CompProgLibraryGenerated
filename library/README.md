@@ -8,7 +8,7 @@
 | `array/` | `cumulative_sum`, `doubling`, `element_count`, `inversion_count`, `lcs`, `lis`, `min_plus_convolution`, `mo_order`, `nearest_smaller`, `search_util`, `sequence_treap`, `sliding_window`, `slope_trick`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum`, `wavelet_matrix` |
 | `fps/` | `bitwise_convolution`, `convolution`, `formal_power_series`, `lagrange_interpolation`, `linear_recurrence`, `subset_convolution`, `subset_sum` |
 | `geometry/` | `closest_pair`, `line`, `point`, `polygon`, `rectangle_union_area`, `vector` |
-| `graph/` | `bellman_ford`, `bfs01`, `biconnected_components`, `bipartite_matching`, `chromatic_number`, `csr_build`, `dijkstra`, `eulerian_trail`, `floyd_warshall`, `global_min_cut`, `hungarian`, `kruskal`, `lowlink`, `max_independent_set`, `minimum_arborescence`, `offline_dynamic_connectivity`, `prim`, `scc`, `steiner_tree`, `topological_sort`, `two_sat` |
+| `graph/` | `bellman_ford`, `bfs01`, `biconnected_components`, `bipartite_matching`, `chromatic_number`, `csr_build`, `dijkstra`, `enumerate_triangles`, `eulerian_trail`, `floyd_warshall`, `global_min_cut`, `hungarian`, `kruskal`, `lowlink`, `max_independent_set`, `minimum_arborescence`, `offline_dynamic_connectivity`, `prim`, `scc`, `steiner_tree`, `topological_sort`, `two_sat` |
 | `interval/` | `interval`, `interval_set`, `interval_union` |
 | `modint/` | `combination`, `dynamic_modint`, `mod61`, `modint` |
 | `number/` | `extrema`, `gauss`, `ratio`, `square_matrix`, `xor_basis` |
@@ -16,7 +16,7 @@
 | `random/` | `xorshift` |
 | `segment_tree/` | `fenwick_tree`, `fenwick_tree_2d`, `li_chao_tree`, `persistent_segment_tree`, `segtree_sum` |
 | `set/` | `binary_trie` |
-| `string/` | `aho_corasick`, `lcp_array`, `manacher`, `prefix_function`, `rolling_hash`, `run_length`, `suffix_array`, `z_algorithm` |
+| `string/` | `aho_corasick`, `lcp_array`, `lyndon_factorization`, `manacher`, `prefix_function`, `rolling_hash`, `run_length`, `suffix_array`, `z_algorithm` |
 | `tree/` | `auxiliary_tree`, `centroid_decomposition`, `hld`, `tree_ancestor`, `tree_arc_costs`, `tree_arcs`, `tree_distance`, `tree_edges`, `tree_find_root`, `tree_full_dp`, `tree_height`, `tree_isomorphism`, `tree_lca_same_depth`, `tree_order`, `tree_path`, `tree_root` |
 | `union_find/` | `rollback_union_find`, `union_find`, `weighted_union_find` |
 
