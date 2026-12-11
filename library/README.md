@@ -5,7 +5,7 @@
 | ディレクトリ | 部品 |
 | --- | --- |
 | `algebraic_structure/` | `group`, `monoid`, `monoid_lazy` |
-| `array/` | `cumulative_sum`, `doubling`, `element_count`, `inversion_count`, `lcs`, `lis`, `min_plus_convolution`, `mo_order`, `nearest_smaller`, `search_util`, `sliding_window`, `slope_trick`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum`, `wavelet_matrix` |
+| `array/` | `cumulative_sum`, `doubling`, `element_count`, `inversion_count`, `lcs`, `lis`, `min_plus_convolution`, `mo_order`, `nearest_smaller`, `search_util`, `sequence_treap`, `sliding_window`, `slope_trick`, `sort_util`, `vector2d_sum`, `vector_fill`, `vector_max`, `vector_min`, `vector_sum`, `wavelet_matrix` |
 | `fps/` | `bitwise_convolution`, `convolution`, `formal_power_series`, `lagrange_interpolation`, `linear_recurrence`, `subset_convolution`, `subset_sum` |
 | `geometry/` | `closest_pair`, `line`, `point`, `polygon`, `rectangle_union_area`, `vector` |
 | `graph/` | `bellman_ford`, `bfs01`, `biconnected_components`, `bipartite_matching`, `chromatic_number`, `csr_build`, `dijkstra`, `eulerian_trail`, `floyd_warshall`, `global_min_cut`, `hungarian`, `kruskal`, `lowlink`, `max_independent_set`, `minimum_arborescence`, `offline_dynamic_connectivity`, `prim`, `scc`, `steiner_tree`, `topological_sort`, `two_sat` |

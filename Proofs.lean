@@ -521,3 +521,5 @@ import Proofs.Cpp.MaxIndependentSet
 import Proofs.Cpp.FindPrimitiveRoot
 import Proofs.Math.TreeIsoMath
 import Proofs.Cpp.TreeIsomorphism
+import Proofs.Math.SequenceTreapMath
+import Proofs.Cpp.SequenceTreap
