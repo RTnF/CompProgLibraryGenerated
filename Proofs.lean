@@ -513,3 +513,5 @@ import Proofs.Math.MinPlusMath
 import Proofs.Cpp.MinPlusConvolution
 import Proofs.Math.ClosestPairMath
 import Proofs.Cpp.ClosestPair
+import Proofs.Math.ChromaticMath
+import Proofs.Cpp.ChromaticNumber

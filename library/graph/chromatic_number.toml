@@ -1,0 +1,19 @@
+name = "chromatic_number"
+source = "graph/chromatic_number.hpp"
+dependencies = ["bitwise_convolution"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.ChromaticNumber"
+proof = "Proofs/Cpp/ChromaticNumber.lean"
+model = "Proofs/Cpp/Gen/ChromaticNumber.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/chromatic_number.cpp"]
+sanitizers = true
+spec = "docs/chromatic_number.md"
+standard = "c++23"
+source_sha256 = "d7599ccd9252bd73860f9863070209a6e72f2189eca83291864e8bb262060984"
+public_declarations = ["FunctionTemplateDecl:subset_zeta<vector>", "FunctionTemplateDecl:subset_mobius<vector>", "FunctionTemplateDecl:superset_zeta<vector>", "FunctionTemplateDecl:superset_mobius<vector>", "FunctionTemplateDecl:walsh_hadamard<vector>", "FunctionTemplateDecl:or_convolution<vector>", "FunctionTemplateDecl:and_convolution<vector>", "FunctionTemplateDecl:xor_convolution<vector>", "FunctionDecl:adjacency_masks", "FunctionDecl:independent_sets", "FunctionDecl:union_sets", "FunctionDecl:chromatic_number"]
+
+[diff]
+instances = [{}]
+calls = ["chromatic_number"]
+cases = "tests/diff/chromatic_number.py"
