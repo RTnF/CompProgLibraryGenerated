@@ -1,0 +1,19 @@
+name = "find_primitive_root"
+source = "number_theory/find_primitive_root.hpp"
+dependencies = ["gcd_u64", "is_prime", "factorize"]
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.FindPrimitiveRoot"
+proof = "Proofs/Cpp/FindPrimitiveRoot.lean"
+model = "Proofs/Cpp/Gen/FindPrimitiveRoot.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/find_primitive_root.cpp"]
+sanitizers = true
+spec = "docs/find_primitive_root.md"
+standard = "c++23"
+source_sha256 = "beee57219ecaec7a3b0b3c180d6537603c6aebe6d3879f1d7136bc99175c2b6e"
+public_declarations = ["FunctionDecl:gcd_u64", "FunctionDecl:mul_mod_u64", "FunctionDecl:pow_mod_u64", "FunctionDecl:mr_base", "FunctionDecl:mr_witness", "FunctionDecl:is_prime", "FunctionDecl:factorize_f", "FunctionDecl:factorize_rho", "FunctionDecl:factorize_unsorted", "FunctionDecl:factorize", "FunctionDecl:factorize_count", "FunctionDecl:divisors_dfs", "FunctionDecl:divisors", "FunctionDecl:mul_mod_u128", "FunctionDecl:pow_mod_u128", "FunctionDecl:is_primitive_root", "FunctionDecl:find_primitive_root"]
+
+[diff]
+instances = [{}]
+calls = ["find_primitive_root", "is_primitive_root", "pow_mod_u128"]
+cases = "tests/diff/find_primitive_root.py"

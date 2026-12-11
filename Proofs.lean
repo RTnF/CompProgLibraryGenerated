@@ -518,3 +518,4 @@ import Proofs.Math.ChromaticMath
 import Proofs.Cpp.ChromaticNumber
 import Proofs.Math.MaxIndependentMath
 import Proofs.Cpp.MaxIndependentSet
+import Proofs.Cpp.FindPrimitiveRoot
