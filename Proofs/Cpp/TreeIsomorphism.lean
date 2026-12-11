@@ -765,7 +765,7 @@ theorem tree_isomorphism_spec (hs : parent.size = n) (hn : n + 1 < 2 ^ 31) (hp :
     · rw [b3 v hv]; simp [hv]
     · rw [a2 v hv]; simp [fst]
     · simp [below0, en, replicate]
-    · have : below0[v]! = #[] := by show (replicate n0 (#[] : Array Int))[v]! = _; rw [en]; simp [replicate, hv]
+    · have : below0[v]! = ([] : List Int).toArray := by show (replicate n0 (([] : List Int).toArray))[v]! = _; rw [en]; simp [replicate, hv]
       dsimp only
       rw [this]; simp [fst]
     · simp [num0, en, replicate]
