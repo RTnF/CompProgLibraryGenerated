@@ -1,0 +1,19 @@
+name = "tree_isomorphism"
+source = "tree/tree_isomorphism.hpp"
+dependencies = []
+translation = "lean_model"
+lean_namespace = "Proofs.Cpp.TreeIsomorphism"
+proof = "Proofs/Cpp/TreeIsomorphism.lean"
+model = "Proofs/Cpp/Gen/TreeIsomorphism.lean"
+bridge = "verifier/model_bridge.py"
+tests = ["tests/tree_isomorphism.cpp"]
+sanitizers = true
+spec = "docs/tree_isomorphism.md"
+standard = "c++23"
+source_sha256 = "724f811b9e1ba6cedf01ba40da2e76dbd37169ada323ccabd30415990629f675"
+public_declarations = ["CXXRecordDecl:SequenceNumbers", "FunctionDecl:tree_isomorphism"]
+
+[diff]
+instances = [{}]
+calls = ["tree_isomorphism"]
+cases = "tests/diff/tree_isomorphism.py"

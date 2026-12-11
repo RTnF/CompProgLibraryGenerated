@@ -519,3 +519,5 @@ import Proofs.Cpp.ChromaticNumber
 import Proofs.Math.MaxIndependentMath
 import Proofs.Cpp.MaxIndependentSet
 import Proofs.Cpp.FindPrimitiveRoot
+import Proofs.Math.TreeIsoMath
+import Proofs.Cpp.TreeIsomorphism
